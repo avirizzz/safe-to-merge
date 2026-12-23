@@ -32,6 +32,33 @@ it is on GitHub Actions. The checks that decide pass or fail are tested on built
 still covers them. Rejected: committing a copy of the target or its `node_modules` (too big, and
 the target must stay the one source of truth).
 
+## The crew's code changes happen in a clone, not in the target folder
+
+Chosen: the Medic clones `../payzorray-target` into `.worktrees/<job>` (ignored by git) and links its
+`node_modules`. Commits and pushes there use `-c core.hooksPath` so the secret scan runs and no
+Git config is written. Rejected: a Git worktree of the target (writes inside the target's `.git`)
+and editing the target folder directly (the Arsonist reads it, and a failed job would leave it
+dirty).
+
+## The Medic opens the pull request, the Fire Marshal can close it
+
+Chosen: the SonarQube gate runs only on a pull request, so the Medic pushes its branch and opens
+it, and the Fire Marshal closes it with a comment when it rejects the fix. Rejected: opening it
+after the checks (no gate to wait for, and rejected fixes would leave no trace on GitHub).
+
+## The Fire Marshal judges the job's own findings
+
+Chosen: after the fix, the checks that belong to the job must be clean under every condition, and
+no other check may fail where it passed before. The 5 second limit finding (`hang`) is a separate
+bug and stays for its own job. Rejected: requiring zero findings overall (it would block a correct
+fix for an unrelated bug).
+
+## The CI target is pinned
+
+Chosen: CI checks out the target at the commit that still has the refund bug, because the
+Arsonist test asserts that the bug is found. Once the fix is merged in the target, `main` no
+longer has it. Rejected: following `main` (the test would fail after the first real fix).
+
 ## The harness is plain CommonJS
 
 The target is CommonJS and the preload must patch `axios` inside the target's `node_modules`, so
