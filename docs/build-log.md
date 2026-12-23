@@ -217,3 +217,16 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   No night shift was run or target code changed.
 - **Checked:** 133 tests passed. The brief fit the desktop and phone layouts. The updated
   OpenRouter summary returned links to 10 entries from the saved trial.
+
+## Session 5 continued: shift console
+
+- **Session ID:** `sess_9f83f60e37e2827c` (continued).
+- **Date and time:** 2026-12-23, about 10:17 UTC.
+- **Model:** `gpt-6.2-sol` in Tirion. No night shift was started.
+- **Asked:** technical summaries, full logs on demand, persistent sidebar chat, and a live console.
+- **Built:** `3053a77` redesigned the brief, log, and chat. The shift console adds a timer from the
+  saved deadline, current job and crew status, Guard telemetry, and links to logged source and diffs.
+- **Checked:** the dashboard tests cover active, quiet, and ended states. A local browser check
+  verified the ticking clock, phone layout, chat citation jump, and full log disclosure.
+- **SonarCloud:** PR #8 flagged implicit string sorting (`typescript:S2871`). The console now
+  compares parsed timestamps to find the last activity.

@@ -1,6 +1,7 @@
 import { scrub } from "../workflow/event-log.ts";
 import { findingBrief, runBrief } from "./brief.ts";
 import type { snapshot } from "./recording.ts";
+import { displayText } from "./display.ts";
 
 type View = ReturnType<typeof snapshot>;
 export type Turn = { role: "user" | "assistant"; content: string };
@@ -8,7 +9,7 @@ export type Ask = { question: string; history: Turn[] };
 export type Answer = { text: string; citations: number[] };
 export type RunChat = (view: View, ask: Ask) => Promise<Answer>;
 
-const SYSTEM = `Explain this recorded run using only the supplied evidence. Use short, plain sentences.
+const SYSTEM = `Explain this run using only the supplied evidence. Use short sentences and precise developer terms: include files, symbols, test outcomes, or commit references when supplied. Use neutral labels such as provider, drill, and run.
 Return a JSON object with two keys: "answer" (a string) and "eventIds" (an array of integer IDs that support the answer).
 Cite only supplied events. For example: {"answer":"The second run passed.","eventIds":[12]}.
 If the evidence does not answer the question, say so and return an empty eventIds array.
@@ -35,17 +36,23 @@ function contextFor(view: View, ask: Ask) {
   const recent = [...ask.history.slice(-2).map((t) => t.content), ask.question].join(" ").toLowerCase();
   const terms = [...new Set(recent.match(/[a-z0-9_-]{4,}/g) ?? [])].slice(-32);
   const important = new Set([brief.merge?.id, brief.check?.id, brief.tests?.id, ...view.findings.slice(0, 12).map((f) => f.event.id)]);
+  if (view.mode === "live") for (const agent of view.agents) important.add(agent.event?.id);
   const entries = view.events.map((e) => ({
-    id: e.id, agent: safeText(e.agent, 40), job: safeText(e.job, 60), state: e.state,
-    message: safeText(e.message, 280), proof: e.evidence.slice(0, 5).map((p) => `${p.kind}: ${safeText(p.label, 45)}`),
+    id: e.id, at: e.at, agent: safeText(e.agent, 40), job: safeText(e.job, 60), state: e.state,
+    file: e.file === undefined ? undefined : safeText(e.file, 160), line: e.line,
+    message: safeText(displayText(e.message), 280), proof: e.evidence.slice(0, 5).map((p) => `${p.kind}: ${safeText(displayText(p.label), 45)}`),
   }));
-  const score = (e: (typeof entries)[number]) => (important.has(e.id) ? 40 : 0) + terms.filter((term) => `${e.job} ${e.message}`.toLowerCase().includes(term)).length;
+  const score = (e: (typeof entries)[number]) => (important.has(e.id) ? 40 : 0) + terms.filter((term) => `${e.job} ${e.file ?? ""} ${e.message}`.toLowerCase().includes(term)).length;
   const selected = entries.map((entry) => ({ entry, score: score(entry) })).sort((a, b) => b.score - a.score || b.entry.id - a.entry.id).slice(0, 32).map(({ entry }) => entry).sort((a, b) => a.id - b.id);
   const findings = view.findings.slice(0, 12).map((f) => {
     const row = findingBrief(f);
     return { event: f.event.id, title: safeText(row.title, 130), outcome: row.outcome, before: safeText(row.before, 180) };
   });
-  return { run: view.run, counts: view.counts, recordedCostUsd: view.cost, findings, omittedEvents: entries.length - selected.length, events: selected };
+  const shift = view.mode === "live" ? {
+    health: view.health, remainingMs: view.remaining, job: view.shift.current === undefined ? undefined : safeText(view.shift.current.id, 80),
+    agents: view.agents.slice(0, 12).map((a) => ({ agent: safeText(a.name, 40), state: a.active ? "active" : a.state, lastEventId: a.event?.id })),
+  } : undefined;
+  return { run: view.run, shift, counts: view.counts, recordedCostUsd: view.cost, findings, omittedEvents: entries.length - selected.length, events: selected };
 }
 
 function answerFrom(value: unknown, allowed: Set<number>): Answer {
@@ -68,7 +75,7 @@ function answerFrom(value: unknown, allowed: Set<number>): Answer {
     citations.add(Number(id));
     return marker;
   });
-  return { text: clean.trim(), citations: [...citations] };
+  return { text: displayText(clean).trim(), citations: [...citations] };
 }
 
 export function createOpenRouterChat(apiKey: string, model: string, send: typeof fetch = fetch): RunChat {
@@ -80,7 +87,7 @@ export function createOpenRouterChat(apiKey: string, model: string, send: typeof
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model, max_completion_tokens: 1400, response_format: { type: "json_object" }, messages: [
         { role: "system", content: SYSTEM },
-        { role: "user", content: `Saved run evidence: ${JSON.stringify(context)}` },
+        { role: "user", content: `Run evidence: ${JSON.stringify(context)}` },
         ...ask.history,
         { role: "user", content: ask.question },
       ] }),

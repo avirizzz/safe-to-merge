@@ -1,13 +1,14 @@
 import type { snapshot } from "./recording.ts";
 import type { LoggedEvent } from "../workflow/event-log.ts";
+import { displayText } from "./display.ts";
 
 type View = ReturnType<typeof snapshot>;
 type Finding = View["findings"][number];
 
 const refundFindings = [
-  ["A refused refund is reported as SUCCESS", "Refused refund looked successful", "The fake provider refused the refund. The app still returned success and a made-up refund ID."],
-  ["The refund was issued but the app saved", "Refund saved with the wrong ID", "The fake provider issued the refund, but its reply dropped. The app saved a made-up ID."],
-  ["An outside call is still running after 5 seconds", "Payment call exceeded five seconds", "The call was still running at the five-second limit."],
+  ["A refused refund is reported as SUCCESS", "Provider refusal returned SUCCESS", "refundOneTimePayment returned SUCCESS with a refund ID even though the provider issued no refund.", "The failure, connection, and invalid-response checks passed on the merged commit."],
+  ["The refund was issued but the app saved", "Lost response saved the wrong refund ID", "The provider issued a refund, but its response was lost. The ID stored by the app did not match the provider’s ID.", "The lost-response check verified that the saved ID matches the provider’s refund ID."],
+  ["An outside call is still running after 5 seconds", "Payment call exceeded 5 s", "The provider call was still pending at the 5-second limit.", ""],
 ] as const;
 
 export function findingBrief(finding: Finding) {
@@ -15,9 +16,9 @@ export function findingBrief(finding: Finding) {
   const known = event.job === "refunds" ? refundFindings.find(([prefix]) => event.message.startsWith(prefix)) : undefined;
   const outcome = after.length > 0 ? "Fixed" : proven ? "Still open" : "Unproven";
   return {
-    title: known?.[1] ?? event.message.split(". ")[0] ?? event.message,
-    before: known?.[2] ?? (proven ? "The crew logged evidence for this finding." : "The crew did not log proof."),
-    after: outcome === "Fixed" ? "The rerun passed. The fix merged." : "No passing rerun was recorded.",
+    title: known?.[1] ?? logAction(event),
+    before: known?.[2] ?? (proven ? "See the source and supporting evidence." : "The crew did not log proof."),
+    after: outcome === "Fixed" ? (known?.[3] || "The verification passed on the merged commit.") : "No passing rerun was recorded.",
     outcome,
   };
 }
@@ -48,10 +49,10 @@ export function logAction(event: LoggedEvent): string {
   const message = event.message;
   const known = event.job === "refunds" ? refundFindings.find(([prefix]) => message.startsWith(prefix)) : undefined;
   if (known !== undefined) return known[1];
-  if (isMerge(event)) return "Merged the checked pull request.";
-  if (isGate(event)) return "Quality gate passed.";
-  if (message.startsWith("The new test fails on the bug")) return "Confirmed the new test failed before the fix.";
-  if (message.startsWith("The test passes with the fix")) return "The test passed after the fix. Opened a pull request.";
-  if (message.startsWith("Drilling refundOneTimePayment")) return "Started refund drills against the fake provider.";
-  return message.length > 132 ? `${message.slice(0, 129).trimEnd()}…` : message;
+  if (isMerge(event)) return "Merged the PR at the verified commit.";
+  if (isGate(event)) return "SonarQube quality gate passed for the checked commit.";
+  if (message.startsWith("The new test fails on the bug")) return "Committed a regression test that fails on the original code.";
+  if (message.startsWith("The test passes with the fix")) return "Regression test passed with the fix. Opened a PR.";
+  const clean = displayText(message);
+  return clean.length > 168 ? `${clean.slice(0, 165).trimEnd()}…` : clean;
 }

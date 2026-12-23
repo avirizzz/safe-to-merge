@@ -3,6 +3,7 @@ import type { Evidence, LoggedEvent } from "../workflow/event-log.ts";
 
 const QUIET_MS = 5 * 60_000;
 const crew = ["arsonist", "medic", "fire-marshal"];
+type CurrentJob = { id: string; kind: string; attempt: number; at: string };
 const time = (s: string | undefined): number | null => {
   const ms = Date.parse(s ?? "");
   return Number.isFinite(ms) ? ms : null;
@@ -19,30 +20,53 @@ export function shiftMetadata(log: string, run: string) {
   let deadline: string | undefined;
   let heartbeat: string | undefined;
   let cost: number | null = null;
+  let current: CurrentJob | undefined;
+  let endReason: string | undefined;
+  let total: number | null = null;
   for (const line of log.split("\n")) {
     const at = line.slice(0, 24);
     if (time(at) === null || line[24] !== " ") continue;
     const message = line.slice(25);
     if (message.startsWith(`started run ${run}:`) || message.startsWith(`resumed run ${run}:`)) {
       if (message.startsWith("resumed")) restarts.push(at);
-      else start ??= at;
       deadline = /deadline (\S+),/.exec(message)?.[1];
+      const until = time(deadline);
+      const hours = /: (\d+(?:\.\d+)?) hours, deadline/.exec(message)?.[1];
+      if (message.startsWith("started")) start ??= at;
+      else if (until !== null && hours !== undefined) start ??= new Date(until - Number(hours) * 3_600_000).toISOString();
       const spent = /spent so far \$(\d+(?:\.\d+)?)/.exec(message)?.[1];
       if (spent !== undefined) cost = Number(spent);
       end = undefined;
+      endReason = undefined;
+      current = undefined;
       heartbeat = at;
     }
-    if (message.startsWith("heartbeat:")) heartbeat = at;
-    if (message.startsWith("shift ends:")) end = at;
+    if (message.startsWith("heartbeat:")) {
+      heartbeat = at;
+      const queueSize = /^heartbeat: \d+ of (\d+) jobs finished/.exec(message)?.[1];
+      if (queueSize !== undefined) total = Number(queueSize);
+    }
+    const queue = /^queue built: (\d+) fix jobs, (\d+) update checks$/.exec(message);
+    if (queue !== null) total = Number(queue[1]) + Number(queue[2]);
+    if (message.startsWith("shift ends:")) {
+      end = at;
+      endReason = message.slice("shift ends: ".length);
+      current = undefined;
+    }
+    const job = /^job (\S+) \((fix|update)\) starts, attempt (\d+)$/.exec(message);
+    if (job?.[1] !== undefined && job[2] !== undefined) current = { id: job[1], kind: job[2], attempt: Number(job[3]), at };
+    const failed = /^job (\S+) failed \(attempt /.exec(message)?.[1];
+    if (current !== undefined && current.id === failed) current = undefined;
     const result = /^job (\S+) (done|needs_human|rejected|nothing_to_fix) in \d+s, \d+ input and \d+ output tokens, \$[\d.]+, total \$([\d.]+):/.exec(message);
     if (result?.[1] !== undefined && result[2] !== undefined) {
       jobs.set(result[1], result[2]);
+      if (current?.id === result[1]) current = undefined;
       cost = Number(result[3]);
     }
     const stuck = /^job (\S+) needs a human after two failures$/.exec(message)?.[1];
     if (stuck !== undefined) jobs.set(stuck, "needs_human");
   }
-  return { start, end, deadline, heartbeat, restarts, jobs, cost };
+  return { start, end, deadline, heartbeat, restarts, jobs, cost, current, endReason, total };
 }
 
 export function machineSample(log: string) {
@@ -102,9 +126,13 @@ export function findingsOf(events: LoggedEvent[]) {
 export function snapshot(run: string, mode: "live" | "recording", events: LoggedEvent[], shiftLog: string, guardLog: string, now = Date.now()) {
   const shift = shiftMetadata(shiftLog, run);
   const start = time(shift.start ?? events[0]?.at);
-  const lastSeen = time(shift.end ?? events.at(-1)?.at ?? shift.heartbeat);
+  const observed = Math.max(time(events.at(-1)?.at) ?? -Infinity, time(shift.heartbeat) ?? -Infinity);
+  const lastSeen = time(shift.end) ?? (Number.isFinite(observed) ? observed : null);
   const clock = mode === "live" && shift.end === undefined ? now : lastSeen;
   const deadline = time(shift.deadline);
+  const fresh = (time(shift.heartbeat) ?? lastSeen ?? -Infinity) > now - QUIET_MS;
+  const ended = shift.end !== undefined;
+  const machine = machineSample(guardLog);
   const latest = new Map<string, LoggedEvent>();
   const jobStarts = new Map<string, string>();
   const locations = new Map<string, string>();
@@ -124,21 +152,27 @@ export function snapshot(run: string, mode: "live" | "recording", events: Logged
     return usage ? (sum ?? 0) + Number(usage[1]) : sum;
   }, null as number | null);
   return {
-    run, mode, events, start, clock, findings, restarts: shift.restarts, machine: machineSample(guardLog),
-    health: mode === "recording" ? "Saved evidence" : shift.end !== undefined ? "Shift ended" : (time(shift.heartbeat) ?? lastSeen ?? -Infinity) < now - QUIET_MS ? (lastSeen === null ? "Waiting for shift activity" : "No recent heartbeat") : "Following shift logs",
+    run, mode, events, start, clock, findings, restarts: shift.restarts, machine,
+    shift: { deadline, heartbeat: shift.heartbeat, ended, endReason: shift.endReason, current: shift.current, total: shift.total, log: shiftLog, guardLog },
+    guardActive: mode === "live" && fresh && !ended && (time(machine?.at) ?? -Infinity) > now - QUIET_MS,
+    health: mode === "recording" ? "Saved evidence" : ended ? "Shift ended" : fresh ? "Following shift logs" : lastSeen === null ? "Waiting for shift activity" : "No recent heartbeat",
     elapsed: start === null || clock === null ? null : Math.max(0, clock - start),
     remaining: deadline === null || clock === null ? null : shift.end === undefined ? Math.max(0, deadline - clock) : 0,
-    counts: { jobs: statuses.length || fixes + rejections + parks || (events.some((e) => e.agent === "arsonist" && e.message.startsWith("Finished:")) ? 1 : 0), bugs: findings.filter((f) => f.proven).length, fixes, rejected: rejections, parked: parks },
+    counts: { jobs: shift.start !== undefined ? statuses.length : (fixes + rejections + parks || (events.some((e) => e.agent === "arsonist" && e.message.startsWith("Finished:")) ? 1 : 0)), bugs: findings.filter((f) => f.proven).length, fixes, rejected: rejections, parked: parks },
     cost: shift.cost ?? trialUsage,
     agents: [...new Set([...crew, ...latest.keys()])].map((name) => {
       const event = latest.get(name);
       const at = time(event?.at);
       const age = at === null || clock === null ? null : Math.max(0, clock - at);
-      const state = event === undefined ? "not seen" : mode === "live" && age !== null && age >= QUIET_MS ? "quiet" : event.state;
+      const running = event?.state === "started" || event?.state === "working";
+      const current = shift.current;
+      const onCurrent = current !== undefined && event !== undefined && event.at >= current.at && (event.job === current.id || (current.id === "refund" && event.job === "refunds"));
+      const active = mode === "live" && running && onCurrent && fresh && age !== null && age < QUIET_MS;
+      const state = event === undefined ? "not seen" : mode === "live" && !ended && age !== null && age >= QUIET_MS ? "quiet" : running && !active ? "last seen" : event.state;
       const since = time(jobStarts.get(name));
-      const until = event?.state === "started" || event?.state === "working" ? clock : at;
+      const until = active ? clock : at;
       const jobAge = since === null || until === null ? null : Math.max(0, until - since);
-      return { name, state, jobAge, event, location: event === undefined ? undefined : locations.get(`${name}/${event.job}`) };
+      return { name, state, active, jobAge, event, location: event === undefined ? undefined : locations.get(`${name}/${event.job}`) };
     }),
   };
 }

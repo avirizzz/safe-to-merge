@@ -1,13 +1,15 @@
 import { esc } from "../report/report.ts";
 import type { Evidence, LoggedEvent } from "../workflow/event-log.ts";
-import { evidenceHref } from "./evidence.ts";
+import { evidenceHref, sourceHref } from "./evidence.ts";
+import { agentLabel, codeChanges, recentActions, shiftHeader } from "./live-view.ts";
 import { findingBrief, logAction, runBrief } from "./brief.ts";
 import type { snapshot } from "./recording.ts";
+import { displayText } from "./display.ts";
+import { chatPanel, chatToggle } from "./chat-view.ts";
+import type { ChatStatus } from "./chat-view.ts";
 
 type View = ReturnType<typeof snapshot>;
 const unknown = "Not recorded";
-const agentNames = new Map([["arsonist", "Arsonist"], ["medic", "Medic"], ["fire-marshal", "Fire Marshal"]]);
-const nameOf = (name: string) => agentNames.get(name) ?? name;
 const utc = (iso: string) => `${esc(iso.slice(11, 19))} UTC`;
 
 function duration(ms: number | null) {
@@ -22,9 +24,9 @@ function links(run: string, evidence: Evidence[]): string {
   if (evidence.length === 0) return "";
   return `<ul class="proof">${evidence.map((p) => {
     const href = evidenceHref(run, p);
-    const label = esc(p.label);
+    const label = esc(displayText(p.label));
     const current = (p.kind === "code" || p.kind === "test") && href?.includes("/blob/main/") === true ? " (current source)" : "";
-    return `<li>${href === undefined ? `<span>${label}: ${esc(p.ref || unknown)}</span>` : `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}${current}</a>`}</li>`;
+    return `<li>${href === undefined ? `<span>${label}: ${esc(displayText(p.ref || unknown))}</span>` : `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}${current}</a>`}</li>`;
   }).join("")}</ul>`;
 }
 
@@ -42,12 +44,16 @@ function metrics(v: View) {
 function morning(v: View): string {
   const brief = runBrief(v);
   const counts = v.counts;
-  const titleList = (items: View["findings"]) => `<ul>${items.slice(0, 5).map((f) => `<li>${esc(findingBrief(f).title)}</li>`).join("")}</ul>`;
+  const titleList = (items: View["findings"]) => `<ul class="brief-list">${items.slice(0, 5).map((f) => {
+    const brief = findingBrief(f);
+    return `<li><a href="#finding-${f.event.id}">${esc(brief.title)}</a><p>${esc(brief.outcome === "Fixed" ? brief.after : brief.before)}</p></li>`;
+  }).join("")}</ul>`;
   const merges = brief.merge === undefined ? "" : links(v.run, brief.merge.evidence.filter((p) => p.kind === "pr"));
   const checks = brief.check === undefined ? "" : links(v.run, brief.check.evidence);
   const tests = brief.tests === undefined || brief.testSummary === undefined ? "" : `<a href="#event-${brief.tests.id}">${esc(brief.testSummary)}</a>`;
-  return `<h1>Morning brief</h1><p class="verdict">${esc(brief.headline)}</p>
-    <p class="run-id"><code>${esc(v.run)}</code> <span class="tag">${v.mode === "live" ? esc(v.health) : "Recording"}</span></p>
+  const title = v.mode === "live" ? "<h2>Morning brief</h2>" : "<h1>Morning brief</h1>";
+  return `${title}<p class="verdict">${esc(brief.headline)}</p>
+    <p class="run-id"><code>${esc(displayText(v.run))}</code> <span class="tag">${v.mode === "live" ? "Run so far" : "Recording"}</span></p>
     <div class="readout"><div><h2>What changed</h2>${brief.fixed.length > 0 ? titleList(brief.fixed) : `<p>${counts.fixes > 0 ? "A fix merged. See the run log for details." : "No fix merged."}</p>`}${merges}</div>
     <div><h2>What still needs work</h2>${brief.open.length > 0 ? titleList(brief.open) : "<p>No proven open findings recorded.</p>"}${brief.needsReview ? `<p>${counts.rejected} rejected, ${counts.parked} parked.</p>` : ""}</div>
     <div><h2>How it was checked</h2>${tests === "" ? "<p>No test total recorded for a merged fix.</p>" : `<p>${tests}</p>`}${checks}</div></div>
@@ -59,30 +65,53 @@ function findings(v: View): string {
   return v.findings.map((f) => {
     const brief = findingBrief(f);
     const style = brief.outcome === "Fixed" ? "fixed" : brief.outcome === "Still open" ? "open" : "";
-    return `<article class="finding"><header><h3>${esc(brief.title)}</h3><span class="tag ${style}">${brief.outcome}</span></header>
+    return `<article class="finding" id="finding-${f.event.id}"><header><h3>${esc(brief.title)}</h3><span class="tag ${style}">${brief.outcome}</span></header>
     <div class="comparison"><div><h4>Before</h4><p>${esc(brief.before)}</p></div><div><h4>After</h4><p>${esc(brief.after)}</p></div></div>
-    <details id="finding-${f.event.id}"><summary>Evidence for ${esc(brief.title.toLowerCase())}</summary>
+    <details id="proof-${f.event.id}"><summary>Source and verification</summary>
     <p><a href="#event-${f.event.id}">Log entry #${f.event.id}</a></p>
     <h4>Before</h4>${links(v.run, f.proof) || "<p>No proof in the log.</p>"}${f.after.length === 0 ? "" : `<h4>After</h4>${links(v.run, f.after)}`}</details></article>`;
   }).join("");
 }
 
+function fileLink(file: string, event: LoggedEvent) {
+  const commit = event.evidence.find((p) => p.kind === "commit" || (p.kind === "test" && /^[a-f0-9]{7,40}$/.test(p.ref)))?.ref;
+  const href = sourceHref(file, commit);
+  const label = `<code>${esc(displayText(file))}</code>`;
+  return href === undefined ? label : `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>${href.includes("/blob/main/") ? " <small>(current source)</small>" : ""}`;
+}
+
 function agentCards(v: View): string {
-  return v.agents.map((a) => `<article class="agent"><header><h3>${esc(nameOf(a.name))}</h3><span class="tag ${a.state === "done" ? "fixed" : ""}">${esc(a.state)}</span></header>${a.event === undefined ? "<p>No activity recorded.</p>" : `<p><a href="#event-${a.event.id}">${esc(logAction(a.event))}</a></p><dl><div><dt>Job</dt><dd>${esc(a.event.job)}</dd></div><div><dt>Time on job</dt><dd>${duration(a.jobAge)}</dd></div>${a.location === undefined ? "" : `<div><dt>Location</dt><dd><code>${esc(a.location)}</code></dd></div>`}</dl>`}</article>`).join("");
+  const agents = v.agents.map((a) => {
+    const event = a.event;
+    const tag = a.active ? "Active" : a.state === "not seen" ? "Waiting" : a.state;
+    return `<article class="agent"><header><h3>${esc(agentLabel(a.name))}</h3><span class="tag${a.active ? " fixed" : ""}">${esc(tag)}</span></header>
+    ${event === undefined ? "<p>No activity recorded.</p>" : `<p><a href="#event-${event.id}">${esc(logAction(event))}</a></p><dl><div><dt>${a.active ? "Current job" : "Last job"}</dt><dd><code>${esc(displayText(event.job))}</code></dd></div>
+    <div><dt>Time on job</dt><dd>${duration(a.jobAge)}</dd></div>${a.location === undefined ? "" : `<div class="agent-source"><dt>Source location</dt><dd>${fileLink(a.location, event)}</dd></div>`}</dl>`}</article>`;
+  });
+  if (v.mode === "live") agents.push(`<article class="agent"><header><h3>Guard</h3><span class="tag${v.guardActive ? " fixed" : ""}">${v.guardActive ? "Monitoring" : v.machine === null ? "Waiting" : "Last sample"}</span></header>
+    <p>${v.machine === null ? "No host sample recorded." : `Sampled host metrics at ${utc(v.machine.at)}.`}</p><a href="#machine">Machine telemetry</a></article>`);
+  return agents.join("");
 }
 
 function eventRow(run: string, event: LoggedEvent): string {
-  const text = logAction(event);
-  const raw = text === event.message && event.evidence.length === 0 ? "" : `<details id="raw-${event.id}"><summary>Full entry #${event.id}</summary><p>${esc(event.message)}</p>${links(run, event.evidence)}</details>`;
-  return `<tr id="event-${event.id}"><td><time datetime="${esc(event.at)}">${esc(event.at.slice(11, 19))}</time></td><td>${esc(nameOf(event.agent))}<br><code>${esc(event.job)}</code></td><td><span class="tag${event.state === "failed" ? " open" : ""}">${esc(event.state)}</span></td><td>${esc(text)}${raw}</td></tr>`;
+  const file = event.file === undefined ? "" : `<span class="event-file">${fileLink(`${event.file}${event.line === undefined ? "" : `:${event.line}`}`, event)}</span>`;
+  return `<tr id="event-${event.id}" tabindex="-1"><td><time datetime="${esc(event.at)}">${esc(event.at.slice(11, 19))}</time><small>#${event.id}</small></td><td>${esc(agentLabel(event.agent))}<br><code>${esc(displayText(event.job))}</code></td><td><span class="tag${event.state === "failed" ? " open" : ""}">${esc(event.state)}</span></td><td>${esc(logAction(event))}${file}${links(run, event.evidence)}</td></tr>`;
+}
+
+function rawEvents(v: View): string {
+  const rows = v.events.map((e) => esc(displayText(JSON.stringify(e))));
+  const streams = [["events.jsonl", rows.join("\n")], ["shift.log", esc(displayText(v.shift.log))], ["guard.log", esc(displayText(v.shift.guardLog))]];
+  return `<details class="raw-log" id="raw-log"><summary>look at the more boring ahh stuff</summary>
+    <p>Full log entries, oldest first. The dashboard normalizes display wording; the saved logs are unchanged.</p>
+    ${streams.filter(([, text]) => Boolean(text)).map(([name, text]) => `<h3><code>${name}</code></h3><pre id="log-${name}" data-keep-scroll tabindex="0" aria-label="${name}">${text}</pre>`).join("")}</details>`;
 }
 
 function timeline(v: View): string {
-  if (v.events.length === 0) return "<p>No log entries yet.</p>";
+  if (v.events.length === 0 && v.shift.log === "" && v.shift.guardLog === "") return "<p>No log entries yet.</p>";
   const entries = [...v.events.map((e) => ({ at: e.at, row: eventRow(v.run, e) })), ...v.restarts.map((at) => ({ at, row: `<tr class="restart"><td>${utc(at)}</td><td colspan="3">Shift restarted</td></tr>` }))];
   entries.sort((a, b) => a.at.localeCompare(b.at));
-  return `<p class="section-note">${v.events.length} entries, oldest first. Open a full entry for the original message and evidence.</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Run log table"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Agent / job</th><th scope="col">State</th><th scope="col">What happened</th></tr></thead>
+  return `<div class="log-tools"><p class="section-note">${v.events.length} entries, oldest first.</p>${rawEvents(v)}</div>
+    <div class="table-scroll" id="log-table" data-keep-scroll tabindex="0" role="region" aria-label="Run log table"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Agent / job</th><th scope="col">State</th><th scope="col">What happened</th></tr></thead>
     <tbody>${entries.map((entry) => entry.row).join("")}</tbody></table></div>`;
 }
 
@@ -95,32 +124,21 @@ function machine(v: View): string {
   ].join("")}</dl>`;
 }
 
-type ChatStatus = "enabled" | "not configured" | "off";
-
-function chatPanel(status: ChatStatus): string {
-  if (status === "off") return "";
-  const content = status === "not configured" ? "<p>Set <code>OPENROUTER_API_KEY</code> and a model before starting chat. The brief does not need a key.</p>" : `
-    <p id="chat-note" class="section-note">Asking sends your question, recent chat and selected scrubbed events to OpenRouter. Requests can cost money. Chat cannot change the run.</p>
-    <ol id="chat-history" aria-label="Conversation" role="log"></ol>
-    <form id="chat-form" aria-describedby="chat-note"><label for="chat-question">Your question</label><div>
-    <input id="chat-question" maxlength="500" required autocomplete="off" placeholder="Why did the timeout stay open?"><button type="submit">Ask</button></div>
-    <button id="chat-summary" class="secondary" type="button">Summarize this run</button></form>
-    <p id="chat-status" role="status"></p>`;
-  return `<section id="chat" class="chat"><details><summary>Ask about this run</summary>${content}</details></section>`;
-}
-
 export function dashboardHtml(v: View, chat: ChatStatus = "off"): string {
   const live = v.mode === "live";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Safe to Merge | Night shift</title>
-<link rel="stylesheet" href="/dashboard.css">${live ? '<script src="/live.js" defer></script>' : ""}${chat === "enabled" ? '<script src="/chat.js" defer></script>' : ""}</head><body>
-<header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark">Safe to Merge</a><nav aria-label="On this page"><a href="#brief">Morning brief</a><a href="#findings">Findings</a><a href="#timeline">Run log</a><a href="#crew">Crew</a></nav></div></header>
+<link rel="stylesheet" href="/dashboard.css">${live ? '<script src="/live.js" defer></script>' : ""}${chat !== "off" ? '<script src="/chat.js" defer></script>' : ""}</head><body>
+<header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true"></span>Safe to Merge</a><nav aria-label="On this page">${live ? '<a href="#live">Shift console</a><a href="#changes">Code changes</a><a href="#brief">Morning brief</a>' : '<a href="#brief">Morning brief</a><a href="#findings">Findings</a>'}<a href="#timeline">Run log</a><a href="#crew">Crew</a></nav>${chatToggle(chat)}</div></header>
 <main class="wrap"><p id="refresh-error" role="status"></p>
+${live ? `<section id="live" data-refresh>${shiftHeader(v)}</section>
+<section id="crew" data-refresh><h2>Crew</h2><div class="crew-grid">${agentCards(v)}</div></section>
+<div class="columns"><section id="activity" data-refresh><h2>Latest activity</h2>${recentActions(v)}</section>
+<section id="changes" data-refresh><h2>Code changes</h2>${codeChanges(v)}</section></div>` : ""}
 <section id="brief" data-refresh>${morning(v)}</section>
-${chatPanel(chat)}
-<section id="findings" data-refresh><h2>Findings</h2><p class="section-note">The target has 22 planted bugs as well as real ones. The log does not identify which are planted.</p>${findings(v)}</section>
+<section id="findings" data-refresh><h2>Findings</h2>${findings(v)}</section>
 <section id="timeline" data-refresh><h2>Run log</h2>${timeline(v)}</section>
-<div class="columns"><section id="crew" data-refresh><h2>Crew</h2>${agentCards(v)}</section>
+<div class="columns">${live ? "" : `<section id="crew"><h2>Crew</h2>${agentCards(v)}</section>`}
 <section id="machine" data-refresh><h2>Machine</h2>${machine(v)}</section></div>
-</main><footer class="wrap foot">This dashboard only reads run data. Closing it does not stop the crew.</footer></body></html>`;
+</main>${chatPanel(chat)}<footer class="wrap foot">This dashboard only reads run data. Closing it does not stop the crew.</footer></body></html>`;
 }

@@ -1,5 +1,8 @@
 /* global document, fetch */
 
+const panel = document.getElementById("chat");
+const toggle = document.getElementById("chat-toggle");
+const close = document.getElementById("chat-close");
 const form = document.getElementById("chat-form");
 const input = document.getElementById("chat-question");
 const summarize = document.getElementById("chat-summary");
@@ -8,15 +11,30 @@ const status = document.getElementById("chat-status");
 const history = [];
 let busy = false;
 
+function setOpen(open) {
+  panel.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  if (open) (input ?? close).focus();
+  else toggle.focus();
+}
+
+toggle.addEventListener("click", () => setOpen(panel.hidden));
+close.addEventListener("click", () => setOpen(false));
+panel.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setOpen(false);
+});
+
 function show(role, text, ids = []) {
+  document.getElementById("chat-empty").hidden = true;
   const entry = document.createElement("li");
+  entry.className = role === "You" ? "message you" : "message assistant";
   const label = document.createElement("strong");
   label.textContent = role;
   entry.append(label);
   const message = document.createElement("p");
   message.textContent = text;
   entry.append(message);
-  if (role === "OpenRouter") {
+  if (role === "Run assistant") {
     const refs = document.createElement("div");
     if (ids.length === 0) refs.textContent = "Unverified answer: no matching log entry was cited.";
     for (const id of ids) {
@@ -24,11 +42,17 @@ function show(role, text, ids = []) {
       const link = document.createElement("a");
       link.href = `#event-${id}`;
       link.textContent = `Log #${id}`;
+      link.addEventListener("click", () => {
+        setOpen(false);
+        document.getElementById(`event-${id}`)?.focus({ preventScroll: true });
+      });
       refs.append(link);
     }
     entry.append(refs);
   }
   transcript.append(entry);
+  const thread = document.getElementById("chat-thread");
+  thread.scrollTop = thread.scrollHeight;
 }
 
 async function ask(question) {
@@ -37,6 +61,7 @@ async function ask(question) {
   summarize.disabled = true;
   form.querySelector('[type="submit"]').disabled = true;
   status.textContent = "Checking the run evidence…";
+  show("You", question);
   try {
     const response = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history: history.slice(-4) }) });
     const result = await response.json();
@@ -44,13 +69,12 @@ async function ask(question) {
       status.textContent = result.error;
       return;
     }
-    show("You", question);
-    show("OpenRouter", result.text, result.citations);
+    show("Run assistant", result.text, result.citations);
     history.push({ role: "user", content: question }, { role: "assistant", content: result.text.slice(0, 1600) });
     if (input.value.trim() === question) input.value = "";
     status.textContent = "Answer ready.";
   } catch {
-    status.textContent = "Could not reach chat. The morning brief is still available.";
+    status.textContent = "Could not reach chat. Try again; the run log is still available.";
   } finally {
     busy = false;
     summarize.disabled = false;
@@ -58,5 +82,5 @@ async function ask(question) {
   }
 }
 
-form.addEventListener("submit", (event) => { event.preventDefault(); void ask(input.value.trim()); });
-summarize.addEventListener("click", () => void ask("Summarize this run in three short bullets."));
+form?.addEventListener("submit", (event) => { event.preventDefault(); void ask(input.value.trim()); });
+summarize?.addEventListener("click", () => void ask("Summarize this run in three short technical bullets with log citations."));
