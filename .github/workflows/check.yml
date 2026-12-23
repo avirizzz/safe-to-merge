@@ -13,10 +13,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # Side by side, so ../payzorray-target resolves like it does on a laptop and the drill tests run.
       - uses: actions/checkout@v4
+        with:
+          path: safe-to-merge
+      - uses: actions/checkout@v4
+        with:
+          repository: avirizzz/payzorray-target
+          path: payzorray-target
       - uses: actions/setup-node@v4
         with:
           node-version: 22.18
           cache: npm
+          cache-dependency-path: |
+            safe-to-merge/package-lock.json
+            payzorray-target/package-lock.json
       - run: npm ci --ignore-scripts
+        working-directory: payzorray-target
+      - run: npm ci --ignore-scripts
+        working-directory: safe-to-merge
       - run: npm run check
+        working-directory: safe-to-merge
