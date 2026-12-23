@@ -16,9 +16,9 @@ test("reads memory_pressure and pmset output", () => {
   assert.deepEqual(parseBattery(""), { percent: null, onBattery: null });
 });
 
-test("a line has a timestamp, disk, memory and battery, and unknown values say so", () => {
-  const line = guardLine(new Date("2026-12-23T01:00:00.000Z"), { diskFreeGb: 52.3, memoryFreePercent: 40, batteryPercent: null, onBattery: null });
-  assert.equal(line, "2026-12-23T01:00:00.000Z disk_free_gb=52.3 memory_free_percent=40 battery_percent=unknown on_battery=unknown");
+test("a line has a timestamp, disk, memory, load and battery, and unknown values say so", () => {
+  const line = guardLine(new Date("2026-12-23T01:00:00.000Z"), { diskFreeGb: 52.3, memoryFreePercent: 40, load1m: 1.2, batteryPercent: null, onBattery: null });
+  assert.equal(line, "2026-12-23T01:00:00.000Z disk_free_gb=52.3 memory_free_percent=40 load_1m=1.20 battery_percent=unknown on_battery=unknown");
 });
 
 test("the real sample reads the disk of a folder", async () => {

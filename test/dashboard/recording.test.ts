@@ -49,5 +49,7 @@ test("live uses the saved deadline, restart, quiet agent rule and final job outc
 
 test("machine data is taken from the Guard, with missing metrics left unknown", () => {
   const at = "2026-12-23T09:00:00.000Z";
-  assert.deepEqual(machineSample(`${at} disk_free_gb=18.1 memory_free_percent=unknown battery_percent=98 on_battery=false\n`), { at, disk: 18.1, memory: null, load: null, battery: 98, power: "AC power" });
+  const legacy = `${at} disk_free_gb=18.1 memory_free_percent=unknown battery_percent=98 on_battery=false\n`;
+  assert.deepEqual(machineSample(legacy), { at, disk: 18.1, memory: null, load: null, battery: 98, power: "AC power" });
+  assert.equal(machineSample(legacy.replace("battery_percent", "load_1m=1.20 battery_percent"))?.load, 1.2);
 });
