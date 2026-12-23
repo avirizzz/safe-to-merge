@@ -47,6 +47,13 @@ refused; every outside call ends within 5 seconds; no private data in errors or 
 When every area is done, go round again with new inputs. A pass that finds nothing is reported
 as exactly that. Never add idle waiting to make the shift longer.
 
+## The SonarQube issue queue
+
+Runs first, before the update queue. Each open SonarQube Cloud issue on `payzorray-target` is
+one job, taken in this order: security vulnerabilities, security hotspots, then reliability, then
+maintainability. The same Medic and Fire Marshal steps apply, and the fix is merged only after the
+quality gate passes on its exact commit. Build it in milestone 5.
+
 ## The update queue
 
 Backend first. All ten are behind, and all 66 tests pass on each update alone:
@@ -179,6 +186,6 @@ running. Say clearly on the page whether it is live or a recording.
 2. One full job: the refund bug, from Arsonist to Medic to Fire Marshal, merged after the gate.
 3. Saved progress and `npm run plug-test`.
 4. Decider and Guard.
-5. The update queue, the bug hunt queue, Mapper and a simple Reporter. **Trial run, then start the 6-hour shift.**
+5. The SonarQube issue queue, the update queue, the bug hunt queue, Mapper and a simple Reporter. **Trial run, then start the 6-hour shift.**
 6. Dashboard. Build it during the shift, in a separate clone, never in the folder that is running.
 7. If time allows: Shift Lead, morning cards, Investigator.
