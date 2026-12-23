@@ -13,10 +13,12 @@ export interface MarshalJob {
   sourceFile: string;
   baselineTests: number;
   prNumber: number;
-  // The checks that belong to this job, and the conditions that showed them.
-  jobChecks: CheckName[];
-  conditions: Condition[];
-  before: GroupedFinding[];
+  // false for one-commit jobs: one fix commit, one source file, no test touched, no drills.
+  requireTest?: boolean;
+  // The checks that belong to this job, and the conditions that showed them. Empty: no drills.
+  jobChecks?: CheckName[];
+  conditions?: Condition[];
+  before?: GroupedFinding[];
 }
 
 export interface MarshalDeps {
@@ -48,11 +50,15 @@ export async function runFireMarshal(job: MarshalJob, deps: MarshalDeps): Promis
 
   if ((await changedFiles(wt)).length > 0) rejected.push("the clone has changes that are not committed");
 
-  // The failing test must be the first commit, and the fix the only other one.
+  // With a test: the failing test is the first commit and the fix the only other one. Without: one fix commit.
+  const needTest = job.requireTest !== false;
   const commits = (await gitOk(wt, ["log", "--reverse", "--format=%H", `${job.baseSha}..HEAD`])).trim().split("\n").filter(Boolean);
   const files = async (sha: string) => (await gitOk(wt, ["show", "--name-only", "--format=", sha])).trim().split("\n").filter(Boolean);
   const [first, second] = commits;
-  if (commits.length !== 2 || first === undefined || second === undefined) rejected.push(`expected a test commit then a fix commit, found ${commits.length} commits`);
+  if (!needTest) {
+    if (commits.length !== 1 || first === undefined) rejected.push(`expected one fix commit, found ${commits.length} commits`);
+    else if ((await files(first)).join() !== job.sourceFile) rejected.push(`the fix commit is not only ${job.sourceFile}`);
+  } else if (commits.length !== 2 || first === undefined || second === undefined) rejected.push(`expected a test commit then a fix commit, found ${commits.length} commits`);
   else {
     if (!(await files(first)).every(isTestFile)) rejected.push("the first commit is not test-only");
     if ((await files(second)).join() !== job.sourceFile) rejected.push(`the second commit is not only ${job.sourceFile}`);
@@ -60,21 +66,24 @@ export async function runFireMarshal(job: MarshalJob, deps: MarshalDeps): Promis
 
   const nameStatus = await gitOk(wt, ["diff", "--name-status", job.baseSha, "HEAD"]);
   const patch = await gitOk(wt, ["diff", "-U0", job.baseSha, "HEAD"]);
-  rejected.push(...judgeDiff({ nameStatus, patch, sourceFile: job.sourceFile }));
+  rejected.push(...judgeDiff({ nameStatus, patch, sourceFile: job.sourceFile, allowNewTests: needTest }));
 
   const run = await runTests(wt);
   verdict.tests = { tests: run.tests, fail: run.fail };
   if (run.code !== 0 || run.fail > 0) rejected.push(`${run.fail} tests fail`);
-  if (run.tests <= job.baselineTests) rejected.push(`the test count did not grow (${run.tests}, was ${job.baselineTests})`);
+  if (needTest && run.tests <= job.baselineTests) rejected.push(`the test count did not grow (${run.tests}, was ${job.baselineTests})`);
   note("working", `Test run: ${run.tests} tests, ${run.fail} failing (was ${job.baselineTests} before the fix)`, [{ kind: "test", label: "full test run on the fix", ref: headSha }]);
 
-  verdict.after = await deps.redrill(job.conditions, wt);
-  const before = new Set(pairs(job.before));
-  const still = pairs(verdict.after).filter((p) => job.jobChecks.some((check) => p.startsWith(`${check}:`)));
-  if (still.length > 0) rejected.push(`the bug still shows under: ${still.join(", ")}`);
-  const fresh = pairs(verdict.after).filter((p) => !before.has(p));
-  if (fresh.length > 0) rejected.push(`new findings appeared: ${fresh.join(", ")}`);
-  note("working", `Drills repeated on the fix: ${pairs(verdict.after).length} finding(s) left in ${job.conditions.length} conditions`);
+  const conditions = job.conditions ?? [];
+  if (conditions.length > 0) {
+    verdict.after = await deps.redrill(conditions, wt);
+    const before = new Set(pairs(job.before ?? []));
+    const still = pairs(verdict.after).filter((p) => (job.jobChecks ?? []).some((check) => p.startsWith(`${check}:`)));
+    if (still.length > 0) rejected.push(`the bug still shows under: ${still.join(", ")}`);
+    const fresh = pairs(verdict.after).filter((p) => !before.has(p));
+    if (fresh.length > 0) rejected.push(`new findings appeared: ${fresh.join(", ")}`);
+    note("working", `Drills repeated on the fix: ${pairs(verdict.after).length} finding(s) left in ${conditions.length} conditions`);
+  }
 
   if (rejected.length === 0) {
     note("working", "Waiting for the SonarQube quality gate on this exact commit");

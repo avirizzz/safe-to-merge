@@ -6,6 +6,8 @@ export interface DiffInput {
   // `git diff -U0`.
   patch: string;
   sourceFile: string;
+  // false when the job may not add tests either, such as a one-commit SonarQube fix.
+  allowNewTests?: boolean;
 }
 
 const SKIPPED = /\b(?:it|test|describe|suite)\.(?:skip|todo)\b|\{\s*(?:skip|todo)\s*:|\bx(?:it|describe)\b/;
@@ -43,6 +45,7 @@ export function judgeDiff(input: DiffInput): string[] {
     if (isTestFile(path)) {
       if (status === "D") reasons.push(`a test file was deleted: ${path}`);
       else if (status !== "A") reasons.push(`an existing test file was changed, which can weaken it: ${path}`);
+      else if (input.allowNewTests === false) reasons.push(`a test file was added, but this job may not touch tests: ${path}`);
     } else if (!(status === "M" && path === input.sourceFile)) {
       reasons.push(`an edit outside the job: ${path}`);
     }

@@ -14,6 +14,12 @@ test("rejects an edit outside the job", () => {
   assert.deepEqual(judge("A\tsrc/new.js"), ["an edit outside the job: src/new.js"]);
 });
 
+test("rejects a new test file when the job may not touch tests", () => {
+  const input = { nameStatus: "A\tsrc/__tests__/n.test.js\nM\tsrc/pay.js", patch: "", sourceFile };
+  assert.deepEqual(judgeDiff(input), []);
+  assert.match(judgeDiff({ ...input, allowNewTests: false })[0] ?? "", /may not touch tests/);
+});
+
 test("rejects a deleted test and a changed existing test", () => {
   assert.deepEqual(judge("D\tsrc/__tests__/a.test.js"), ["a test file was deleted: src/__tests__/a.test.js"]);
   assert.match(judge("M\tsrc/__tests__/a.test.js")[0] ?? "", /existing test file was changed/);

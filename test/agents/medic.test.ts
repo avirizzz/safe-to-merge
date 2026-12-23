@@ -29,7 +29,7 @@ async function setup() {
     prTitle: "fix: report refused refunds",
     prBody: () => "body",
   };
-  const log = openEventLog(eventsPath(scratch, `2026-12-0${counter}`));
+  const log = openEventLog(eventsPath(scratch, `2026-12-${String(counter).padStart(2, "0")}`));
   return { job, log, publisher: fakePublisher() };
 }
 
@@ -68,6 +68,31 @@ test("an incomplete run that changed nothing is still rejected", async () => {
   const outcome = await runMedic(job, { runner: fakeRunner([{ incomplete: () => undefined }, { incomplete: () => undefined }]), log, publisher });
   assert.equal(outcome.status, "needs_human");
   assert.match(outcome.reason ?? "", /changed nothing/);
+});
+
+test("without a required test it makes one fix commit, and rejects a fix that touches another file", async () => {
+  const { job, log, publisher } = await setup();
+  const oneCommit = { ...job, requireTest: false };
+  const runner = fakeRunner([applyFix]);
+  const outcome = await runMedic(oneCommit, { runner, log, publisher });
+  assert.equal(outcome.status, "fixed");
+  assert.equal(outcome.testCommit, undefined);
+  assert.equal(runner.requests.length, 1);
+  assert.deepEqual((await gitOk(oneCommit.worktree, ["log", "--format=%s", "-2"])).trim().split("\n"), ["fix: report refused refunds", "chore: start"]);
+
+  const second = await setup();
+  const wide = (wt: string) => (applyFix(wt), write(wt, "src/extra.js", "x\n"));
+  const rejected = await runMedic({ ...second.job, requireTest: false }, { runner: fakeRunner([wide, wide]), log: second.log, publisher: second.publisher });
+  assert.equal(rejected.status, "needs_human");
+  assert.match(rejected.reason ?? "", /may only change src\/pay\.js, but touched src\/extra\.js/);
+});
+
+test("an unusable Tirion run is flagged as a model failure, a bad fix is not", async () => {
+  const { job, log, publisher } = await setup();
+  assert.equal((await runMedic(job, { runner: fakeRunner(["fail", "fail"]), log, publisher })).modelFailed, true);
+  const other = await setup();
+  const outcome = await runMedic(other.job, { runner: fakeRunner([addPassingTest, addPassingTest]), log: other.log, publisher: other.publisher });
+  assert.equal(outcome.modelFailed, false);
 });
 
 test("a test step that touches the source is rejected twice, then needs a human", async () => {

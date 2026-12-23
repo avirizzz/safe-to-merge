@@ -88,6 +88,34 @@ test("does not wait for the gate when a local check already failed", async () =>
   assert.deepEqual(publisher.calls, ["close 7"]);
 });
 
+test("a one-commit job passes with a single fix commit and no drills, and fails if a test was added", async () => {
+  const make = async (script: Array<(wt: string) => void>) => {
+    counter += 1;
+    const sourceDir = await makeTarget();
+    const log = openEventLog(eventsPath(scratch, `2026-10-0${counter}`));
+    const publisher = fakePublisher();
+    const medic = await runMedic(
+      { job: "sonar-1", branch: "fix/sonar-1", sourceDir, worktree: join(scratch, `wt-${counter}`), sourceFile: "src/pay.js", requireTest: false, testPrompt: "", fixPrompt: () => "f", testCommitMessage: "", fixCommitMessage: "fix: repair it", prTitle: "x", prBody: () => "y" },
+      { runner: fakeRunner(script), log, publisher },
+    );
+    publisher.calls.length = 0;
+    return { medic, log, publisher, job: { job: "sonar-1", worktree: medic.worktree, baseSha: medic.baseSha, sourceFile: "src/pay.js", baselineTests: medic.baselineTests, prNumber: 7, requireTest: false } satisfies MarshalJob };
+  };
+  const good = await make([(wt) => write(wt, "src/pay.js", FIXED)]);
+  const verdict = await runFireMarshal(good.job, { log: good.log, publisher: good.publisher, redrill: async () => { throw new Error("no drills expected"); } });
+  assert.deepEqual(verdict.rejected, []);
+  assert.equal(verdict.pass, true);
+
+  const bad = await make([(wt) => write(wt, "src/pay.js", FIXED)]);
+  write(bad.medic.worktree, "src/__tests__/sneaky.test.js", BUG_TEST);
+  await gitOk(bad.medic.worktree, ["add", "--", "src/__tests__/sneaky.test.js"]);
+  await gitOk(bad.medic.worktree, ["commit", "--quiet", "-m", "test: sneak"]);
+  const rejected = await runFireMarshal(bad.job, { log: bad.log, publisher: bad.publisher, redrill: async () => [] });
+  assert.equal(rejected.pass, false);
+  assert.match(rejected.rejected.join("; "), /expected one fix commit, found 2 commits/);
+  assert.match(rejected.rejected.join("; "), /may not touch tests/);
+});
+
 test("rejects a clone with uncommitted changes", async () => {
   const { job, log, publisher, wt } = await fixedClone();
   write(wt, "src/pay.js", `${FIXED}// extra\n`);

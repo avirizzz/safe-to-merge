@@ -33,7 +33,7 @@ export const fixPrompt = (testFiles: string[]): string =>
 Fix it so a failed refund, or a reply without a refund id, returns status FAILED with refundId null and the error text kept, and a real refund still returns SUCCESS with the real id.
 Change only ${REFUND_JOB.sourceFile}. Do not edit any test. Run node --test and confirm everything passes.`;
 
-export function prBody(input: { runId: string; findings: GroupedFinding[]; commits: { testCommit: string; fixCommit: string } }): string {
+export function prBody(input: { runId: string; findings: GroupedFinding[]; commits: { testCommit: string | undefined; fixCommit: string } }): string {
   const shown = input.findings.map((f) => `- ${f.title}. Shown under: ${f.conditions.join(", ")}.`).join("\n");
   return `## What changed
 A refused or failed Razorpay refund is now reported as FAILED, not as SUCCESS with a made-up refund id. A reply without a refund id is also a failure.
@@ -43,7 +43,7 @@ The Arsonist (safe-to-merge, run ${input.runId}) found, in the target:
 ${shown}
 
 ## How it was checked
-- The failing test came first: ${input.commits.testCommit.slice(0, 7)}. The fix is ${input.commits.fixCommit.slice(0, 7)}.
+- The failing test came first: ${(input.commits.testCommit ?? "").slice(0, 7)}. The fix is ${input.commits.fixCommit.slice(0, 7)}.
 - The Fire Marshal repeats the same conditions on the fix, runs every test, rejects skipped, deleted or weakened tests, and waits for the SonarQube quality gate on the exact commit. Its result is added as a comment.
 - The drills before and after are saved in avirizzz/safe-to-merge under runs/${input.runId}/.
 - No keys or personal data in the diff.`;
