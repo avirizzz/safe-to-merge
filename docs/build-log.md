@@ -49,6 +49,8 @@ With the trailer:
 |---|---|
 | `77e7335` | fix: harden event log against partial writes and leaks |
 | `dcb6d77` | docs: save arsonist run on the refund bug |
+| `c32f938` | docs: add build log and build-with rules |
+| `672819c` | fix: validate run dates and harden scrubbing |
 
 The commit that adds this log and later ones carry the trailer too.
 
@@ -75,8 +77,8 @@ The quality gate on pull request #1 failed on Security Rating on new code (C, ne
 | `typescript:S8786` super-linear regex | `EMAIL` in `event-log.ts` | Bounded lengths; test that a long input stays fast |
 | `githubactions:S6505` install scripts | `.github/workflows/check.yml` | `npm ci --ignore-scripts` |
 
-The fix commit is `fix: validate run dates and harden scrubbing` (see `git log`). Re-check the gate on
-the new head and record the result here.
+The fix commit is `672819c` (`fix: validate run dates and harden scrubbing`). On that head the
+quality gate passed (all conditions OK, 0 open issues) and the `check` job passed.
 
 ### Notes
 
