@@ -183,5 +183,22 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
 - **Bugs found and fixed:** my first budget test also charged update checks, and my first resume
   test never stopped the first run, so both were rewritten (the resume test now cuts the process
   off after the second job). A test counter of two digits broke a run name and was padded.
-- **SonarQube:** see the result of the Part B pull request, recorded below when it is known.
-- **Not run:** no real night job, and no long queue. The trial command is in the README.
+- **SonarQube:** PR #5 passed CI and SonarCloud Code Analysis, and merged as `76c173b`.
+  Remote tag `v0.5.0` points to that merge.
+- **Not run:** no real night job and no long queue.
+
+## Session 4: dashboard and demo
+
+- **Session ID:** `sess_9f83f60e37e2827c` (continued).
+- **Date and time:** 2026-12-23, about 09:04 UTC.
+- **Model:** `gpt-6.2-sol` in Tirion, with user approval for the demo work. No OpenRouter.
+- **Asked:** finish what was needed before a demo.
+- **Built:** a read-only dashboard with live polling and a saved-run view; links to before/after
+  drills, the exact checked commit, gate and PR; and a no-keys demo walkthrough in the README.
+  The timeout remains a separate finding. Trial 2 had no Guard data or deadline.
+- **Commits:** `c7d69a1` (recording model), `03e5f0b` (read-only server and Guard load),
+  `4c17640` (dashboard page and command), and this docs update. No new target bugs found;
+  the dashboard shows the saved findings rather than rerunning the job.
+- **Checked:** `npm run check` passed 129 tests. `npm run plug-test` resumed with all 12
+  finished steps run once. Opened Trial 2 at two browser widths and expanded the Fire Marshal
+  timeline. No real shift was started.
