@@ -62,13 +62,14 @@ export function fakeRunner(script: Array<Edit | "fail">): TirionRunner & { reque
   return runner;
 }
 
-export function fakePublisher(gate: GateResult = { status: "OK", detail: "gate passed" }): Publisher & { calls: string[] } {
+export function fakePublisher(gate?: GateResult): Publisher & { calls: string[] } {
+  const verdict: GateResult = gate ?? { status: "OK", detail: "gate passed" };
   const calls: string[] = [];
   return {
     calls,
     push: async (_worktree, branch) => void calls.push(`push ${branch}`),
     openPr: async ({ branch }) => (calls.push(`open ${branch}`), { number: 7, url: "https://github.com/example/target/pull/7" }),
-    waitForGate: async ({ sha }) => (calls.push(`gate ${sha.slice(0, 7)}`), gate),
+    waitForGate: async ({ sha }) => (calls.push(`gate ${sha.slice(0, 7)}`), verdict),
     comment: async (_number, body) => void calls.push(`comment ${body.slice(0, 20)}`),
     closePr: async (number) => void calls.push(`close ${number}`),
     merge: async (number, sha) => void calls.push(`merge ${number} ${sha.slice(0, 7)}`),

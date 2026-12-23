@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { scrub } from "../workflow/event-log.ts";
+import { findBinary } from "./binaries.ts";
 import { git } from "./git.ts";
 import type { Publisher } from "./publisher.ts";
 import { createGateWaiter } from "./sonar-gate.ts";
@@ -14,7 +15,7 @@ export type GhRunner = (args: string[]) => Promise<string>;
 
 const runGh: GhRunner = (args) =>
   new Promise((done, fail) => {
-    execFile("gh", args, { maxBuffer: 10_000_000 }, (error, stdout, stderr) => {
+    execFile(findBinary("gh"), args, { maxBuffer: 10_000_000 }, (error, stdout, stderr) => {
       if (error === null) done(stdout);
       else fail(new Error(`gh ${args.slice(0, 2).join(" ")} failed: ${scrub(stderr.trim().slice(-300))}`));
     });

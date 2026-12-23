@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { scrub } from "../workflow/event-log.ts";
+import { findBinary } from "./binaries.ts";
 
 export interface TirionUsage {
   inputTokens: number;
@@ -96,7 +97,7 @@ export function createTirionRunner(config: NightConfig, options: RunnerOptions):
   return async (request) => {
     mkdirSync(options.resultDir, { recursive: true });
     const resultFile = resolve(join(options.resultDir, `${request.label}.json`));
-    const child = spawn("tirion", tirionArgs(config, request, resultFile, options), { env: childEnv(options.env), stdio: ["ignore", "ignore", "pipe"] });
+    const child = spawn(findBinary("tirion", { override: options.env["TIRION_BIN"] }), tirionArgs(config, request, resultFile, options), { env: childEnv(options.env), stdio: ["ignore", "ignore", "pipe"] });
     let stderr = "";
     child.stderr.on("data", (chunk: Buffer) => (stderr = (stderr + chunk.toString("utf8")).slice(-2000)));
     const exitCode = await new Promise<number>((done) => {

@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { resolve } from "node:path";
 import { scrub } from "../workflow/event-log.ts";
+import { findBinary } from "./binaries.ts";
 
 export interface GitResult {
   code: number;
@@ -14,7 +15,7 @@ const identity = ["-c", "user.name=Safe to Merge crew", "-c", "user.email=crew@s
 
 export function git(cwd: string, args: string[]): Promise<GitResult> {
   return new Promise((done) => {
-    execFile("git", [...identity, ...args], { cwd, maxBuffer: 20_000_000 }, (error, stdout, stderr) => {
+    execFile(findBinary("git"), [...identity, ...args], { cwd, maxBuffer: 20_000_000 }, (error, stdout, stderr) => {
       const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
       done({ code, stdout, stderr });
     });
