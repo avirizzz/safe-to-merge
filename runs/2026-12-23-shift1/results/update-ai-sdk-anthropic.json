@@ -1,0 +1,24 @@
+{
+  "id": "update-ai-sdk-anthropic",
+  "kind": "update",
+  "title": "Update @ai-sdk/anthropic",
+  "status": "done",
+  "message": "@ai-sdk/anthropic 4.0.41 -> 4.0.127: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T11:39:06.063Z",
+  "update": {
+    "lib": "@ai-sdk/anthropic",
+    "installed": "4.0.41",
+    "latest": "4.0.127",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "4.0.127"
+    ]
+  }
+}

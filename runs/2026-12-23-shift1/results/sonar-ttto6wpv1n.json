@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv1n",
+  "kind": "fix",
+  "title": "javascript:S5542: Use a secure mode and padding scheme.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 92408,
+    "outputTokens": 1986,
+    "costUsd": 0.00110186
+  },
+  "finishedAt": "2026-12-23T11:49:00.998Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponFormats.js",
+    "investigation": [
+      {
+        "title": "Use a secure mode and padding scheme.",
+        "explanation": "createCipheriv is called with 'aes-128-ecb'. ECB mode encrypts each block the same way, so equal plaintext blocks produce equal ciphertext and patterns leak; the null IV also shows ECB. A secure mode and padding scheme is needed.",
+        "line": 9
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqeOATTtO6wPV1n",
+      "rule": "javascript:S5542",
+      "kind": "vulnerability",
+      "severity": "CRITICAL",
+      "file": "src/services/shared/couponFormats.js",
+      "line": 9,
+      "message": "Use a secure mode and padding scheme."
+    },
+    "pr": {
+      "number": 5,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/5"
+    },
+    "fixCommit": "1e3317df6ba81427c6d5558d800c72563a61be5c",
+    "headSha": "1e3317df6ba81427c6d5558d800c72563a61be5c",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=5"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

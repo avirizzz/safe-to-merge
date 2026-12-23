@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2tx",
+  "kind": "fix",
+  "title": "javascript:S9383: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 82315,
+    "outputTokens": 1199,
+    "costUsd": 0.000998417
+  },
+  "finishedAt": "2026-12-23T14:36:44.719Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/CheckoutModal.jsx",
+    "investigation": [
+      {
+        "title": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operat",
+        "explanation": "The getShippingOptions call chains only .then and .finally, with no .catch or rejection handler, so a failed request leaves the error unhandled. Compare line 55's chain, which does catch.",
+        "line": 38
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdsuq-TZsyQg2Tx",
+      "rule": "javascript:S9383",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/CheckoutModal.jsx",
+      "line": 38,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    "pr": {
+      "number": 64,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/64"
+    },
+    "fixCommit": "a7be23bcbe4c229248bfccbe1d542ea602ff8b8f",
+    "headSha": "a7be23bcbe4c229248bfccbe1d542ea602ff8b8f",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=64"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

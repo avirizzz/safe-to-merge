@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0la9",
+  "kind": "fix",
+  "title": "javascript:S2201: The return value of \"trim\" must be used.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 115038,
+    "outputTokens": 2669,
+    "costUsd": 0.00131588
+  },
+  "finishedAt": "2026-12-23T16:28:20.396Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartRules.js",
+    "investigation": [
+      {
+        "title": "The return value of \"trim\" must be used.",
+        "explanation": "The finding is reported at line 24, where sortCartAmounts is declared. A trim call's result must be used, but the source lines shown here (24-28) contain no trim call, so the mapped line is the function declaration.",
+        "line": 24
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w0-v72q-de0lA9",
+      "rule": "javascript:S2201",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartRules.js",
+      "line": 24,
+      "message": "The return value of \"trim\" must be used."
+    },
+    "pr": {
+      "number": 104,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/104"
+    },
+    "fixCommit": "2f427a6f22b173e731a5c7809f4d7ee98911a69b",
+    "headSha": "2f427a6f22b173e731a5c7809f4d7ee98911a69b",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=104"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

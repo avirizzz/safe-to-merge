@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2t7",
+  "kind": "fix",
+  "title": "javascript:S7773: Prefer `Number.parseInt` over `parseInt`.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 43637,
+    "outputTokens": 390,
+    "costUsd": 0.00074288
+  },
+  "finishedAt": "2026-12-23T13:47:09.199Z",
+  "fix": {
+    "sourceFile": "src/routes/merchant.js",
+    "investigation": [
+      {
+        "title": "Prefer `Number.parseInt` over `parseInt`.",
+        "explanation": "Line 51 calls the global parseInt instead of Number.parseInt. This is a minor maintainability style issue; the parsing behavior of the value itself is unchanged.",
+        "line": 51
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcd9uq-TZsyQg2T7",
+      "rule": "javascript:S7773",
+      "kind": "smell",
+      "severity": "MINOR",
+      "file": "src/routes/merchant.js",
+      "line": 51,
+      "message": "Prefer `Number.parseInt` over `parseInt`."
+    },
+    "pr": {
+      "number": 51,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/51"
+    },
+    "fixCommit": "76360e2e2327969e1cdf6543df47d18f2241a65b",
+    "headSha": "76360e2e2327969e1cdf6543df47d18f2241a65b",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=51"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

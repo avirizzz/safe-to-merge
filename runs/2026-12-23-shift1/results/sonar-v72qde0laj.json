@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0laj",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42489,
+    "outputTokens": 442,
+    "costUsd": 0.000780756
+  },
+  "finishedAt": "2026-12-23T16:02:57.044Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "`=+` assigns unary plus of row.amount, not a sum. Each row overwrites total instead of adding to it, so the function returns only the last row's amount.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wc-v72q-de0lAj",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 94,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/94"
+    },
+    "fixCommit": "3bb0614b9994284671e90a18d5a86a783c25dec7",
+    "headSha": "3bb0614b9994284671e90a18d5a86a783c25dec7",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=94"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

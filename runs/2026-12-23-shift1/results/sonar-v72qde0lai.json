@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lai",
+  "kind": "fix",
+  "title": "javascript:S1534: Duplicate name 'currency'.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42731,
+    "outputTokens": 1105,
+    "costUsd": 0.000738425
+  },
+  "finishedAt": "2026-12-23T17:06:17.300Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutChecks.js",
+    "investigation": [
+      {
+        "title": "Duplicate name 'currency'.",
+        "explanation": "The payoutDefaults object literal lists the key 'currency' twice on line 36. The second value, 'USD', silently overwrites 'INR', so the returned default is USD instead of INR.",
+        "line": 36
+      }
+    ],
+    "issue": {
+      "key": "AaKi53ve-v72q-de0lAi",
+      "rule": "javascript:S1534",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutChecks.js",
+      "line": 37,
+      "message": "Duplicate name 'currency'."
+    },
+    "pr": {
+      "number": 118,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/118"
+    },
+    "fixCommit": "0aeeba09bf09b5258321eb0c74e002cb81634fc1",
+    "headSha": "0aeeba09bf09b5258321eb0c74e002cb81634fc1",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=118"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

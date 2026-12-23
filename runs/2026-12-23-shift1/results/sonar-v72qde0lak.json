@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lak",
+  "kind": "fix",
+  "title": "javascript:S905: Expected an assignment or function call and instead saw an expression.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 70936,
+    "outputTokens": 700,
+    "costUsd": 0.0007536
+  },
+  "finishedAt": "2026-12-23T16:05:15.296Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartChecks.js",
+    "investigation": [
+      {
+        "title": "Expected an assignment or function call and instead saw an expression.",
+        "explanation": "The line compares entry.status to 'done' but stores and changes nothing, so markCartDone always returns the entry with its original status.",
+        "line": 10
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wc-v72q-de0lAk",
+      "rule": "javascript:S905",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartChecks.js",
+      "line": 10,
+      "message": "Expected an assignment or function call and instead saw an expression."
+    },
+    "pr": {
+      "number": 95,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/95"
+    },
+    "fixCommit": "15e320d3a98c33e6e6de26e2b509814eca2b2aad",
+    "headSha": "15e320d3a98c33e6e6de26e2b509814eca2b2aad",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=95"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

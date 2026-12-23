@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0laq",
+  "kind": "fix",
+  "title": "javascript:S1862: This condition is covered by the one on line 4",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 66568,
+    "outputTokens": 1228,
+    "costUsd": 0.0014303599999999999
+  },
+  "finishedAt": "2026-12-23T17:15:08.404Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutRules.js",
+    "investigation": [
+      {
+        "title": "This condition is covered by the one on line 4",
+        "explanation": "Line 4 already returns 'gold' when amount is over 1000, so the repeated check on line 5 can never be reached and 'silver' is never returned.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wj-v72q-de0lAq",
+      "rule": "javascript:S1862",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutRules.js",
+      "line": 5,
+      "message": "This condition is covered by the one on line 4"
+    },
+    "pr": {
+      "number": 121,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/121"
+    },
+    "fixCommit": "5e50311cc3181940739b9df8040452e2774ef3ce",
+    "headSha": "5e50311cc3181940739b9df8040452e2774ef3ce",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=121"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "update-ai-sdk-google",
+  "kind": "update",
+  "title": "Update @ai-sdk/google",
+  "status": "done",
+  "message": "@ai-sdk/google 4.0.50 -> 4.0.148: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T11:41:39.215Z",
+  "update": {
+    "lib": "@ai-sdk/google",
+    "installed": "4.0.50",
+    "latest": "4.0.148",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "4.0.148"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv0x",
+  "kind": "fix",
+  "title": "javascript:S2123: Remove this increment or correct the code not to waste it.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42374,
+    "outputTokens": 369,
+    "costUsd": 0.0005690599999999999
+  },
+  "finishedAt": "2026-12-23T13:21:33.022Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletChecks.js",
+    "investigation": [
+      {
+        "title": "Remove this increment or correct the code not to waste it.",
+        "explanation": "count = count++ reads the old count, increments it, then stores the old value back, so count stays 0. The increment is wasted and the loop never counts rows.",
+        "line": 21
+      }
+    ],
+    "issue": {
+      "key": "AaKirKpKOATTtO6wPV0x",
+      "rule": "javascript:S2123",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletChecks.js",
+      "line": 21,
+      "message": "Remove this increment or correct the code not to waste it."
+    },
+    "pr": {
+      "number": 42,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/42"
+    },
+    "fixCommit": "2ded73c33607702b1154f01ba8b3baaeddf653fc",
+    "headSha": "2ded73c33607702b1154f01ba8b3baaeddf653fc",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=42"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

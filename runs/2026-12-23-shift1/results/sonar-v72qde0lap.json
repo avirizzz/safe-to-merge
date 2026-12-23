@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lap",
+  "kind": "fix",
+  "title": "javascript:S1764: Correct one of the identical sub-expressions on both sides of operator \"===\"",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42812,
+    "outputTokens": 602,
+    "costUsd": 0.0009018
+  },
+  "finishedAt": "2026-12-23T17:12:27.882Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutRules.js",
+    "investigation": [
+      {
+        "title": "Correct one of the identical sub-expressions on both sides of operator \"===\"",
+        "explanation": "The check compares entry.total with itself, so it is always true and tests nothing. The function only really depends on entry.id being non-null.",
+        "line": 1
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wj-v72q-de0lAp",
+      "rule": "javascript:S1764",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutRules.js",
+      "line": 1,
+      "message": "Correct one of the identical sub-expressions on both sides of operator \"===\""
+    },
+    "pr": {
+      "number": 120,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/120"
+    },
+    "fixCommit": "5c72050f0967dcd668ee117ddcbba2fc40c656a3",
+    "headSha": "5c72050f0967dcd668ee117ddcbba2fc40c656a3",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=120"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

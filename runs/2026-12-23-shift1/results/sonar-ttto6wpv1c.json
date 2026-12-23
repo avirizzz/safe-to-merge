@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv1c",
+  "kind": "fix",
+  "title": "javascript:S2123: Remove this increment or correct the code not to waste it.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 72320,
+    "outputTokens": 1950,
+    "costUsd": 0.0010359549999999999
+  },
+  "finishedAt": "2026-12-23T12:22:04.393Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponChecks.js",
+    "investigation": [
+      {
+        "title": "Remove this increment or correct the code not to waste it.",
+        "explanation": "`count = count++` assigns back the old value after incrementing, so the increment is lost and `count` never changes.",
+        "line": 21
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqWOATTtO6wPV1c",
+      "rule": "javascript:S2123",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponChecks.js",
+      "line": 21,
+      "message": "Remove this increment or correct the code not to waste it."
+    },
+    "pr": {
+      "number": 18,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/18"
+    },
+    "fixCommit": "443eea03bfd513f5fa60bfcb1145adb2312f4c09",
+    "headSha": "443eea03bfd513f5fa60bfcb1145adb2312f4c09",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=18"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0la8",
+  "kind": "fix",
+  "title": "javascript:S1656: 'total' is assigned to itself.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 74052,
+    "outputTokens": 959,
+    "costUsd": 0.00083483
+  },
+  "finishedAt": "2026-12-23T16:26:03.667Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartRules.js",
+    "investigation": [
+      {
+        "title": "'total' is assigned to itself.",
+        "explanation": "Line 15 assigns total to itself, so the assignment does nothing and the function returns the original value unchanged.",
+        "line": 15
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w0-v72q-de0lA8",
+      "rule": "javascript:S1656",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartRules.js",
+      "line": 18,
+      "message": "'total' is assigned to itself."
+    },
+    "pr": {
+      "number": 103,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/103"
+    },
+    "fixCommit": "04ff208fec6d984a295826f98c98cd720162b569",
+    "headSha": "04ff208fec6d984a295826f98c98cd720162b569",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=103"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

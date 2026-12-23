@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lae",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 56602,
+    "outputTokens": 558,
+    "costUsd": 0.0009748199999999999
+  },
+  "finishedAt": "2026-12-23T16:55:30.132Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "Line 5 writes `total =+ row.amount`, which sets total to the row's amount (unary plus) instead of adding it, so the sum ends up as the last row's amount rather than the total.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53ve-v72q-de0lAe",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 114,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/114"
+    },
+    "fixCommit": "ff8043311c357680ba0d13dc2105ecee24fbb3e2",
+    "headSha": "ff8043311c357680ba0d13dc2105ecee24fbb3e2",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=114"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

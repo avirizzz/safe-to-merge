@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv01",
+  "kind": "fix",
+  "title": "javascript:S1862: This condition is covered by the one on line 4",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 74080,
+    "outputTokens": 964,
+    "costUsd": 0.000813279
+  },
+  "finishedAt": "2026-12-23T13:30:56.911Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletRules.js",
+    "investigation": [
+      {
+        "title": "This condition is covered by the one on line 4",
+        "explanation": "Line 5 checks the same condition as line 4. If line 4's check fails, line 5's can never be true, so the 'silver' branch is never reached.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp2OATTtO6wPV01",
+      "rule": "javascript:S1862",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletRules.js",
+      "line": 5,
+      "message": "This condition is covered by the one on line 4"
+    },
+    "pr": {
+      "number": 45,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/45"
+    },
+    "fixCommit": "562bf7cc95893a8df1dbdeb1cc247a947d85f6ad",
+    "headSha": "562bf7cc95893a8df1dbdeb1cc247a947d85f6ad",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=45"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

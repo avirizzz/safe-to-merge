@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2uk",
+  "kind": "fix",
+  "title": "javascript:S5689: This framework implicitly discloses version information by default. Make sure it is safe here.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 60437,
+    "outputTokens": 607,
+    "costUsd": 0.0006977800000000001
+  },
+  "finishedAt": "2026-12-23T12:06:23.607Z",
+  "fix": {
+    "sourceFile": "src/index.js",
+    "investigation": [
+      {
+        "title": "This framework implicitly discloses version information by default. Make sure it is safe here.",
+        "explanation": "Creating the Express app at line 15 leaves the default X-Powered-By header enabled, so responses advertise the framework name and version.",
+        "line": 15
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceUuq-TZsyQg2UK",
+      "rule": "javascript:S5689",
+      "kind": "vulnerability",
+      "severity": "MINOR",
+      "file": "src/index.js",
+      "line": 15,
+      "message": "This framework implicitly discloses version information by default. Make sure it is safe here."
+    },
+    "pr": {
+      "number": 12,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/12"
+    },
+    "fixCommit": "abb382f66fc3521712fc40fedc65a91a0fa71956",
+    "headSha": "abb382f66fc3521712fc40fedc65a91a0fa71956",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=12"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

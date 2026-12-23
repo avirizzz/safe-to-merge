@@ -1,0 +1,32 @@
+{
+  "id": "sonar-ttto6wpv0z",
+  "kind": "fix",
+  "title": "javascript:S6679: Use 'Number.isNaN()' to check for 'NaN' value",
+  "status": "needs_human",
+  "message": "fix: Tirion changed nothing",
+  "usage": {
+    "inputTokens": 1145200,
+    "outputTokens": 22485,
+    "costUsd": 0.01405196
+  },
+  "finishedAt": "2026-12-23T13:44:54.196Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletRules.js",
+    "investigation": [
+      {
+        "title": "Use 'Number.isNaN()' to check for 'NaN' value",
+        "explanation": "Line 1 checks entry.total with Number.isNaN. That returns true only for the numeric NaN, so !Number.isNaN(entry.total) is still true for undefined or strings; the NaN test is flagged here.",
+        "line": 1
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp2OATTtO6wPV0z",
+      "rule": "javascript:S6679",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletRules.js",
+      "line": 1,
+      "message": "Use 'Number.isNaN()' to check for 'NaN' value"
+    }
+  }
+}

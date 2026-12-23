@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2t6",
+  "kind": "fix",
+  "title": "javascript:S2245: Make sure that using this pseudorandom number generator is safe here.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 197622,
+    "outputTokens": 7371,
+    "costUsd": 0.0031986475
+  },
+  "finishedAt": "2026-12-23T14:19:41.681Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/hooks/useAiBuyerConversation.js",
+    "investigation": [
+      {
+        "title": "Make sure that using this pseudorandom number generator is safe here.",
+        "explanation": "Line 633 builds the conversation ID with globalThis.crypto.randomUUID(). The finding flags this random generator as unsafe for this use.",
+        "line": 633
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcd6uq-TZsyQg2T6",
+      "rule": "javascript:S2245",
+      "kind": "vulnerability",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/hooks/useAiBuyerConversation.js",
+      "line": 633,
+      "message": "Make sure that using this pseudorandom number generator is safe here."
+    },
+    "pr": {
+      "number": 59,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/59"
+    },
+    "fixCommit": "3295990b9a0ba880d80ec05e66b585e8511f1256",
+    "headSha": "3295990b9a0ba880d80ec05e66b585e8511f1256",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=59"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lau",
+  "kind": "fix",
+  "title": "javascript:S1751: Invalid loop. Its body allows only one iteration.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42577,
+    "outputTokens": 930,
+    "costUsd": 0.0006126
+  },
+  "finishedAt": "2026-12-23T17:28:36.894Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutRules.js",
+    "investigation": [
+      {
+        "title": "Invalid loop. Its body allows only one iteration.",
+        "explanation": "The rule flags a loop whose body always exits after one pass. It is reported at line 35, a closing brace; the supplied lines do not show the loop itself.",
+        "line": 35
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wj-v72q-de0lAu",
+      "rule": "javascript:S1751",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutRules.js",
+      "line": 35,
+      "message": "Invalid loop. Its body allows only one iteration."
+    },
+    "pr": {
+      "number": 125,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/125"
+    },
+    "fixCommit": "3448f10793497a22de4fc7954645a34bb89acef2",
+    "headSha": "3448f10793497a22de4fc7954645a34bb89acef2",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=125"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "update-zod",
+  "kind": "update",
+  "title": "Update zod",
+  "status": "done",
+  "message": "zod 4.4.3 -> 4.6.7: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T12:02:23.612Z",
+  "update": {
+    "lib": "zod",
+    "installed": "4.4.3",
+    "latest": "4.6.7",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "4.6.7"
+    ]
+  }
+}

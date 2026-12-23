@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0las",
+  "kind": "fix",
+  "title": "javascript:S1656: 'total' is assigned to itself.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42345,
+    "outputTokens": 658,
+    "costUsd": 0.0009143224999999999
+  },
+  "finishedAt": "2026-12-23T17:22:14.289Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutRules.js",
+    "investigation": [
+      {
+        "title": "'total' is assigned to itself.",
+        "explanation": "Line 15 runs `total = total;`, which assigns the variable to itself and changes nothing. The finding cites line 18, but that line is blank in the shown source.",
+        "line": 15
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wj-v72q-de0lAs",
+      "rule": "javascript:S1656",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutRules.js",
+      "line": 18,
+      "message": "'total' is assigned to itself."
+    },
+    "pr": {
+      "number": 123,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/123"
+    },
+    "fixCommit": "d8dfad9f66e6e419ab3f93eaa8167fe7d920df30",
+    "headSha": "d8dfad9f66e6e419ab3f93eaa8167fe7d920df30",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=123"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lbv",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42513,
+    "outputTokens": 501,
+    "costUsd": 0.00060823
+  },
+  "finishedAt": "2026-12-23T17:35:27.393Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "`total =+ row.amount` uses `=+`, not `+=`. It assigns the positive value of row.amount, discarding the running total each pass, so only the last row's amount is returned.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xS-v72q-de0lBV",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 127,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/127"
+    },
+    "fixCommit": "e5382225f978fbc7f16f6442dd5bd87f764f5141",
+    "headSha": "e5382225f978fbc7f16f6442dd5bd87f764f5141",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=127"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2tp",
+  "kind": "fix",
+  "title": "javascript:S6443: Change the argument of this setter to not use its matching state variable",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 46033,
+    "outputTokens": 1770,
+    "costUsd": 0.00194219
+  },
+  "finishedAt": "2026-12-23T14:40:22.817Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/MessageBubble.jsx",
+    "investigation": [
+      {
+        "title": "Change the argument of this setter to not use its matching state variable",
+        "explanation": "In the catch block, setVote(vote) passes the state variable vote back to its own setter, so the error path does not change the vote state.",
+        "line": 401
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdmuq-TZsyQg2Tp",
+      "rule": "javascript:S6443",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/MessageBubble.jsx",
+      "line": 401,
+      "message": "Change the argument of this setter to not use its matching state variable"
+    },
+    "pr": {
+      "number": 65,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/65"
+    },
+    "fixCommit": "f831f24bcefdd2ce5e82958b65f1bca1d73cbc88",
+    "headSha": "f831f24bcefdd2ce5e82958b65f1bca1d73cbc88",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=65"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

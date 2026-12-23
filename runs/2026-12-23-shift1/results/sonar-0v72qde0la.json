@@ -1,0 +1,47 @@
+{
+  "id": "sonar-0v72qde0la",
+  "kind": "fix",
+  "title": "javascript:S1751: Invalid loop. Its body allows only one iteration.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42510,
+    "outputTokens": 825,
+    "costUsd": 0.000996625
+  },
+  "finishedAt": "2026-12-23T16:31:46.505Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartRules.js",
+    "investigation": [
+      {
+        "title": "Invalid loop. Its body allows only one iteration.",
+        "explanation": "The finding cites line 35, but the supplied line 35 is a closing brace. No loop appears in the shown source, so the reported cause cannot be confirmed from this evidence."
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w0-v72q-de0lA-",
+      "rule": "javascript:S1751",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartRules.js",
+      "line": 35,
+      "message": "Invalid loop. Its body allows only one iteration."
+    },
+    "pr": {
+      "number": 105,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/105"
+    },
+    "fixCommit": "82f0bcf36dcf87adae8e3b50652c2cb1f7b4ca52",
+    "headSha": "82f0bcf36dcf87adae8e3b50652c2cb1f7b4ca52",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=105"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

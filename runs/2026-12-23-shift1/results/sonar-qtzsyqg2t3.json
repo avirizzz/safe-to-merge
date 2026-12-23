@@ -1,0 +1,56 @@
+{
+  "id": "sonar-qtzsyqg2t3",
+  "kind": "fix",
+  "title": "jssecurity:S8476: Client-Side Request Forgery via unsanitized user input",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate (second attempt, after the first failed the gate)",
+  "usage": {
+    "inputTokens": 1917001,
+    "outputTokens": 25198,
+    "costUsd": 0.017791385
+  },
+  "finishedAt": "2026-12-23T14:28:25.618Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/api/client.js",
+    "retry": {
+      "branch": "fix/sonar-qtzsyqg2t3-12-23-shift1-retry",
+      "reason": "new_security_rating is 2",
+      "firstPr": {
+        "number": 60,
+        "url": "https://github.com/avirizzz/payzorray-target/pull/60"
+      }
+    },
+    "investigation": [
+      {
+        "title": "Client-Side Request Forgery via unsanitized user input",
+        "explanation": "The `path` argument is concatenated straight into the fetch URL with no validation or encoding, so caller-supplied input can point the request at an unintended address.",
+        "line": 23
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdyuq-TZsyQg2T3",
+      "rule": "jssecurity:S8476",
+      "kind": "vulnerability",
+      "severity": "MINOR",
+      "file": "frontend-ai-buyer/src/api/client.js",
+      "line": 23,
+      "message": "Client-Side Request Forgery via unsanitized user input"
+    },
+    "pr": {
+      "number": 61,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/61"
+    },
+    "fixCommit": "60b720adfac02cda28a4fbaac426948983fbd4c1",
+    "headSha": "60b720adfac02cda28a4fbaac426948983fbd4c1",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=61"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv1z",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 92633,
+    "outputTokens": 1444,
+    "costUsd": 0.00113435
+  },
+  "finishedAt": "2026-12-23T12:19:54.057Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "Line 5 writes \"=+\" which is assignment of unary plus, not \"+=\". So total is reset to each row's amount instead of adding to it, and only the last row's amount is returned.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqWOATTtO6wPV1Z",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 17,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/17"
+    },
+    "fixCommit": "767fac12034d89ab59f389beb4472480ee1c5e18",
+    "headSha": "767fac12034d89ab59f389beb4472480ee1c5e18",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=17"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

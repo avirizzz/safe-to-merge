@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv1f",
+  "kind": "fix",
+  "title": "javascript:S5542: Use a secure mode and padding scheme.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57379,
+    "outputTokens": 1417,
+    "costUsd": 0.000846472
+  },
+  "finishedAt": "2026-12-23T12:04:30.624Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletFormats.js",
+    "investigation": [
+      {
+        "title": "Use a secure mode and padding scheme.",
+        "explanation": "Line 9 creates the cipher with the 'aes-128-ecb' algorithm and a null IV. ECB mode has no IV and no integrity protection, so it is not a secure mode for encrypting wallet data.",
+        "line": 9
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqEOATTtO6wPV1F",
+      "rule": "javascript:S5542",
+      "kind": "vulnerability",
+      "severity": "CRITICAL",
+      "file": "src/services/shared/walletFormats.js",
+      "line": 9,
+      "message": "Use a secure mode and padding scheme."
+    },
+    "pr": {
+      "number": 11,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/11"
+    },
+    "fixCommit": "251d581ac595adc8400d8739f038eee47d03d54d",
+    "headSha": "251d581ac595adc8400d8739f038eee47d03d54d",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=11"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

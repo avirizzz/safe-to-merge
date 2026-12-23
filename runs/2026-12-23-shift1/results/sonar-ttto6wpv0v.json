@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv0v",
+  "kind": "fix",
+  "title": "javascript:S905: Expected an assignment or function call and instead saw an expression.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 72304,
+    "outputTokens": 777,
+    "costUsd": 0.00073906
+  },
+  "finishedAt": "2026-12-23T13:16:01.318Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletChecks.js",
+    "investigation": [
+      {
+        "title": "Expected an assignment or function call and instead saw an expression.",
+        "explanation": "Line 10 compares entry.status to 'done' but never assigns or uses the result, so the status is not updated.",
+        "line": 10
+      }
+    ],
+    "issue": {
+      "key": "AaKirKpKOATTtO6wPV0v",
+      "rule": "javascript:S905",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletChecks.js",
+      "line": 10,
+      "message": "Expected an assignment or function call and instead saw an expression."
+    },
+    "pr": {
+      "number": 40,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/40"
+    },
+    "fixCommit": "0b81b782fded8b2cc6c11a3351de8ea7cf641d6e",
+    "headSha": "0b81b782fded8b2cc6c11a3351de8ea7cf641d6e",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=40"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

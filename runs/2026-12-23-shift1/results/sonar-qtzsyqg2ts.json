@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2ts",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 97720,
+    "outputTokens": 1998,
+    "costUsd": 0.0013768
+  },
+  "finishedAt": "2026-12-23T15:19:41.490Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/ProductPreviewModal.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "The overlay is a plain div with an onClick close handler. A div is not focusable or keyboard-operable, so keyboard and screen-reader users cannot reach or dismiss it; no role or key handler is supplied.",
+        "line": 115
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdpuq-TZsyQg2Ts",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/ProductPreviewModal.jsx",
+      "line": 115,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 78,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/78"
+    },
+    "fixCommit": "07a12b285c0a7c73080c94b5df79a7e292a81ed0",
+    "headSha": "07a12b285c0a7c73080c94b5df79a7e292a81ed0",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=78"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

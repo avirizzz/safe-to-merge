@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv1j",
+  "kind": "fix",
+  "title": "javascript:S1764: Correct one of the identical sub-expressions on both sides of operator \"===\"",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42759,
+    "outputTokens": 453,
+    "costUsd": 0.0006801800000000001
+  },
+  "finishedAt": "2026-12-23T12:28:55.634Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponRules.js",
+    "investigation": [
+      {
+        "title": "Correct one of the identical sub-expressions on both sides of operator \"===\"",
+        "explanation": "The comparison entry.total === entry.total always evaluates to true, so that check tests nothing. Only the entry.id !== null part can affect the result.",
+        "line": 1
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqJOATTtO6wPV1J",
+      "rule": "javascript:S1764",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponRules.js",
+      "line": 1,
+      "message": "Correct one of the identical sub-expressions on both sides of operator \"===\""
+    },
+    "pr": {
+      "number": 21,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/21"
+    },
+    "fixCommit": "9cc1e7e9dd01e8542616f16c4a38afbea4797446",
+    "headSha": "9cc1e7e9dd01e8542616f16c4a38afbea4797446",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=21"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

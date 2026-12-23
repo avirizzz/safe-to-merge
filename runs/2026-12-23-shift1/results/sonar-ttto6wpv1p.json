@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv1p",
+  "kind": "fix",
+  "title": "javascript:S4143: Verify this is the index that was intended; \"active\" was already set on line 44.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 58313,
+    "outputTokens": 1376,
+    "costUsd": 0.0008641
+  },
+  "finishedAt": "2026-12-23T12:35:36.163Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponRules.js",
+    "investigation": [
+      {
+        "title": "Verify this is the index that was intended; \"active\" was already set on line 44.",
+        "explanation": "Line 43 sets flags['active'] to true immediately after line 42 set it to false, so the earlier false value is overwritten and has no effect.",
+        "line": 43
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqJOATTtO6wPV1P",
+      "rule": "javascript:S4143",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponRules.js",
+      "line": 45,
+      "message": "Verify this is the index that was intended; \"active\" was already set on line 44."
+    },
+    "pr": {
+      "number": 24,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/24"
+    },
+    "fixCommit": "47c3fd3cbb3dae07ef02b97ae1976cdc6a729b72",
+    "headSha": "47c3fd3cbb3dae07ef02b97ae1976cdc6a729b72",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=24"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

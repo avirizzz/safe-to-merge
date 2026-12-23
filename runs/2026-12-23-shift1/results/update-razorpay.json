@@ -1,0 +1,24 @@
+{
+  "id": "update-razorpay",
+  "kind": "update",
+  "title": "Update razorpay",
+  "status": "done",
+  "message": "razorpay 2.9.8 -> 2.9.9: tests pass and 6 drills match on 2.9.8 and 2.9.9",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T11:59:05.604Z",
+  "update": {
+    "lib": "razorpay",
+    "installed": "2.9.8",
+    "latest": "2.9.9",
+    "verdict": "safe_checked",
+    "summary": "tests pass and 6 drills match on 2.9.8 and 2.9.9",
+    "differences": [],
+    "releasesChecked": [
+      "2.9.9"
+    ]
+  }
+}

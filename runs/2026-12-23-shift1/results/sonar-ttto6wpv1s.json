@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv1s",
+  "kind": "fix",
+  "title": "javascript:S5850: Group parts of the regex together to make the intended operator precedence explicit.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 87879,
+    "outputTokens": 1143,
+    "costUsd": 0.00088836
+  },
+  "finishedAt": "2026-12-23T13:09:30.724Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundFormats.js",
+    "investigation": [
+      {
+        "title": "Group parts of the regex together to make the intended operator precedence explicit.",
+        "explanation": "The alternation splits the whole pattern, so ^ applies only to \"new\" and $ only to \"done\". \"paid\" matches anywhere, and values like \"newly\" or \"undone\" still pass the test.",
+        "line": 18
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqNOATTtO6wPV1S",
+      "rule": "javascript:S5850",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundFormats.js",
+      "line": 18,
+      "message": "Group parts of the regex together to make the intended operator precedence explicit."
+    },
+    "pr": {
+      "number": 37,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/37"
+    },
+    "fixCommit": "72de02fed91f6bfce91c38510cdef20959b9d174",
+    "headSha": "72de02fed91f6bfce91c38510cdef20959b9d174",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=37"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

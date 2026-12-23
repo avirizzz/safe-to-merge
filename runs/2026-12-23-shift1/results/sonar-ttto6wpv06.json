@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv06",
+  "kind": "fix",
+  "title": "javascript:S4143: Verify this is the index that was intended; \"active\" was already set on line 44.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 74383,
+    "outputTokens": 1806,
+    "costUsd": 0.00098671
+  },
+  "finishedAt": "2026-12-23T13:42:17.811Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletRules.js",
+    "investigation": [
+      {
+        "title": "Verify this is the index that was intended; \"active\" was already set on line 44.",
+        "explanation": "The finding reports a repeated key: \"active\" is set on line 44 and again on line 45, so the second value replaces the first. The given lines only list exports, so the key itself is not shown.",
+        "line": 45
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp2OATTtO6wPV06",
+      "rule": "javascript:S4143",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletRules.js",
+      "line": 45,
+      "message": "Verify this is the index that was intended; \"active\" was already set on line 44."
+    },
+    "pr": {
+      "number": 50,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/50"
+    },
+    "fixCommit": "99e9be325d187410561fb8a2cf5af8ce539bab63",
+    "headSha": "99e9be325d187410561fb8a2cf5af8ce539bab63",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=50"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

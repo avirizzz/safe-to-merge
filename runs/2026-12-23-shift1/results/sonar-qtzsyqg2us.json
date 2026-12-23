@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2us",
+  "kind": "fix",
+  "title": "javascript:S6825: aria-hidden=\"true\" must not be set on focusable elements.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 44945,
+    "outputTokens": 1289,
+    "costUsd": 0.001172696
+  },
+  "finishedAt": "2026-12-23T15:37:58.612Z",
+  "fix": {
+    "sourceFile": "frontend-merchant/src/pages/LandingPage.jsx",
+    "investigation": [
+      {
+        "title": "aria-hidden=\"true\" must not be set on focusable elements.",
+        "explanation": "The video element opened on line 179 carries aria-hidden=\"true\" on line 185. Hidden elements can still take keyboard focus, so screen readers and keyboard users get a mismatch. The rule flags the video tag at line 179.",
+        "line": 179
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcecuq-TZsyQg2US",
+      "rule": "javascript:S6825",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-merchant/src/pages/LandingPage.jsx",
+      "line": 179,
+      "message": "aria-hidden=\"true\" must not be set on focusable elements."
+    },
+    "pr": {
+      "number": 85,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/85"
+    },
+    "fixCommit": "e917aba49674873a5d39f6f3653c7a9561ecea0f",
+    "headSha": "e917aba49674873a5d39f6f3653c7a9561ecea0f",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=85"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

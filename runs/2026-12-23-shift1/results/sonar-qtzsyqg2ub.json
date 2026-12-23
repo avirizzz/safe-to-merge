@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2ub",
+  "kind": "fix",
+  "title": "javascript:S5443: Make sure publicly writable directories are used safely here.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 127437,
+    "outputTokens": 2875,
+    "costUsd": 0.0029555000000000002
+  },
+  "finishedAt": "2026-12-23T11:39:01.364Z",
+  "fix": {
+    "sourceFile": "src/db/reembedRevert.js",
+    "investigation": [
+      {
+        "title": "Make sure publicly writable directories are used safely here.",
+        "explanation": "The progress file path is hard-coded under /private/tmp, a shared world-writable directory. Other users could read, tamper with, or pre-create this file, so the tool is unsafe here.",
+        "line": 6
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceHuq-TZsyQg2UB",
+      "rule": "javascript:S5443",
+      "kind": "vulnerability",
+      "severity": "CRITICAL",
+      "file": "src/db/reembedRevert.js",
+      "line": 6,
+      "message": "Make sure publicly writable directories are used safely here."
+    },
+    "pr": {
+      "number": 2,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/2"
+    },
+    "fixCommit": "906149ea2abe035e49dbae47799bb4c087a50619",
+    "headSha": "906149ea2abe035e49dbae47799bb4c087a50619",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=2"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

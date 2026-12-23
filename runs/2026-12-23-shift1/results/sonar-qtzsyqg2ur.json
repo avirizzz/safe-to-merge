@@ -1,0 +1,32 @@
+{
+  "id": "sonar-qtzsyqg2ur",
+  "kind": "fix",
+  "title": "javascript:S9383: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+  "status": "needs_human",
+  "message": "fix: Tirion changed nothing",
+  "usage": {
+    "inputTokens": 653841,
+    "outputTokens": 20954,
+    "costUsd": 0.008053159999999998
+  },
+  "finishedAt": "2026-12-23T14:51:23.437Z",
+  "fix": {
+    "sourceFile": "frontend-merchant/src/pages/CampaignsPage.jsx",
+    "investigation": [
+      {
+        "title": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operat",
+        "explanation": "Line 138 already begins the call with `void`, which is the explicit-ignore marker the rule accepts. The flagged line appears to already satisfy the stated requirement, so the report looks like a false positive.",
+        "line": 138
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceauq-TZsyQg2UR",
+      "rule": "javascript:S9383",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "frontend-merchant/src/pages/CampaignsPage.jsx",
+      "line": 138,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    }
+  }
+}

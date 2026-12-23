@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lan",
+  "kind": "fix",
+  "title": "javascript:S1534: Duplicate name 'currency'.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42209,
+    "outputTokens": 885,
+    "costUsd": 0.00065615
+  },
+  "finishedAt": "2026-12-23T16:11:42.984Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartChecks.js",
+    "investigation": [
+      {
+        "title": "Duplicate name 'currency'.",
+        "explanation": "Line 36 returns an object with currency twice: 'INR' then 'USD'. The later 'USD' overwrites the first, so the default is USD.",
+        "line": 36
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wc-v72q-de0lAn",
+      "rule": "javascript:S1534",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartChecks.js",
+      "line": 37,
+      "message": "Duplicate name 'currency'."
+    },
+    "pr": {
+      "number": 98,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/98"
+    },
+    "fixCommit": "9842e863568b78e8b2e6c7d2ab688268232094ef",
+    "headSha": "9842e863568b78e8b2e6c7d2ab688268232094ef",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=98"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}
