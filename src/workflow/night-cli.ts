@@ -6,6 +6,8 @@ import { createUpdateProbe } from "../agents/update-probe.ts";
 import { defaultTargetDir } from "../drills/run-drill.ts";
 import { assertNoRealRazorpayKeys } from "../drills/safety.ts";
 import { eventsPath, openEventLog, runDir } from "./event-log.ts";
+import { writeReport } from "../report/report.ts";
+import { startGuard } from "./guard.ts";
 import { runNight } from "./night.ts";
 import { buildQueue, createRunItem } from "./night-items.ts";
 
@@ -46,12 +48,14 @@ const runItem = createRunItem({
   probe: createUpdateProbe({ targetDir, root: resolve(".worktrees") }),
 });
 
+// The Guard only logs disk, memory and battery every 30 seconds.
+startGuard(join(folder, "guard.log"), { dir: "." });
 const pullTarget = async () => void (await gitOk(targetDir, ["pull", "--ff-only"]));
 const state = await runNight(
   { run, hours, budgetUsd, runsDir, stateDir },
-  { pullTarget, runItem, buildQueue: async () => (await pullTarget(), buildQueue({ sonarProjectKey: env["SONAR_PROJECT_KEY"] as string, targetDir })) },
+  { pullTarget, runItem, afterJob: (s) => void writeReport(runsDir, s), buildQueue: async () => (await pullTarget(), buildQueue({ sonarProjectKey: env["SONAR_PROJECT_KEY"] as string, targetDir })) },
 );
 
 const results = Object.values(state.jobs).filter((j) => j.result !== undefined);
 console.log(`${run}: ${state.ended ?? "stopped"}. ${results.length} of ${state.queue?.length ?? 0} jobs finished, spent $${state.spentUsd.toFixed(6)} of $${state.budgetUsd}.`);
-console.log(`Log: ${join(folder, "shift.log")}`);
+console.log(`Log: ${join(folder, "shift.log")}. Report: ${join(folder, "report.html")}`);
