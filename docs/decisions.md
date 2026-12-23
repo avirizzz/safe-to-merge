@@ -25,6 +25,13 @@ condition, and leaves the target untouched. Rejected: loading the target in-proc
 cache and env leak between conditions, and a hung call would hang the Arsonist) and editing the
 target to read a base URL (the target must stay as it is).
 
+## Drill tests that need the target skip themselves when it is missing
+
+Chosen: tests that run the real `payzorray-target` skip when `../payzorray-target` is absent, as
+it is on GitHub Actions. The checks that decide pass or fail are tested on built results, so CI
+still covers them. Rejected: committing a copy of the target or its `node_modules` (too big, and
+the target must stay the one source of truth).
+
 ## The harness is plain CommonJS
 
 The target is CommonJS and the preload must patch `axios` inside the target's `node_modules`, so
