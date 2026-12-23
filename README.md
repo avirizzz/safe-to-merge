@@ -42,8 +42,8 @@ so every other library says "tests pass, behaviour not checked".
 | Fire Marshal | Code | Checks commit order, that no test was deleted, skipped or weakened, no longer sleeps, no edit outside the job, all tests, the drills again, and the SonarQube gate on the exact commit. Merges only on a pass. If the gate fails, it closes the pull request and the job gets one more attempt on a new branch, with the failed conditions given to the Medic. A gate that times out is not retried. |
 | Update checks | Code | Runs the tests (and the drills where one exists) on the old and the new release in a clone with its own `npm ci`, then names the first release that changes anything. Costs nothing. |
 | Guard | Code | Every 30 seconds logs disk, memory, load and battery to `runs/<run>/guard.log`. It only logs. |
-| Reporter | Omega agent on `OMEGA_MODEL` | Writes the summary at the top of the report from the saved results only, after each new fix and at the end of the shift. Counts, verdicts and proof links stay code. |
-| Report | Code | Writes `runs/<run>/report.html` from the saved results after every job. |
+| Reporter | Omega agent on `OMEGA_MODEL` | Writes the summary at the top of the report from the saved results only, once, when the shift ends. Counts, verdicts and proof links stay code. |
+| Report | Code | Rebuilds `runs/<run>/report.html` from the saved results after every job. The Reporter's summary is added when the shift ends. |
 
 New shifts use current SonarQube issues, security first, and the ten library update checks. The
 stand-alone refund drill is not queued. Model jobs and update checks take turns. Model jobs stop at
