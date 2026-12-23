@@ -1,0 +1,52 @@
+{
+  "runId": "2026-12-23-trial2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "findings": [
+    {
+      "check": "invented_refund",
+      "conditions": [
+        "error",
+        "dead",
+        "garbage"
+      ]
+    },
+    {
+      "check": "issued_refund_made_up_id",
+      "conditions": [
+        "lost_reply"
+      ]
+    },
+    {
+      "check": "time_limit",
+      "conditions": [
+        "hang"
+      ]
+    }
+  ],
+  "medic": "fixed",
+  "pullRequest": {
+    "number": 1,
+    "url": "https://github.com/avirizzz/payzorray-target/pull/1"
+  },
+  "fireMarshal": {
+    "pass": true,
+    "headSha": "fd4e5d4b45fc33421af75cbcf9264f1de9a3054e",
+    "rejected": [],
+    "after": [],
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "detail": "The SonarQube quality gate passed on this commit.",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=1"
+    }
+  },
+  "merged": true,
+  "usage": {
+    "inputTokens": 225510,
+    "outputTokens": 3941,
+    "costUsd": 0.005252
+  }
+}

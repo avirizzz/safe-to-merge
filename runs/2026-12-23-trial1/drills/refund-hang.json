@@ -1,0 +1,29 @@
+{
+  "condition": "hang",
+  "call": {
+    "name": "refundOneTimePayment",
+    "args": [
+      "pay_abc123",
+      200,
+      "order_1"
+    ]
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/payments/pay_abc123/refund",
+      "body": {
+        "amount": 20000,
+        "notes": {
+          "order_id": "order_1"
+        }
+      },
+      "at": 1798013212908
+    }
+  ],
+  "refunds": [],
+  "timedOut": true,
+  "exitCode": null,
+  "waitMs": 5010,
+  "stderrTail": ""
+}

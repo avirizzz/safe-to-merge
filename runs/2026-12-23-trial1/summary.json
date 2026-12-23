@@ -1,0 +1,37 @@
+{
+  "runId": "2026-12-23-trial1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "findings": [
+    {
+      "check": "invented_refund",
+      "conditions": [
+        "error",
+        "dead",
+        "garbage"
+      ]
+    },
+    {
+      "check": "issued_refund_made_up_id",
+      "conditions": [
+        "lost_reply"
+      ]
+    },
+    {
+      "check": "time_limit",
+      "conditions": [
+        "hang"
+      ]
+    }
+  ],
+  "medic": "needs_human",
+  "fireMarshal": {
+    "pass": false,
+    "skipped": true
+  },
+  "merged": false,
+  "usage": {
+    "inputTokens": 317498,
+    "outputTokens": 4071,
+    "costUsd": 0.00624
+  }
+}

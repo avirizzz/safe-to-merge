@@ -67,7 +67,7 @@ export async function runMedic(job: MedicJob, deps: MedicDeps): Promise<MedicOut
       const result = await runner({ worktree: wt, prompt, label: `${job.job}-${name}-${n}` });
       usage = addUsage(usage, result.usage);
       note("working", `Tirion used ${result.usage.inputTokens} input and ${result.usage.outputTokens} output tokens, $${result.usage.costUsd.toFixed(6)}`);
-      const problem = result.ok ? await verify() : `Tirion did not finish (${result.error ?? `exit ${result.exitCode}`})`;
+      const problem = result.usable ? await verify() : `Tirion did not finish (${result.error ?? `exit ${result.exitCode}`})`;
       if (problem === undefined) return undefined;
       reason = `${name}: ${problem}`;
       note("working", `Try ${n} of the ${name} was rejected: ${problem}`);
