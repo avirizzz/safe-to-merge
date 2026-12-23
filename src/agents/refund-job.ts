@@ -1,5 +1,6 @@
 import type { CheckName, GroupedFinding } from "../drills/checks.ts";
 import type { Condition } from "../drills/fake-razorpay.ts";
+import type { FixJobSpec } from "./fix-spec.ts";
 
 // The first job: the refund bug in the target. The Mapper will produce jobs like this later.
 export const REFUND_JOB = {
@@ -32,6 +33,22 @@ export const fixPrompt = (testFiles: string[]): string =>
   `The new test ${testFiles.join(", ")} fails because of a bug: ${BUG}
 Fix it so a failed refund, or a reply without a refund id, returns status FAILED with refundId null and the error text kept, and a real refund still returns SUCCESS with the real id.
 Change only ${REFUND_JOB.sourceFile}. Do not edit any test. Run node --test and confirm everything passes.`;
+
+export function refundSpec(): FixJobSpec {
+  return {
+    job: REFUND_JOB.job,
+    branch: REFUND_JOB.branch,
+    sourceFile: REFUND_JOB.sourceFile,
+    requireTest: true,
+    testPrompt: testPrompt(),
+    fixPrompt,
+    testCommitMessage: REFUND_JOB.testCommitMessage,
+    fixCommitMessage: REFUND_JOB.fixCommitMessage,
+    prTitle: REFUND_JOB.prTitle,
+    prBody: (commits, context) => prBody({ runId: context.runId, findings: context.findings, commits }),
+    drill: { checks: REFUND_JOB.checks, conditions: jobConditions },
+  };
+}
 
 export function prBody(input: { runId: string; findings: GroupedFinding[]; commits: { testCommit: string | undefined; fixCommit: string } }): string {
   const shown = input.findings.map((f) => `- ${f.title}. Shown under: ${f.conditions.join(", ")}.`).join("\n");

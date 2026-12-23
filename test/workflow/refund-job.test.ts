@@ -77,7 +77,7 @@ test("the refund job runs from Arsonist to merge with a fake model", { skip, tim
   assert.deepEqual(events.map((e) => e.id), events.map((_, i) => i + 1));
   const drills = join(runsDir, "2026-12-30-test", "drills");
   assert.ok(existsSync(join(drills, "refund-error.json")) && existsSync(join(drills, "after-refund-error.json")));
-  assert.ok(existsSync(join(stateDir, "2026-12-30-test", "progress.json")));
+  assert.ok(existsSync(join(stateDir, "2026-12-30-test", "refund.progress.json")));
 });
 
 test("nothing is fixed when the Arsonist finds no refund bug", { skip, timeout: 120_000 }, async () => {
