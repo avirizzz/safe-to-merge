@@ -1,0 +1,38 @@
+#!/bin/bash
+# Blocks secrets and unwanted files. Usage: scan <commit range>, or no argument for staged changes.
+# Prints file names only, never the secret.
+set -uo pipefail
+envs=("$(cd "$(dirname "$0")/.." && pwd)/.env" .env)
+cd "$(git rev-parse --show-toplevel)" || exit 1
+bad=0
+fail() { echo "BLOCKED: $1" >&2; bad=1; }
+
+if [ $# -gt 0 ]; then files() { git log --format= --name-only --diff-filter=ACMR "$@" | sort -u; }; added() { git log --format= -p --no-color "$@"; }
+else files() { git diff --cached --name-only --diff-filter=ACMR; }; added() { git diff --cached --no-color; }; fi
+
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  case "/$f" in
+    */.env.example) ;;
+    */.env|*/.env.*|*.pem|*.key|*.p12|*/credentials*.json) fail "$f looks like a secrets file" ;;
+    */node_modules/*|*/dist/*|*/coverage/*|*/state/*|*/.DS_Store|*.sqlite) fail "$f should not be in the repo" ;;
+    */_private/*|*/answer-key.json|*/check-faults.js|*/plant.py) fail "$f is private until the shift ends" ;;
+  esac
+  if [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 5000000 ]; then fail "$f is over 5 MB"; fi
+done < <(files "$@")
+
+new=$(added "$@" | grep -a '^+' | grep -av '^+++' || true)
+patterns='sk-(or|ant|proj)-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sq[apu]_[a-f0-9]{40}|rzp_(live|test)_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY'
+if grep -aqE -e "$patterns" <<< "$new"; then fail "the changes contain something that looks like a key"; fi
+
+# Any real value from this project's .env, or the current repo's, whatever it looks like.
+for env in "${envs[@]}"; do
+  [ -f "$env" ] || continue
+  while IFS='=' read -r k v; do
+    case "$k" in *KEY|*TOKEN|*SECRET|*PASSWORD) ;; *) continue ;; esac
+    [ "$k" = SONAR_PROJECT_KEY ] && continue
+    v=$(printf '%s' "$v" | tr -d "\"' \r")
+    if [ ${#v} -ge 8 ] && grep -aqF -e "$v" <<< "$new"; then fail "the changes contain the value of $k from .env"; fi
+  done < "$env"
+done
+[ $bad -eq 0 ] || { echo "Nothing was sent. Remove it and try again. Do not use --no-verify." >&2; exit 1; }

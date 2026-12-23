@@ -1,8 +1,29 @@
-node_modules/
-dist/
+# Secrets
 .env
 .env.*
 !.env.example
-.worktrees/
+*.pem
+*.key
+*.p12
+credentials*.json
+
+# Built or downloaded
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Working state, not evidence
 state/
+.worktrees/
+tmp/
+*.tmp
+*.sqlite
+*.sqlite-*
+
+# Personal and system files
 .DS_Store
+.vscode/
+.idea/
+*.log
+!runs/**/*.log

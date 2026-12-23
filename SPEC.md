@@ -9,7 +9,8 @@ what breaks, proves the fix, and leaves a merge list for the morning.
 ## Ground rules
 
 - TypeScript, Node 22.18+, `@future-agi/omega-core`. Never install from the `@omega` scope.
-- Plan first, then build one milestone at a time. Commit after each. Keep files small and tested.
+- Plan first, then build one milestone at a time. Keep files small and tested.
+- Follow `CONTRIBUTING.md` for branches, commits, pull requests and tags. Push after every commit.
 - Target app: `../payzorray-target`, a copy of Payzorray. Never touch the original repo.
 - Every payment call goes to a local fake Razorpay server. Never use real keys, and never
   call api.razorpay.com. If a real key is present in the environment, refuse to start.
@@ -87,15 +88,24 @@ looping or out-of-scope jobs. It may stop or requeue a job. It may not approve c
 
 ## Models and spending
 
-The crew itself is built in interactive Tirion sessions with Claude. **During a shift**, headless
-Tirion and the Omega agents both use OpenRouter with a cheap, dated model id. Always pass
-`--build-provider-profile "$TIRION_NIGHT_PROFILE" --build-base-model "$TIRION_NIGHT_MODEL"` to
-headless Tirion, and refuse to start a shift if either is empty, so that a shift never uses the
-Claude plan. Omega's model is
-set by `OMEGA_MODEL` in `.env`. Total budget is under 4 US dollars, so: keep prompts short, send
-only the files a job needs, pass `--max-model-requests 40`, log the usage of every job, and stop
-starting new jobs at `SHIFT_BUDGET_USD`. On a credit or rate-limit error, save, wait and retry;
-after three failures, stop cleanly and write the report. Never print keys.
+| When | What runs | Model |
+|---|---|---|
+| Building the crew | Interactive Tirion sessions | Claude |
+| Trial run and 6-hour shift only | Headless Tirion and the Omega agents | `deepseek/deepseek-v4.1-flash-1214` on OpenRouter |
+
+- Never use OpenRouter to build the crew, and never use the Claude plan in a shift. Tests use a
+  fake model and cost nothing.
+- Headless Tirion always gets `--build-provider-profile "$TIRION_NIGHT_PROFILE"` and
+  `--build-base-model "$TIRION_NIGHT_MODEL"`. Omega uses `OMEGA_MODEL`. Refuse to start if any
+  of these or `OPENROUTER_API_KEY` is empty.
+- Finding bugs doesn't rely on the model: the Arsonist's checks do that in code. The model
+  suggests where to look, explains causes and writes fixes.
+- The budget is under 4 US dollars. Keep prompts short, send only the files a job needs, pass
+  `--max-model-requests 40`, and log tokens and cost for every job.
+- After the trial run, print the average cost per job and how many jobs the budget covers.
+- Start no new jobs once `SHIFT_BUDGET_USD` is spent. Checks that need no model carry on.
+- On a credit or rate-limit error, save, wait and retry. After three failures, stop model work,
+  carry on with checks that need no model, and say so in the report. Never print keys.
 
 ## Running Tirion
 
@@ -129,11 +139,46 @@ finished step ran twice. It must work without API keys.
   5. Questions saved for you, with Yes / No / Always.
 - "Always" adds an `allow` rule for the next shift. It can never override `never`.
 
+## Event log (build this from milestone 1)
+
+Every agent appends one JSON line per action to `runs/<date>/events.jsonl`. The dashboard and
+the morning report read only this file, so anything not logged can't be shown.
+
+    { "id": 412, "at": "2026-12-23T16:02:11.120Z", "agent": "medic", "job": "refunds",
+      "state": "started|working|done|failed|parked", "message": "Writing a failing test",
+      "file": "src/services/payments/razorpay.js", "line": 241,
+      "evidence": [{ "kind": "code|test|commit|pr|sonar|drill", "label": "...", "ref": "..." }] }
+
+- `ref` is a file and line, a saved output file under `runs/`, a commit SHA or a URL.
+- Any claim that something is broken, fixed or safe must carry evidence. Without it, the
+  dashboard and the report show the claim as "unproven".
+- Never log keys, or customer names, emails or phone numbers.
+
+## Dashboard
+
+`npm run dashboard` serves one local page on 127.0.0.1. It is read-only and runs as a separate
+process: starting, stopping or crashing it can't affect a shift. It has no buttons that control
+the crew. Plain HTML, CSS and JavaScript, no framework. It refreshes every 2 seconds.
+
+1. Top bar: time running, time left, jobs done, bugs proven, fixes merged, rejected, parked, cost.
+2. Agents: one card each, with its state, current job, the file and line it is working on, and
+   how long it has been on it. No event for 5 minutes shows as "quiet", not as "working".
+3. Timeline: the whole shift, one row per agent, with restarts marked.
+4. Findings: one row per bug, with before and after, and every piece of evidence as a link that
+   opens the code, the saved drill output, the commit, the pull request or the SonarQube result.
+5. Machine: disk, memory, load and battery from the Guard.
+
+It must also open a finished run from its `events.jsonl`, so judges can view it without a shift
+running. Say clearly on the page whether it is live or a recording.
+
 ## Milestones
 
-1. Fake Razorpay server and Arsonist. Detects the refund bug described above.
+1. Project setup: strict TypeScript, lint, tests, `npm run check`, and GitHub Actions running it
+   on every pull request. Then the fake Razorpay server, event log and Arsonist. Detects the
+   refund bug described above.
 2. One full job: the refund bug, from Arsonist to Medic to Fire Marshal, merged after the gate.
 3. Saved progress and `npm run plug-test`.
 4. Decider and Guard.
 5. The update queue, the bug hunt queue, Mapper and a simple Reporter. **Trial run, then start the 6-hour shift.**
-6. If time allows: Shift Lead, morning cards, Investigator.
+6. Dashboard. Build it during the shift, in a separate clone, never in the folder that is running.
+7. If time allows: Shift Lead, morning cards, Investigator.
