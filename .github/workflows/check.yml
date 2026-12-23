@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: avirizzz/payzorray-target
+          # The commit that still has the refund bug, which the Arsonist test looks for.
+          ref: a61f82c4e0f343349ee280494407dc9faf49359b
           path: payzorray-target
       - uses: actions/setup-node@v4
         with:
