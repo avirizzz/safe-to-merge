@@ -106,7 +106,25 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   1.9.0; `5b8885a` docs: say what works in the readme; `87e30e3` feat: one finding per bug with
   its conditions; `7aed677` ci: check out payzorray-target so drill tests run; `ccf0e33` docs: add
   sonarqube issue queue to the spec.
-- **Bugs and issues found:** the first night-profile call failed because Tirion had no profile
+- **Built since:** `docs/plan-milestone-2.md`; named run folders and a `phase` for drills before
+  and after a fix; the Tirion runner (night settings check, headless call, tokens and cost); the
+  Medic (failing test first, then the fix, two tries each, then "needs a human"); the Fire Marshal
+  (commit order, diff rules, full tests, repeated drills, SonarQube gate on the exact commit); the
+  GitHub and SonarQube publisher (branches only, merge pinned to the checked commit); the refund
+  job as an Omega workflow (`npm run job -- <run name>`) with `FileWorkflowRunStore` and
+  `createWorkflowCheckpointer`. Tests use a fake model. A kill test of the Omega checkpointer showed
+  that steps a and b did not run again after a restart at step c.
+- **Night profile test:** one headless call with `openrouter-night` and
+  `deepseek/deepseek-v4.1-flash-1214` returned "OK": 12,712 input and 18 output tokens, $0.001784.
+- **Commits (more):** `915a8a8` docs: plan milestone 2; `6aad64f` feat: named run folders and drill
+  phases; `47c23d3` feat: add tirion runner with night profile checks; `6dc4499` feat: add medic
+  that writes the failing test first; `e444289` feat: add fire marshal that proves the fix;
+  `7147780` feat: add github publisher and sonar gate waiter; `0059c7f` feat: run the refund job as
+  an omega workflow; `8645a74` ci: pin the target to the commit with the refund bug.
+- **Bugs and issues found:** the Omega workflow needs a writable home for its key file, so the job
+  sets `OMEGA_HOME` to the ignored `state/` folder. My own diff-rule test caught a timeout pattern
+  that missed `setTimeout(fn, 5000)`. The end-to-end test showed the Fire Marshal wrongly counted
+  the symlinked `node_modules` as an uncommitted change. Both were fixed. The first night-profile call failed because Tirion had no profile
   named `openrouter-night`; it was set up by the user, and the call cost nothing. The corrections
   above ("Review by the user" became "Claude's code review") were made in this session.
 - **SonarQube:** nothing recorded yet for this branch.
