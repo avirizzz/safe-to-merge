@@ -30,7 +30,7 @@ async function env(p: ReturnType<typeof probe>) {
   return { run: RUN, runsDir, stateDir: join(scratch, "state"), targetDir, worktreeRoot: join(scratch, "wt"), runner: fakeRunner([(wt) => write(wt, "src/pay.js", FIXED)]), publisher: fakePublisher(), log: openEventLog(eventsPath(runsDir, RUN)), probe: p };
 }
 
-test("the queue is the refund bug, then Sonar issues with security first, then the ten libraries", async () => {
+test("the queue uses current scan results and library checks, not the known refund fixture", async () => {
   const targetDir = await makeTarget();
   const fetchJson = async (url: string) =>
     url.includes("/hotspots/")
@@ -41,8 +41,9 @@ test("the queue is the refund bug, then Sonar issues with security first, then t
           { key: "K3", rule: "js:S3", type: "BUG", severity: "MAJOR", component: "p:src/gone.js", line: 1, message: "file no longer exists" },
         ] };
   const queue = await buildQueue({ sonarProjectKey: "p", targetDir, fetchJson });
-  assert.deepEqual(queue.slice(0, 3).map((i) => [i.kind, i.data["source"] ?? i.data["lib"]]), [["fix", "refund"], ["fix", "sonar"], ["fix", "sonar"]]);
-  assert.deepEqual(queue.slice(1, 3).map((i) => (i.data["issue"] as { key: string }).key), ["K2", "K1"]);
+  const fixes = queue.filter((i) => i.kind === "fix");
+  assert.deepEqual(fixes.map((i) => i.data["source"]), ["sonar", "sonar"]);
+  assert.deepEqual(fixes.map((i) => (i.data["issue"] as { key: string }).key), ["K2", "K1"]);
   assert.equal(queue.filter((i) => i.kind === "update").length, 10);
   assert.equal(new Set(queue.map((i) => i.id)).size, queue.length);
   assert.equal(updateId("@ai-sdk/anthropic"), "update-ai-sdk-anthropic");

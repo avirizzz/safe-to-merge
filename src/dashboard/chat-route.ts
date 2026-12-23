@@ -29,7 +29,7 @@ export function chatRoute(chat: RunChat, readView: () => Parameters<RunChat>[0])
       if (ask === undefined) return { status: 400, body: { error: "Use a question of 1–500 characters and a short conversation." } };
       return { status: 200, body: await chat(readView(), ask) };
     } catch {
-      return { status: 502, body: { error: "OpenRouter could not answer. Check your key, model, or connection. The morning brief is still available." } };
+      return { status: 502, body: { error: "OpenRouter could not answer. Check your key, model, or connection. You can still open the run log." } };
     } finally {
       busy = false;
     }

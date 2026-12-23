@@ -62,7 +62,8 @@ longer has it. Rejected: following `main` (the test would fail after the first r
 ## Fix jobs and update checks take turns
 
 Chosen: the night loop alternates one model job and one code-only update check, in queue order
-within each kind (refund bug, SonarQube issues, then libraries). The update checks cost nothing, so
+within each kind (current SonarQube issues or library releases). The known refund regression stays
+in the stand-alone drill and out of new shift queues. The update checks cost nothing, so
 they fill the time between model jobs. No budget pacing: model jobs stop at `SHIFT_BUDGET_USD`, and
 after three model failures in a row only code-only work carries on. Rejected: running the whole
 SonarQube queue first (the shift would sit at its end with nothing to do) and pacing spend by the clock
@@ -103,7 +104,13 @@ readings. A recording never calls the crew or reads private checkpoint files. Th
 only linked drill and result JSON from the selected run, and leaves absent data unknown. Rejected:
 a general file server, sharing the shift process, or inventing replay data to fill blank fields.
 
-The morning brief is always computed locally from the logs. Opt-in OpenRouter chat is separate:
+The morning brief and technical PDF unlock on the final `shift ends:` entry, written only after
+report finalization. Old single-job recordings can use their saved completion summary. The brief
+is computed locally; the read-only PDF includes all saved log entries and linked local evidence,
+with no browser print step or added runtime dependency. Rejected: treating an elapsed timer,
+quiet agents, or recording mode alone as proof the run finished.
+
+Opt-in OpenRouter chat is separate:
 no startup request, no tools, no raw artifact files, and no chat written to disk. Answers use
 log entry IDs validated against the selected evidence. Rejected: generating the only copy of
 the brief with a model or giving chat the crew's permissions.
@@ -113,3 +120,16 @@ activity to that job attempt and uses the logged deadline across restarts. Sourc
 to a logged commit when available, otherwise to labeled current source. Code changes open logged
 commits or pull request diffs. Rejected: reading arbitrary files or uncommitted diffs from the
 crew’s worktrees, or using browser-open time as the start of the shift.
+
+The Investigator and the Reporter are Omega agents with no tools, on `OMEGA_MODEL`. They read and write
+text only: they cannot edit files, open pull requests or merge. The Investigator's line numbers are kept only
+when the source window it was shown contains them. The Reporter reads saved results only, and the report's
+counts, verdicts and proof links stay code. Both are optional: a model failure logs "Skipped" and the job or
+report carries on, and three Reporter failures in a row leave it alone. Their cost is added to the shift's
+spend. Rejected: letting a model decide pass or fail, or merge.
+
+A failed SonarQube gate (status ERROR, not a timeout) gets exactly one more attempt: the Fire Marshal closes the
+first pull request, then the Medic tries again on `<branch>-retry` with the failed conditions and the open
+issues. The same checks and gate apply, and a second failure is "needs a human". The retry is a workflow step,
+so a restart resumes it and cannot open a third pull request. Rejected: retrying a timeout (it says nothing
+about the code), and retrying other rejections (they are the Medic's own two tries).

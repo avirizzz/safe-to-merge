@@ -47,6 +47,7 @@ export function refundSpec(): FixJobSpec {
     prTitle: REFUND_JOB.prTitle,
     prBody: (commits, context) => prBody({ runId: context.runId, findings: context.findings, commits }),
     drill: { checks: REFUND_JOB.checks, conditions: jobConditions },
+    focus: { symbol: REFUND_JOB.functionName },
   };
 }
 

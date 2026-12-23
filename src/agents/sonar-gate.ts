@@ -34,12 +34,29 @@ export const getJson: FetchJson = async (url) => {
   return response.json();
 };
 
-async function failedConditions(fetchJson: FetchJson, projectKey: string, prNumber: number): Promise<string> {
+interface IssueRow {
+  rule?: string;
+  message?: string;
+  component?: string;
+  line?: number;
+}
+
+// The open issues of the pull request, best effort: the failed conditions alone already explain the gate.
+async function openIssues(fetchJson: FetchJson, projectKey: string, prNumber: number): Promise<string[]> {
+  try {
+    const found = (await fetchJson(`${API}/issues/search?componentKeys=${encodeURIComponent(projectKey)}&pullRequest=${prNumber}&resolved=false&ps=10`)) as { issues?: IssueRow[] } | undefined;
+    return (found?.issues ?? []).slice(0, 10).map((i) => `${i.rule ?? "issue"} in ${(i.component ?? "").split(":").slice(1).join(":")}${i.line === undefined ? "" : `:${i.line}`}: ${i.message ?? ""}`);
+  } catch {
+    return [];
+  }
+}
+
+async function failedConditions(fetchJson: FetchJson, projectKey: string, prNumber: number): Promise<{ detail: string; issues: string[] }> {
   const status = (await fetchJson(`${API}/qualitygates/project_status?projectKey=${encodeURIComponent(projectKey)}&pullRequest=${prNumber}`)) as {
     projectStatus?: { conditions?: Array<{ status?: string; metricKey?: string; actualValue?: string }> };
   };
   const failed = (status.projectStatus?.conditions ?? []).filter((c) => c.status === "ERROR").map((c) => `${c.metricKey} is ${c.actualValue}`);
-  return failed.length > 0 ? failed.join(", ") : "the gate reports an error";
+  return { detail: failed.length > 0 ? failed.join(", ") : "the gate reports an error", issues: await openIssues(fetchJson, projectKey, prNumber) };
 }
 
 export function createGateWaiter(options: GateOptions) {
@@ -55,8 +72,9 @@ export function createGateWaiter(options: GateOptions) {
         const list = await fetchJson(`${API}/project_pull_requests/list?project=${encodeURIComponent(options.projectKey)}`);
         const gate = pickGate(list, prNumber, sha);
         if (gate.state === "done") {
-          const detail = gate.status === "OK" ? "The SonarQube quality gate passed on this commit." : await failedConditions(fetchJson, options.projectKey, prNumber);
-          return { status: gate.status, detail, url: url(prNumber) };
+          if (gate.status === "OK") return { status: "OK", detail: "The SonarQube quality gate passed on this commit.", url: url(prNumber) };
+          const { detail, issues } = await failedConditions(fetchJson, options.projectKey, prNumber);
+          return { status: gate.status, detail, url: url(prNumber), ...(issues.length > 0 ? { issues } : {}) };
         }
       } catch {
         // A failed poll is tried again until the time is up.

@@ -46,6 +46,7 @@ export interface NightDeps {
   pullTarget: () => Promise<void>;
   runItem: (item: QueueItem) => Promise<ItemResult>;
   afterJob?: (state: ShiftState) => Promise<void> | void;
+  afterShift?: (state: ShiftState) => Promise<void> | void;
 }
 
 // The spec: after three model failures in a row, stop model work. A job that fails twice needs a person.
@@ -134,9 +135,9 @@ export async function runNight(options: NightOptions, deps: NightDeps): Promise<
       await deps.afterJob?.(state);
     }
     state.ended = reason;
+    await deps.afterShift?.(state);
     save(state);
     log(`shift ends: ${reason}. ${doneCount()} jobs finished, spent $${state.spentUsd.toFixed(6)}`);
-    await deps.afterJob?.(state);
     return state;
   } finally {
     clearInterval(heartbeat);

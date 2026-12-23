@@ -87,6 +87,8 @@ export function sonarSpec(issue: SonarIssue, runId: string): FixJobSpec {
     branch: `fix/${job}-${runId.slice(5)}`,
     sourceFile: issue.file,
     requireTest: false,
+    focus: issue.line === undefined ? {} : { line: issue.line },
+    reported: [{ title: issue.message, detail: `${issue.rule}, severity ${issue.severity}: a ${DESCRIBE[issue.kind]} at ${where}` }],
     testPrompt: "",
     fixPrompt: () =>
       `SonarQube Cloud reports a ${DESCRIBE[issue.kind]} in this Node app.\nRule: ${issue.rule} (severity ${issue.severity})\nWhere: ${where}\nMessage: ${issue.message}\nFix only this issue, with the smallest change that keeps the behaviour the same. Change only ${issue.file}. Do not edit, add or delete any test, and do not add a dependency. Run node --test and confirm every test still passes.`,

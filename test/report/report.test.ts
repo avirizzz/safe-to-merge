@@ -37,10 +37,11 @@ test("an update that was only tested is never called safe", () => {
   assert.match(html, /tests pass, behaviour not checked/);
 });
 
-test("says the target has planted bugs, and does not say which", () => {
-  const html = buildReportHtml(state, all);
-  assert.match(html, /has planted bugs as well as real ones/);
-  assert.match(html, /does not say which bugs were planted/);
+test("opens the completed report with a greeting and focuses on the recorded results", () => {
+  const html = buildReportHtml({ ...state, ended: "every job is finished" }, all);
+  assert.match(html, /<h1>Good morning\.<\/h1>/);
+  assert.match(html, /ended: every job is finished/);
+  assert.doesNotMatch(html, /planted|pre-planned/);
 });
 
 test("a fixed bug shows its proof as links, a bug without evidence says unproven, and text is escaped", () => {

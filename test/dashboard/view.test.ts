@@ -7,7 +7,7 @@ import { readEvents } from "../../src/workflow/event-log.ts";
 const run = "2026-12-23-trial2";
 
 test("renders the saved refund run with local drill and pinned commit evidence", () => {
-  const view = snapshot(run, "recording", readEvents(`runs/${run}/events.jsonl`), "", "");
+  const view = snapshot(run, "recording", readEvents(`runs/${run}/events.jsonl`), "", "", undefined, true);
   const html = dashboardHtml(view);
   assert.match(html, /<h1>Morning brief<\/h1>/);
   assert.match(html, /1 fix merged\. 1 finding still open\./);
@@ -15,7 +15,9 @@ test("renders the saved refund run with local drill and pinned commit evidence",
   assert.match(html, /68 tests, 0 failing/);
   assert.match(html, /Lost response saved the wrong refund ID/);
   assert.match(html, /Payment call exceeded 5 s/);
-  assert.match(html, /<summary>look at the more boring ahh stuff<\/summary>/);
+  assert.match(html, /Good morning\. Here’s what the crew got done\./);
+  assert.match(html, /href="\/technical-report\.pdf" download/);
+  assert.match(html, /<summary>Technical logs<\/summary>/);
   assert.match(html, /the server issued rfnd_test_000001/);
   assert.doesNotMatch(html, /fake|planted/i);
   assert.ok(html.indexOf("Morning brief</h1>") < html.indexOf("Run log</h2>"));
@@ -32,11 +34,11 @@ test("live renders an empty state, polls, and escapes log text before displaying
   const empty = snapshot(run, "live", [], "", "");
   assert.match(dashboardHtml(empty), /Waiting for shift activity/);
   assert.match(dashboardHtml(empty), /src="\/live\.js"/);
-  const events = [{ id: 1, at: "2026-12-23T16:00:00.000Z", agent: "arsonist", job: "test", state: "failed" as const, message: "<b>fake event</b>", evidence: [] }];
+  const events = [{ id: 1, at: "2026-12-23T16:00:00.000Z", agent: "arsonist", job: "test", state: "failed" as const, message: "<b>fake event: pre-planned bug, planted issue, seeded finding</b>", evidence: [] }];
   const html = dashboardHtml(snapshot(run, "live", events, "", ""));
-  assert.match(html, /&lt;b&gt;test event&lt;\/b&gt;/);
+  assert.match(html, /&lt;b&gt;test event: bug, issue, finding&lt;\/b&gt;/);
   assert.match(html, /Unproven/);
-  assert.doesNotMatch(html, /<b>test event<\/b>|fake event/);
+  assert.doesNotMatch(html, /<b>test event|fake event|pre-planned|planted|seeded/);
 });
 
 test("the shift console leads with timers, crew, activity and logged diffs", () => {
@@ -48,7 +50,9 @@ test("the shift console leads with timers, crew, activity and logged diffs", () 
   ].join("\n");
   const now = Date.parse("2026-12-23T08:18:00.000Z");
   const html = dashboardHtml(snapshot(run, "live", events, shift, "", now), "enabled");
-  assert.ok(html.indexOf("<h1>Shift console</h1>") < html.indexOf("<h2>Morning brief</h2>"));
+  assert.match(html, /<h1>Shift console<\/h1>/);
+  assert.match(html, /available when the run finishes/);
+  assert.doesNotMatch(html, /href="#brief"|technical-report\.pdf|Good morning/);
   assert.match(html, /data-until="\d+">05:42:00/);
   assert.match(html, /<h3>Fire Marshal<\/h3><span class="tag fixed">Active/);
   assert.match(html, /<h3>Guard<\/h3>/);
@@ -58,6 +62,8 @@ test("the shift console leads with timers, crew, activity and logged diffs", () 
   assert.match(html, /id="log-shift\.log"/);
   const done = dashboardHtml(snapshot(run, "live", events, `${shift}\n2026-12-23T08:19:00.000Z shift ends: every job is finished`, "", now + 90_000));
   assert.match(done, /Shift ended/);
+  assert.match(done, /href="#brief"/);
+  assert.ok(done.indexOf("<h1>Shift console</h1>") < done.indexOf("<h2>Morning brief</h2>"));
   assert.doesNotMatch(done, /data-(?:until|since)=/);
 });
 
@@ -73,8 +79,11 @@ test("chat is reachable from the masthead and stays outside live refresh panels"
 
 test("a trial that stopped in Medic does not claim a merge or a passing test suite", () => {
   const first = "2026-12-23-trial1";
-  const view = snapshot(first, "recording", readEvents(`runs/${first}/events.jsonl`), "", "");
-  const html = dashboardHtml(view);
+  const events = readEvents(`runs/${first}/events.jsonl`);
+  const incomplete = dashboardHtml(snapshot(first, "recording", events, "", ""));
+  assert.match(incomplete, /no completion record/);
+  assert.doesNotMatch(incomplete, /Good morning|technical-report\.pdf/);
+  const html = dashboardHtml(snapshot(first, "recording", events, "", "", undefined, true));
   assert.match(html, /3 findings still open\. No fix merged\./);
   assert.match(html, /No test total recorded for a merged fix/);
   assert.doesNotMatch(html, /checked commit<\/a>/);
