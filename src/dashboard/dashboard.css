@@ -50,6 +50,20 @@ main section { scroll-margin-top: 1rem; }
 .metrics dt { font-size: .8rem; color: var(--muted); }
 .metrics dd { font-weight: 660; font-variant-numeric: tabular-nums; font-size: .91rem; }
 #findings, #timeline, .columns { margin-top: 2rem; }
+.chat { margin-block: 1rem; padding: .75rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: .55rem; }
+.chat summary { font-size: 1rem; font-weight: 670; }
+.chat .section-note, #chat-status { margin-top: .5rem; }
+.chat ol { list-style: none; padding: 0; }
+.chat ol:empty, #chat-status:empty { display: none; }
+.chat li { padding: .55rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.chat li p { white-space: pre-wrap; }
+.chat li a + a { margin-left: .6rem; }
+.chat form div { display: flex; gap: .6rem; margin-block: .3rem; }
+.chat input, .chat button { font: inherit; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: .35rem; padding: .42rem .7rem; }
+.chat input { flex: 1; min-width: 0; }
+.chat button { background: var(--dark); color: white; cursor: pointer; }
+.chat button.secondary { color: var(--green); background: var(--surface); }
+.chat button:disabled { opacity: .6; cursor: wait; }
 .section-note { margin-bottom: .85rem; color: var(--muted); max-width: 70ch; }
 .finding { padding: .85rem 0 1rem; border-top: 1px solid var(--line); }
 .finding header, .agent header { display: flex; align-items: baseline; justify-content: space-between; gap: .7rem; }

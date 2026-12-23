@@ -95,14 +95,29 @@ function machine(v: View): string {
   ].join("")}</dl>`;
 }
 
-export function dashboardHtml(v: View): string {
+type ChatStatus = "enabled" | "not configured" | "off";
+
+function chatPanel(status: ChatStatus): string {
+  if (status === "off") return "";
+  const content = status === "not configured" ? "<p>Set <code>OPENROUTER_API_KEY</code> and a model before starting chat. The brief does not need a key.</p>" : `
+    <p id="chat-note" class="section-note">Asking sends your question, recent chat and selected scrubbed events to OpenRouter. Requests can cost money. Chat cannot change the run.</p>
+    <ol id="chat-history" aria-label="Conversation" role="log"></ol>
+    <form id="chat-form" aria-describedby="chat-note"><label for="chat-question">Your question</label><div>
+    <input id="chat-question" maxlength="500" required autocomplete="off" placeholder="Why did the timeout stay open?"><button type="submit">Ask</button></div>
+    <button id="chat-summary" class="secondary" type="button">Summarize this run</button></form>
+    <p id="chat-status" role="status"></p>`;
+  return `<section id="chat" class="chat"><details><summary>Ask about this run</summary>${content}</details></section>`;
+}
+
+export function dashboardHtml(v: View, chat: ChatStatus = "off"): string {
   const live = v.mode === "live";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Safe to Merge | Night shift</title>
-<link rel="stylesheet" href="/dashboard.css">${live ? '<script src="/live.js" defer></script>' : ""}</head><body>
+<link rel="stylesheet" href="/dashboard.css">${live ? '<script src="/live.js" defer></script>' : ""}${chat === "enabled" ? '<script src="/chat.js" defer></script>' : ""}</head><body>
 <header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark">Safe to Merge</a><nav aria-label="On this page"><a href="#brief">Morning brief</a><a href="#findings">Findings</a><a href="#timeline">Run log</a><a href="#crew">Crew</a></nav></div></header>
 <main class="wrap"><p id="refresh-error" role="status"></p>
 <section id="brief" data-refresh>${morning(v)}</section>
+${chatPanel(chat)}
 <section id="findings" data-refresh><h2>Findings</h2><p class="section-note">The target has 22 planted bugs as well as real ones. The log does not identify which are planted.</p>${findings(v)}</section>
 <section id="timeline" data-refresh><h2>Run log</h2>${timeline(v)}</section>
 <div class="columns"><section id="crew" data-refresh><h2>Crew</h2>${agentCards(v)}</section>
