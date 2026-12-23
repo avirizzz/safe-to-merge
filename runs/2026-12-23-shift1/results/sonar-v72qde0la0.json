@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0la0",
+  "kind": "fix",
+  "title": "javascript:S4426: Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42569,
+    "outputTokens": 442,
+    "costUsd": 0.0015690699999999999
+  },
+  "finishedAt": "2026-12-23T15:45:53.237Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceFormats.js",
+    "investigation": [
+      {
+        "title": "Use a modulus length of at least 2048 bits for rsa cipher algorithm.",
+        "explanation": "Line 5 generates the RSA key pair with modulusLength 1024, which is below the 2048-bit minimum the finding requires, so the invoice key is weaker than it should be.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wv-v72q-de0lA0",
+      "rule": "javascript:S4426",
+      "kind": "vulnerability",
+      "severity": "CRITICAL",
+      "file": "src/services/shared/invoiceFormats.js",
+      "line": 5,
+      "message": "Use a modulus length of at least 2048 bits for rsa cipher algorithm."
+    },
+    "pr": {
+      "number": 88,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/88"
+    },
+    "fixCommit": "1ba31345c57706f1af4d7d0496556ba7804d3647",
+    "headSha": "1ba31345c57706f1af4d7d0496556ba7804d3647",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=88"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv0u",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 56688,
+    "outputTokens": 665,
+    "costUsd": 0.0007174799999999999
+  },
+  "finishedAt": "2026-12-23T13:13:44.576Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "`total =+ row.amount` assigns each row's amount to total instead of adding it. The `=+` is read as assignment plus a unary `+`, so total is overwritten on every loop and never sums the rows.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKirKpKOATTtO6wPV0u",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 39,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/39"
+    },
+    "fixCommit": "b7329d04c5b086f537413c7044b87e1ee52b9db1",
+    "headSha": "b7329d04c5b086f537413c7044b87e1ee52b9db1",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=39"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

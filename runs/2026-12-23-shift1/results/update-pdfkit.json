@@ -1,0 +1,24 @@
+{
+  "id": "update-pdfkit",
+  "kind": "update",
+  "title": "Update pdfkit",
+  "status": "done",
+  "message": "pdfkit 0.20.1 -> 0.21.0: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T11:56:32.688Z",
+  "update": {
+    "lib": "pdfkit",
+    "installed": "0.20.1",
+    "latest": "0.21.0",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "0.21.0"
+    ]
+  }
+}

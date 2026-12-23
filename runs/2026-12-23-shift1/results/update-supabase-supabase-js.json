@@ -1,0 +1,24 @@
+{
+  "id": "update-supabase-supabase-js",
+  "kind": "update",
+  "title": "Update @supabase/supabase-js",
+  "status": "done",
+  "message": "@supabase/supabase-js 2.112.3 -> 2.121.0: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T11:44:04.505Z",
+  "update": {
+    "lib": "@supabase/supabase-js",
+    "installed": "2.112.3",
+    "latest": "2.121.0",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "2.121.0"
+    ]
+  }
+}

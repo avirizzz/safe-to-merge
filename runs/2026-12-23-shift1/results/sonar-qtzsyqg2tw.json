@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2tw",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 499257,
+    "outputTokens": 11225,
+    "costUsd": 0.00620904
+  },
+  "finishedAt": "2026-12-23T15:05:18.765Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/CartCheckoutModal.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "The button at line 68 is an invisible full-screen backdrop acting as a click-to-close area, not a real control, so its purpose is unclear and it reads as a misuse of an interactive element.",
+        "line": 68
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdquq-TZsyQg2Tw",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/CartCheckoutModal.jsx",
+      "line": 68,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 73,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/73"
+    },
+    "fixCommit": "588a523d4d5ec2785c76ab6f4902fd4b47099144",
+    "headSha": "588a523d4d5ec2785c76ab6f4902fd4b47099144",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=73"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

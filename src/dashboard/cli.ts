@@ -14,7 +14,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 const wantChat = values["no-chat"] !== true;
 const { run } = values;
 const asset = (name: string, type: string) => ({ type, body: readFileSync(new URL(name, import.meta.url), "utf8") });
-const assets = new Map([["/dashboard.css", asset("dashboard.css", "text/css")], ["/live.js", asset("live.js", "text/javascript")]]);
+const assets = new Map([["/dashboard.css", asset("dashboard.css", "text/css")], ["/morning.css", asset("morning.css", "text/css")], ["/live.js", asset("live.js", "text/javascript")]]);
 if (wantChat && existsSync(".env")) process.loadEnvFile(".env");
 const key = process.env["OPENROUTER_API_KEY"]?.trim();
 const model = (process.env["DASHBOARD_CHAT_MODEL"] ?? process.env["OMEGA_MODEL"] ?? process.env["TIRION_NIGHT_MODEL"])?.trim().replace(/^openrouter:/, "");

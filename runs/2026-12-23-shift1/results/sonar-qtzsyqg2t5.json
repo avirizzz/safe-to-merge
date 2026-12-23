@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2t5",
+  "kind": "fix",
+  "title": "javascript:S2245: Make sure that using this pseudorandom number generator is safe here.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 102310,
+    "outputTokens": 1655,
+    "costUsd": 0.002217923
+  },
+  "finishedAt": "2026-12-23T14:16:56.580Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/hooks/useAiBuyerConversation.js",
+    "investigation": [
+      {
+        "title": "Make sure that using this pseudorandom number generator is safe here.",
+        "explanation": "Line 108 builds the fallback conversation ID with Math.random(), which is predictable and not secure. IDs made this way can be guessed, so it should not be used where uniqueness or secrecy matters.",
+        "line": 108
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcd6uq-TZsyQg2T5",
+      "rule": "javascript:S2245",
+      "kind": "vulnerability",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/hooks/useAiBuyerConversation.js",
+      "line": 108,
+      "message": "Make sure that using this pseudorandom number generator is safe here."
+    },
+    "pr": {
+      "number": 58,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/58"
+    },
+    "fixCommit": "2a9ee9221b6b744620332ec30d5fdc3c818a9506",
+    "headSha": "2a9ee9221b6b744620332ec30d5fdc3c818a9506",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=58"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

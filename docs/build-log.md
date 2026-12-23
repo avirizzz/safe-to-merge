@@ -260,3 +260,18 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   is past the refund fix that three tests look for. The crew code (`src/agents`, `src/workflow`, `src/report`,
   `src/drills`, lockfiles) is identical to `shift-1`.
 - **Known gap:** the live pages have only been checked against fixtures, never a real shift.
+
+## Session 8: final shift and Morning brief
+
+- **Session ID:** `sess_9f83f60e37e2827c` (continued).
+- **Date and time:** 2026-12-23, after the shift ended at 23:05 IST.
+- **Model:** Claude Sonnet in Tirion.
+- **Shift:** `2026-12-23-shift1` ran 17:05 to 23:05 IST: 125 fixes merged, 3 left for a human, 10 library
+  checks, $0.20.
+- **Asked:** a Morning brief that reads as a brief, important events first, full log on demand, and a crew
+  grid with each agent's numbers and an MVP.
+- **Built:** PR #11 (the shift runs to its deadline, IST times, shorter comments), then the new brief.
+- **Bug found:** the Reporter was given only the last 80 results, so its summary said 69 merged fixes instead
+  of 125. Code now counts the totals it is given.
+- **Checked:** dashboard and report tests, typecheck and lint, and the page in a browser at desktop and phone
+  widths.

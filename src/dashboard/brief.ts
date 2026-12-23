@@ -33,15 +33,14 @@ export function runBrief(view: View) {
   const check = merge === undefined ? undefined : view.events.findLast((e) => e.id < merge.id && e.job === merge.job && isGate(e));
   const tests = check === undefined ? undefined : view.events.findLast((e) => e.id < check.id && e.job === check.job && e.agent === "fire-marshal" && e.message.startsWith("Test run:"));
   const totals = /^Test run: (\d+) tests, (\d+) failing/.exec(tests?.message ?? "");
-  const noun = (number: number, singular: string) => `${number} ${singular}${number === 1 ? "" : "s"}`;
+  const noun = (number: number, singular: string, plural = `${singular}s`) => `${number} ${number === 1 ? singular : plural}`;
   let headline = "No events recorded yet.";
-  if (view.counts.fixes > 0) headline = `${noun(view.counts.fixes, "fix")} merged${open.length === 0 ? "." : `. ${noun(open.length, "finding")} still open.`}`;
+  if (view.counts.fixes > 0) headline = `${noun(view.counts.fixes, "fix", "fixes")} merged${open.length === 0 ? "." : `. ${noun(open.length, "finding")} still open.`}`;
   else if (open.length > 0) headline = `${noun(open.length, "finding")} still open. No fix merged.`;
   else if (view.events.length > 0) headline = "No proven findings or merges recorded.";
   return {
     headline, fixed, open, merge, check, tests,
     testSummary: totals === null ? undefined : `${totals[1]} tests, ${totals[2]} failing`,
-    needsReview: view.counts.parked > 0 || view.counts.rejected > 0,
   };
 }
 

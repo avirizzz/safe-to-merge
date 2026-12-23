@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lav",
+  "kind": "fix",
+  "title": "javascript:S4143: Verify this is the index that was intended; \"active\" was already set on line 44.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57075,
+    "outputTokens": 1316,
+    "costUsd": 0.00127528125
+  },
+  "finishedAt": "2026-12-23T17:31:57.776Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutRules.js",
+    "investigation": [
+      {
+        "title": "Verify this is the index that was intended; \"active\" was already set on line 44.",
+        "explanation": "The finding says the index on line 45 was already set on line 44, so this entry may overwrite the earlier value instead of adding the intended one.",
+        "line": 45
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wj-v72q-de0lAv",
+      "rule": "javascript:S4143",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutRules.js",
+      "line": 45,
+      "message": "Verify this is the index that was intended; \"active\" was already set on line 44."
+    },
+    "pr": {
+      "number": 126,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/126"
+    },
+    "fixCommit": "944cb21260bd96d552979de870f05cf7e4d4cc84",
+    "headSha": "944cb21260bd96d552979de870f05cf7e4d4cc84",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=126"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

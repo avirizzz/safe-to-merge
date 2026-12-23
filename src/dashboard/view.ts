@@ -5,13 +5,17 @@ import { agentLabel, codeChanges, recentActions, shiftHeader } from "./live-view
 import { findingBrief, logAction, runBrief } from "./brief.ts";
 import type { snapshot } from "./recording.ts";
 import { displayText } from "./display.ts";
+import { crewIcon } from "./crew-icons.ts";
 import { chatPanel, chatToggle } from "./chat-view.ts";
 import { istClock, istMinute, istTime } from "./clock.ts";
+import type { Morning } from "./morning-data.ts";
+import { hero } from "./morning-scene.ts";
+import { morningBody, needsYou, plural } from "./morning-view.ts";
 import type { ChatStatus } from "./chat-view.ts";
 
 type View = ReturnType<typeof snapshot>;
 // The two pages can show different runs, so the nav needs both.
-export type Site = { page: "live" | "brief"; live: boolean; brief: boolean };
+export type Site = { page: "live" | "brief"; live: boolean; brief: boolean; morning?: Morning };
 const unknown = "Not recorded";
 const ist = (iso: string) => esc(istTime(iso));
 
@@ -45,7 +49,7 @@ function metrics(v: View) {
   ].join("")}</dl>`;
 }
 
-function morning(v: View): string {
+function morning(v: View, data: Morning): string {
   const brief = runBrief(v);
   const counts = v.counts;
   const titleList = (items: View["findings"]) => `<ul class="brief-list">${items.slice(0, 5).map((f) => {
@@ -55,15 +59,22 @@ function morning(v: View): string {
   const merges = brief.merge === undefined ? "" : links(v.run, brief.merge.evidence.filter((p) => p.kind === "pr"));
   const checks = brief.check === undefined ? "" : links(v.run, brief.check.evidence);
   const tests = brief.tests === undefined || brief.testSummary === undefined ? "" : `<a href="#event-${brief.tests.id}">${esc(brief.testSummary)}</a>`;
+  const review = [
+    counts.parked > 0 ? `${counts.parked} ${counts.parked === 1 ? "job needs" : "jobs need"} a human.` : "",
+    counts.rejected > 0 ? `${counts.rejected} ${counts.rejected === 1 ? "job" : "jobs"} had a rejected attempt.` : "",
+  ].filter(Boolean).join(" ");
   const updates = new Set(v.events.filter((e) => e.agent === "arsonist" && e.job.startsWith("update-") && (e.state === "done" || e.state === "failed")).map((e) => e.job)).size;
-  return `<h1>Morning brief</h1><p>Good morning. Here’s what the crew got done.</p><p class="verdict">${esc(brief.headline)}</p>
-    <p class="run-id"><code>${esc(displayText(v.run))}</code> <span class="tag">Recording</span></p>
-    ${v.shift.endReason === undefined ? "" : `<p>${esc(displayText(v.shift.endReason))}</p>`}
-    <p><a href="/technical-report.pdf" download>Download technical report (PDF)</a><br><small>Full run logs, source references, and saved verification evidence.</small></p>
-    <div class="readout"><div><h2>What changed</h2>${brief.fixed.length > 0 ? titleList(brief.fixed) : `<p>${counts.fixes > 0 ? "A fix merged. See the run log for details." : "No fix merged."}</p>`}${merges}${updates === 0 ? "" : `<p>${updates} library update ${updates === 1 ? "check" : "checks"} finished.</p>`}</div>
-    <div><h2>What still needs work</h2>${brief.open.length > 0 ? titleList(brief.open) : "<p>No proven open findings recorded.</p>"}${brief.needsReview ? `<p>${counts.rejected} rejected, ${counts.parked} parked.</p>` : ""}</div>
-    <div><h2>How it was checked</h2>${tests === "" ? "<p>No test total recorded for a merged fix.</p>" : `<p>${tests}</p>`}${checks}</div></div>
+  const stuck = needsYou(data.results).length;
+  const headline = stuck > 0 ? `${brief.headline} ${plural(stuck, "job needs", "jobs need")} you.` : brief.headline;
+  const readout = `${v.shift.endReason === undefined ? "" : `<p>${esc(displayText(v.shift.endReason))}</p>`}
+    <div class="readout"><div><h2>What changed</h2>${brief.fixed.length > 0 ? titleList(brief.fixed) : `<p>${counts.fixes > 0 ? `${counts.fixes === 1 ? "A fix" : `${counts.fixes} fixes`} merged. See the run log for details.` : "No fix merged."}</p>`}${merges}${updates === 0 ? "" : `<p>${updates} library update ${updates === 1 ? "check" : "checks"} finished.</p>`}</div>
+    <div><h2>What still needs work</h2>${brief.open.length > 0 ? titleList(brief.open) : review === "" ? "<p>No proven open findings recorded.</p>" : ""}${review === "" ? "" : `<p>${review}</p>`}</div>
+    <div><h2>How it was checked</h2>${counts.fixes > 1 ? "<p>Each merged fix passed the tests and the SonarQube gate on its exact commit. Latest:</p>" : ""}${tests === "" ? "<p>No test total recorded for a merged fix.</p>" : `<p>${tests}</p>`}${checks}</div></div>
     ${metrics(v)}`;
+  return `${hero(v, headline)}${data.results.length > 0 ? morningBody(v, data) : readout}
+    <p class="download"><a class="cta" href="/technical-report.pdf" download>Download technical report (PDF)</a> <small>Full run logs, source references, and saved verification evidence.</small></p>
+    <details class="full-log" id="full-log"><summary>Open the full run log</summary>${v.findings.length === 0 ? "" : `<section id="findings"><h2>Findings</h2>${findings(v)}</section>`}
+    <section id="timeline"><h2>Run log</h2>${timeline(v)}</section><section id="machine"><h2>Machine</h2>${machine(v)}</section></details>`;
 }
 
 function findings(v: View): string {
@@ -84,20 +95,6 @@ function fileLink(file: string, event: LoggedEvent) {
   const href = sourceHref(file, commit);
   const label = `<code>${esc(displayText(file))}</code>`;
   return href === undefined ? label : `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>${href.includes("/blob/main/") ? " <small>(current source)</small>" : ""}`;
-}
-
-const ICONS: Record<string, string> = {
-  arsonist: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .2 1.3.8 2 1.7 2.2C10 8 10.5 5.5 12 3Z"/>',
-  investigator: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
-  medic: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z"/>',
-  "fire-marshal": '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/>',
-  reporter: '<path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h7M9 8h3"/>',
-  guard: '<path d="M2 12h5l2-6 4 12 2-6h7"/>',
-};
-
-function crewIcon(name: string): string {
-  const known = ICONS[name];
-  return `<span class="crew-icon icon-${known === undefined ? "other" : name}" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${known ?? '<circle cx="12" cy="12" r="6"/>'}</svg></span>`;
 }
 
 function agentCards(v: View): string {
@@ -184,20 +181,24 @@ export function dashboardHtml(v: View, chat: ChatStatus = "off", site: Site = { 
   const running = site.page === "live" && v.ticking;
   const panel = (id: string, title: string, body: string) => `<section id="${id}" data-refresh>${title === "" ? "" : `<h2>${title}</h2>`}${body}</section>`;
   const detail = () => panel("findings", "Findings", findings(v)) + panel("timeline", "Run log", timeline(v));
-  const full = running || site.page === "brief";
+  const briefing = site.page === "brief" && v.shift.ended;
+  const full = running || (site.page === "brief" && !briefing);
+  const data = site.morning ?? { results: [] };
+  const jumps = data.results.length > 0 ? [["needs", "Needs you"], ["crew", "Crew"], ["fixes", "Fixes"], ["moments", "Timeline"], ["full-log", "Full log"]] : [["full-log", "Full log"]];
   // Unfinished runs have no brief, so show their log here.
   const unfinished = !full && !v.shift.ended && v.lastSeen !== null;
   const sections = [
     ...(running ? [["activity", "Activity"], ["changes", "Code changes"]] : []),
     ...(full || unfinished ? [["findings", "Findings"], ["timeline", "Run log"]] : []),
     ...(full ? [["crew", "Crew"]] : []),
+    ...(briefing ? jumps : []),
   ];
-  const lead = site.page === "brief" ? panel("brief", "", v.shift.ended ? morning(v) : lockedBrief(v))
+  const lead = site.page === "brief" ? panel("brief", "", v.shift.ended ? morning(v, data) : lockedBrief(v))
     : running ? `${panel("live", "", shiftHeader(v))}<div class="columns">${panel("activity", "Latest activity", recentActions(v))}${panel("changes", "Code changes", codeChanges(v))}</div>`
       : panel("live", "", idle(v, site));
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MergeSafe | ${site.page === "brief" ? "Morning brief" : "Live run"}</title>
-<link rel="stylesheet" href="/dashboard.css"><script src="/live.js" defer></script>${chat !== "off" ? '<script src="/chat.js" defer></script>' : ""}</head><body data-run="${esc(v.run)}" data-state="${v.ticking ? "live" : "idle"}">
+<link rel="stylesheet" href="/dashboard.css">${briefing ? '<link rel="stylesheet" href="/morning.css">' : ""}<script src="/live.js" defer></script>${chat !== "off" ? '<script src="/chat.js" defer></script>' : ""}</head><body data-run="${esc(v.run)}" data-state="${v.ticking ? "live" : "idle"}"${briefing ? ' class="brief-page"' : ""}>
 <header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>MergeSafe</a><nav id="page-nav" data-refresh aria-label="Dashboard">${navigation(v, site, sections)}</nav>${chatToggle(chat)}</div></header>
 <main class="wrap"><p id="refresh-error" role="status"></p>
 <div class="layout${full ? "" : " solo"}"><div class="primary">

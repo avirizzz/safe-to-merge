@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv07",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42507,
+    "outputTokens": 497,
+    "costUsd": 0.0006321499999999999
+  },
+  "finishedAt": "2026-12-23T12:59:21.487Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "Line 5 uses =+ rather than +=. Each loop assigns row.amount to total instead of adding it, so the last amount overwrites the accumulated sum.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp7OATTtO6wPV07",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 33,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/33"
+    },
+    "fixCommit": "7877b639dd3b14990b2d03de7edec3c616ed6ecd",
+    "headSha": "7877b639dd3b14990b2d03de7edec3c616ed6ecd",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=33"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

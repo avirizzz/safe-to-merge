@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2uf",
+  "kind": "fix",
+  "title": "javascript:S7773: Prefer `Number.isNaN` over `isNaN`.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 41980,
+    "outputTokens": 471,
+    "costUsd": 0.00079345
+  },
+  "finishedAt": "2026-12-23T14:11:32.878Z",
+  "fix": {
+    "sourceFile": "src/services/core/constraints.js",
+    "investigation": [
+      {
+        "title": "Prefer `Number.isNaN` over `isNaN`.",
+        "explanation": "Line 11 uses the global `isNaN`, which converts its argument to a number first, so non-numeric values can slip through as valid. `Number.isNaN` checks without that conversion.",
+        "line": 11
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceRuq-TZsyQg2UF",
+      "rule": "javascript:S7773",
+      "kind": "smell",
+      "severity": "MINOR",
+      "file": "src/services/core/constraints.js",
+      "line": 11,
+      "message": "Prefer `Number.isNaN` over `isNaN`."
+    },
+    "pr": {
+      "number": 56,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/56"
+    },
+    "fixCommit": "5b70f590209cf102bda40816deda6e44100661ea",
+    "headSha": "5b70f590209cf102bda40816deda6e44100661ea",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=56"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

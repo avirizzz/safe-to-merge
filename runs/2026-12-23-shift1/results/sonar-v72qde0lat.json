@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lat",
+  "kind": "fix",
+  "title": "javascript:S2201: The return value of \"trim\" must be used.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42657,
+    "outputTokens": 1154,
+    "costUsd": 0.000982246
+  },
+  "finishedAt": "2026-12-23T17:24:35.826Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutRules.js",
+    "investigation": [
+      {
+        "title": "The return value of \"trim\" must be used.",
+        "explanation": "trim returns a new string and does not change the original. Because the call's result is never stored, the cleaned value is discarded and the untrimmed text remains.",
+        "line": 24
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wj-v72q-de0lAt",
+      "rule": "javascript:S2201",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutRules.js",
+      "line": 24,
+      "message": "The return value of \"trim\" must be used."
+    },
+    "pr": {
+      "number": 124,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/124"
+    },
+    "fixCommit": "4de0bb82f53b0eecea50463ca4f3e732555ced2a",
+    "headSha": "4de0bb82f53b0eecea50463ca4f3e732555ced2a",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=124"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv04",
+  "kind": "fix",
+  "title": "javascript:S2201: The return value of \"trim\" must be used.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42474,
+    "outputTokens": 831,
+    "costUsd": 0.0005905800000000001
+  },
+  "finishedAt": "2026-12-23T13:38:09.456Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletRules.js",
+    "investigation": [
+      {
+        "title": "The return value of \"trim\" must be used.",
+        "explanation": "The report flags an unused trim return at line 24, but the supplied line 24 declares sortWalletAmounts; no trim expression appears in the shown source.",
+        "line": 24
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp2OATTtO6wPV04",
+      "rule": "javascript:S2201",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletRules.js",
+      "line": 24,
+      "message": "The return value of \"trim\" must be used."
+    },
+    "pr": {
+      "number": 48,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/48"
+    },
+    "fixCommit": "8a78db1ae12426560a42e92b2b88eb8651ce2803",
+    "headSha": "8a78db1ae12426560a42e92b2b88eb8651ce2803",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=48"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

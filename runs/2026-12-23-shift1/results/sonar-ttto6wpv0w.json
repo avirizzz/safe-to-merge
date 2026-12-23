@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv0w",
+  "kind": "fix",
+  "title": "javascript:S3981: Fix this expression; length of \"list\" is always greater or equal to zero.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57146,
+    "outputTokens": 882,
+    "costUsd": 0.0007484400000000001
+  },
+  "finishedAt": "2026-12-23T13:17:56.809Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletChecks.js",
+    "investigation": [
+      {
+        "title": "Fix this expression; length of \"list\" is always greater or equal to zero.",
+        "explanation": "list is an array made by Array.from, so its length can never be negative. The test list.length >= 0 is always true, so hasWalletItems never actually checks for items.",
+        "line": 16
+      }
+    ],
+    "issue": {
+      "key": "AaKirKpKOATTtO6wPV0w",
+      "rule": "javascript:S3981",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletChecks.js",
+      "line": 16,
+      "message": "Fix this expression; length of \"list\" is always greater or equal to zero."
+    },
+    "pr": {
+      "number": 41,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/41"
+    },
+    "fixCommit": "d56372d2c1ec93748ad67fd30f933ee98bd537b1",
+    "headSha": "d56372d2c1ec93748ad67fd30f933ee98bd537b1",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=41"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2ty",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 69013,
+    "outputTokens": 1632,
+    "costUsd": 0.00176614
+  },
+  "finishedAt": "2026-12-23T15:14:09.811Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/CheckoutModal.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "The backdrop is a plain div that closes the modal via onClick. It has no role, tabIndex, or keyboard handler, so keyboard and screen-reader users cannot activate it.",
+        "line": 96
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdsuq-TZsyQg2Ty",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/CheckoutModal.jsx",
+      "line": 94,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 76,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/76"
+    },
+    "fixCommit": "752574b253874c30651472e8b64ddbad835ec01e",
+    "headSha": "752574b253874c30651472e8b64ddbad835ec01e",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=76"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

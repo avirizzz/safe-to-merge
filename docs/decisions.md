@@ -143,3 +143,9 @@ in and left the page on an old run while a shift was going; one page holding bot
 brief, which buried the brief under the live console; a state file written by the dashboard, which would
 break its read-only rule when the logs already hold the last run's state; and file modification times,
 which a checkout changes.
+
+The Morning brief leads with counts, the Reporter's summary, jobs that need a person, gate retries, the biggest
+fixes and key moments, with the full log folded below. Counts come from the saved results, not the model. A
+corrected summary goes to `brief-summary.json`, beside the shift's own `summary.json`. Rejected: showing the
+whole log first, and overwriting the crew's saved summary. The crew grid takes each agent's numbers from the
+event log, and the MVP is whoever used the most model tokens, so it is read from the log, not picked.

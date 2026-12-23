@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2to",
+  "kind": "fix",
+  "title": "javascript:S9379: Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 84801,
+    "outputTokens": 1284,
+    "costUsd": 0.0018091000000000001
+  },
+  "finishedAt": "2026-12-23T15:33:01.447Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/wallet/UpiTopUpFlow.jsx",
+    "investigation": [
+      {
+        "title": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+        "explanation": "Line 50 sets the autoFocus prop when autoFocus is true and i is 0, so the first PIN box grabs focus automatically. Unexpected focus jumps can disorient users and reduce accessibility.",
+        "line": 50
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdGuq-TZsyQg2To",
+      "rule": "javascript:S9379",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/wallet/UpiTopUpFlow.jsx",
+      "line": 50,
+      "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users."
+    },
+    "pr": {
+      "number": 83,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/83"
+    },
+    "fixCommit": "1ed5470446eae45fa4d42da15d44dee4b2ecaf2d",
+    "headSha": "1ed5470446eae45fa4d42da15d44dee4b2ecaf2d",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=83"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

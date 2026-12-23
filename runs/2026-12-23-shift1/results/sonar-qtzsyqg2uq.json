@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2uq",
+  "kind": "fix",
+  "title": "javascript:S9383: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 44735,
+    "outputTokens": 734,
+    "costUsd": 0.0008577600000000001
+  },
+  "finishedAt": "2026-12-23T14:49:07.724Z",
+  "fix": {
+    "sourceFile": "frontend-merchant/src/pages/CampaignsPage.jsx",
+    "investigation": [
+      {
+        "title": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operat",
+        "explanation": "approve() calls run(...) on line 124 but never awaits it or attaches a handler, so the promise returned there has no rejection handler and failures go unhandled.",
+        "line": 124
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceauq-TZsyQg2UQ",
+      "rule": "javascript:S9383",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "frontend-merchant/src/pages/CampaignsPage.jsx",
+      "line": 124,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    "pr": {
+      "number": 68,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/68"
+    },
+    "fixCommit": "6b9c8795a01740d372f27bd68910ecbce3c3a6c9",
+    "headSha": "6b9c8795a01740d372f27bd68910ecbce3c3a6c9",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=68"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

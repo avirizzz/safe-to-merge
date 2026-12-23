@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2ue",
+  "kind": "fix",
+  "title": "javascript:S7773: Prefer `Number.parseFloat` over `parseFloat`.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 43816,
+    "outputTokens": 463,
+    "costUsd": 0.00058526
+  },
+  "finishedAt": "2026-12-23T13:49:24.224Z",
+  "fix": {
+    "sourceFile": "src/services/commerce/readiness.js",
+    "investigation": [
+      {
+        "title": "Prefer `Number.parseFloat` over `parseFloat`.",
+        "explanation": "Line 48 calls global parseFloat(m[1]) to read the retry seconds. The linter wants Number.parseFloat instead. This is a style and maintainability note only; the conversion still works the same way.",
+        "line": 48
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceLuq-TZsyQg2UE",
+      "rule": "javascript:S7773",
+      "kind": "smell",
+      "severity": "MINOR",
+      "file": "src/services/commerce/readiness.js",
+      "line": 48,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`."
+    },
+    "pr": {
+      "number": 52,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/52"
+    },
+    "fixCommit": "86af7a31952eb4d982672dc442b3aa7c412be067",
+    "headSha": "86af7a31952eb4d982672dc442b3aa7c412be067",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=52"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

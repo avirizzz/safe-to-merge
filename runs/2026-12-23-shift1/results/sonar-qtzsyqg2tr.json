@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2tr",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 184994,
+    "outputTokens": 5491,
+    "costUsd": 0.0026112799999999997
+  },
+  "finishedAt": "2026-12-23T15:27:30.463Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/ShoppingListTemplate.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "The backdrop is a plain div given click and key handlers (ending at line 74) but no role, so it isn't a real control for assistive tech and keyboard/touch users.",
+        "line": 74
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdnuq-TZsyQg2Tr",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/ShoppingListTemplate.jsx",
+      "line": 74,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 81,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/81"
+    },
+    "fixCommit": "669ed3f8f046dd6c4d28d63c3e8b6f95d2a738de",
+    "headSha": "669ed3f8f046dd6c4d28d63c3e8b6f95d2a738de",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=81"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

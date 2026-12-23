@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lbg",
+  "kind": "fix",
+  "title": "javascript:S3981: Fix this expression; length of \"list\" is always greater or equal to zero.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57353,
+    "outputTokens": 762,
+    "costUsd": 0.00145606
+  },
+  "finishedAt": "2026-12-23T16:40:00.493Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceChecks.js",
+    "investigation": [
+      {
+        "title": "Fix this expression; length of \"list\" is always greater or equal to zero.",
+        "explanation": "An array's length can never be negative, so `list.length >= 0` is always true. The check never detects empty input and always returns true.",
+        "line": 15
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w_-v72q-de0lBG",
+      "rule": "javascript:S3981",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/invoiceChecks.js",
+      "line": 16,
+      "message": "Fix this expression; length of \"list\" is always greater or equal to zero."
+    },
+    "pr": {
+      "number": 108,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/108"
+    },
+    "fixCommit": "c2515e2520ebe7fb889c00797bf09048716fcf22",
+    "headSha": "c2515e2520ebe7fb889c00797bf09048716fcf22",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=108"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lbc",
+  "kind": "fix",
+  "title": "javascript:S1862: This condition is covered by the one on line 4",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42628,
+    "outputTokens": 600,
+    "costUsd": 0.0006621
+  },
+  "finishedAt": "2026-12-23T16:50:32.623Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceRules.js",
+    "investigation": [
+      {
+        "title": "This condition is covered by the one on line 4",
+        "explanation": "The else-if repeats the amount > 1000 check already handled on line 4, so the silver return is never reached; amounts above 1000 already return gold.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xX-v72q-de0lBc",
+      "rule": "javascript:S1862",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/invoiceRules.js",
+      "line": 5,
+      "message": "This condition is covered by the one on line 4"
+    },
+    "pr": {
+      "number": 112,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/112"
+    },
+    "fixCommit": "1b817257b51a97edd574063533a33084563ff2a0",
+    "headSha": "1b817257b51a97edd574063533a33084563ff2a0",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=112"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

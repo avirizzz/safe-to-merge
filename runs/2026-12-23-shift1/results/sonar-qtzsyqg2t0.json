@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2t0",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 98155,
+    "outputTokens": 2328,
+    "costUsd": 0.0021680999999999996
+  },
+  "finishedAt": "2026-12-23T15:07:44.057Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/CartPopup.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "Line 12 uses a plain div as a clickable backdrop with onClick on line 13. A div is not focusable or keyboard-operable, so keyboard users cannot trigger it; it needs a role and key handling.",
+        "line": 12
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdtuq-TZsyQg2T0",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/CartPopup.jsx",
+      "line": 12,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 74,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/74"
+    },
+    "fixCommit": "0bd2f264b47a9583a63047a93cff76ffc5bda448",
+    "headSha": "0bd2f264b47a9583a63047a93cff76ffc5bda448",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=74"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

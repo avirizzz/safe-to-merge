@@ -1,0 +1,12 @@
+{
+  "text": "The saved verdict reports 125 fixed and 10 updates checked, while the listed results show 69 merged fixes. The merged work covers Sonar issues such as duplicate names, RSA key length, secure padding, redundant conditions, self-assignment, and regex grouping. No rejection is recorded; the verdict says 3 need you, while the listed results show one fix flagged for a human because the Number.isNaN() change changed nothing. Nine dependency updates only passed tests with behaviour not checked, and the razorpay update had six matching drills and is the one marked safe. The listed costs sum to about $0.08, including about $0.014 for the needs-human attempt. The run ended when the deadline passed.",
+  "usage": {
+    "inputTokens": 8882,
+    "outputTokens": 5274,
+    "costUsd": 0.001372048
+  },
+  "calls": 1,
+  "results": 138,
+  "fixResults": 128,
+  "at": "2026-12-23T17:35:54.535Z"
+}

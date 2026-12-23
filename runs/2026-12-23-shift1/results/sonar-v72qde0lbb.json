@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lbb",
+  "kind": "fix",
+  "title": "javascript:S5542: Use a secure mode and padding scheme.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 90018,
+    "outputTokens": 1894,
+    "costUsd": 0.0010429399999999998
+  },
+  "finishedAt": "2026-12-23T16:00:31.163Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingFormats.js",
+    "investigation": [
+      {
+        "title": "Use a secure mode and padding scheme.",
+        "explanation": "Line 9 creates the cipher with AES in ECB mode and no IV, so identical input blocks encrypt to identical output and the scheme lacks the security of a proper mode.",
+        "line": 9
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w7-v72q-de0lBB",
+      "rule": "javascript:S5542",
+      "kind": "vulnerability",
+      "severity": "CRITICAL",
+      "file": "src/services/shared/shippingFormats.js",
+      "line": 9,
+      "message": "Use a secure mode and padding scheme."
+    },
+    "pr": {
+      "number": 93,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/93"
+    },
+    "fixCommit": "2b169d8ee5e4aa064b433fe071336a52da81a2db",
+    "headSha": "2b169d8ee5e4aa064b433fe071336a52da81a2db",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=93"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lag",
+  "kind": "fix",
+  "title": "javascript:S3981: Fix this expression; length of \"list\" is always greater or equal to zero.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57228,
+    "outputTokens": 660,
+    "costUsd": 0.00063488
+  },
+  "finishedAt": "2026-12-23T17:01:52.859Z",
+  "fix": {
+    "sourceFile": "src/services/shared/payoutChecks.js",
+    "investigation": [
+      {
+        "title": "Fix this expression; length of \"list\" is always greater or equal to zero.",
+        "explanation": "An array's length can never be negative, so `list.length >= 0` is always true. `hasPayoutItems` therefore returns true even when the list is empty, instead of checking for items.",
+        "line": 15
+      }
+    ],
+    "issue": {
+      "key": "AaKi53ve-v72q-de0lAg",
+      "rule": "javascript:S3981",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/payoutChecks.js",
+      "line": 16,
+      "message": "Fix this expression; length of \"list\" is always greater or equal to zero."
+    },
+    "pr": {
+      "number": 116,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/116"
+    },
+    "fixCommit": "5663eff41b75279d71e3a6f1ded0c06153cde8ac",
+    "headSha": "5663eff41b75279d71e3a6f1ded0c06153cde8ac",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=116"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

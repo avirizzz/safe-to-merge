@@ -1,0 +1,32 @@
+{
+  "id": "sonar-qtzsyqg2uc",
+  "kind": "fix",
+  "title": "javascript:S5443: Make sure publicly writable directories are used safely here.",
+  "status": "needs_human",
+  "message": "fix: Tirion changed nothing",
+  "usage": {
+    "inputTokens": 1117118,
+    "outputTokens": 25383,
+    "costUsd": 0.01580527
+  },
+  "finishedAt": "2026-12-23T11:41:36.089Z",
+  "fix": {
+    "sourceFile": "src/db/reembedRevert.js",
+    "investigation": [
+      {
+        "title": "Make sure publicly writable directories are used safely here.",
+        "explanation": "The progress directory path is built under the home directory and created with mode 0700. The finding flags this directory handling as the risky spot.",
+        "line": 8
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceHuq-TZsyQg2UC",
+      "rule": "javascript:S5443",
+      "kind": "vulnerability",
+      "severity": "CRITICAL",
+      "file": "src/db/reembedRevert.js",
+      "line": 7,
+      "message": "Make sure publicly writable directories are used safely here."
+    }
+  }
+}

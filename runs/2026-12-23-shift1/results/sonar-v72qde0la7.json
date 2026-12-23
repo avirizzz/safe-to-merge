@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0la7",
+  "kind": "fix",
+  "title": "javascript:S3923: Remove this conditional structure or edit its code blocks so that they're not all the same.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 105132,
+    "outputTokens": 1122,
+    "costUsd": 0.00193807
+  },
+  "finishedAt": "2026-12-23T16:22:42.679Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartRules.js",
+    "investigation": [
+      {
+        "title": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+        "explanation": "The if and else branches both set fee to amount * 0.02, so the condition makes no difference to the result.",
+        "line": 11
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w0-v72q-de0lA7",
+      "rule": "javascript:S3923",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartRules.js",
+      "line": 11,
+      "message": "Remove this conditional structure or edit its code blocks so that they're not all the same."
+    },
+    "pr": {
+      "number": 102,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/102"
+    },
+    "fixCommit": "2e48abcbed5f544714160eb00c4162548384efa0",
+    "headSha": "2e48abcbed5f544714160eb00c4162548384efa0",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=102"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

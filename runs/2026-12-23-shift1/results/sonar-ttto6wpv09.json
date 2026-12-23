@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv09",
+  "kind": "fix",
+  "title": "javascript:S3981: Fix this expression; length of \"list\" is always greater or equal to zero.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 89347,
+    "outputTokens": 947,
+    "costUsd": 0.0008611999999999999
+  },
+  "finishedAt": "2026-12-23T13:05:11.993Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundChecks.js",
+    "investigation": [
+      {
+        "title": "Fix this expression; length of \"list\" is always greater or equal to zero.",
+        "explanation": "An array's length is never negative, so list.length >= 0 is always true. hasRefundItems returns true even when items is empty, making the check useless.",
+        "line": 16
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp7OATTtO6wPV09",
+      "rule": "javascript:S3981",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundChecks.js",
+      "line": 16,
+      "message": "Fix this expression; length of \"list\" is always greater or equal to zero."
+    },
+    "pr": {
+      "number": 35,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/35"
+    },
+    "fixCommit": "ecf66447a5fd267758b172df3c881f892e8eba49",
+    "headSha": "ecf66447a5fd267758b172df3c881f892e8eba49",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=35"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

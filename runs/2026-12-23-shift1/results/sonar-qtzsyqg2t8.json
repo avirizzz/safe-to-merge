@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2t8",
+  "kind": "fix",
+  "title": "jssecurity:S5145: Log Injection via unsanitized user input",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 86331,
+    "outputTokens": 1153,
+    "costUsd": 0.0010192600000000001
+  },
+  "finishedAt": "2026-12-23T12:08:40.660Z",
+  "fix": {
+    "sourceFile": "src/routes/webhooks.js",
+    "investigation": [
+      {
+        "title": "Log Injection via unsanitized user input",
+        "explanation": "eventName comes from incoming webhook data and is inserted straight into the console.error message. Unfiltered text in logs can forge or split log entries.",
+        "line": 75
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcd-uq-TZsyQg2T8",
+      "rule": "jssecurity:S5145",
+      "kind": "vulnerability",
+      "severity": "MINOR",
+      "file": "src/routes/webhooks.js",
+      "line": 75,
+      "message": "Log Injection via unsanitized user input"
+    },
+    "pr": {
+      "number": 13,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/13"
+    },
+    "fixCommit": "ae3d919c00fe4537ee1552c78e113dc4c0bd7d1e",
+    "headSha": "ae3d919c00fe4537ee1552c78e113dc4c0bd7d1e",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=13"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

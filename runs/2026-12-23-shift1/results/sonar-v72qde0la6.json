@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0la6",
+  "kind": "fix",
+  "title": "javascript:S1862: This condition is covered by the one on line 4",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 58772,
+    "outputTokens": 710,
+    "costUsd": 0.00145418
+  },
+  "finishedAt": "2026-12-23T16:20:11.184Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartRules.js",
+    "investigation": [
+      {
+        "title": "This condition is covered by the one on line 4",
+        "explanation": "Line 5 repeats the same amount > 1000 test as line 4. If line 4 is false, line 5's test is also false, so the 'silver' branch can never run.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w0-v72q-de0lA6",
+      "rule": "javascript:S1862",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartRules.js",
+      "line": 5,
+      "message": "This condition is covered by the one on line 4"
+    },
+    "pr": {
+      "number": 101,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/101"
+    },
+    "fixCommit": "18af7482da41eb7e163154c2033adad32f4496dd",
+    "headSha": "18af7482da41eb7e163154c2033adad32f4496dd",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=101"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

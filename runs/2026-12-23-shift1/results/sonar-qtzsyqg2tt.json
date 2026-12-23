@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2tt",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 155640,
+    "outputTokens": 3935,
+    "costUsd": 0.0034056
+  },
+  "finishedAt": "2026-12-23T15:22:18.847Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/ProductPreviewModal.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "The overlay at lines 126-138 is a plain div used as a clickable backdrop; the inner div stops click bubbling (line 140). It has no role, tabIndex or key handler, so only mouse users can trigger it.",
+        "line": 129
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdpuq-TZsyQg2Tt",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/ProductPreviewModal.jsx",
+      "line": 129,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 79,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/79"
+    },
+    "fixCommit": "6c4f4efb0835e2ca6f70156ba50945dc1e59285b",
+    "headSha": "6c4f4efb0835e2ca6f70156ba50945dc1e59285b",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=79"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

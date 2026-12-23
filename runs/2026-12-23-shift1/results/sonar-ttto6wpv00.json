@@ -1,0 +1,48 @@
+{
+  "id": "sonar-ttto6wpv00",
+  "kind": "fix",
+  "title": "javascript:S1764: Correct one of the identical sub-expressions on both sides of operator \"===\"",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 111389,
+    "outputTokens": 2076,
+    "costUsd": 0.001233219
+  },
+  "finishedAt": "2026-12-23T13:27:25.965Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletRules.js",
+    "investigation": [
+      {
+        "title": "Correct one of the identical sub-expressions on both sides of operator \"===\"",
+        "explanation": "Line 1 compares entry.total to itself, so that check is always true and proves nothing. The id check is the only real test.",
+        "line": 1
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp2OATTtO6wPV00",
+      "rule": "javascript:S1764",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletRules.js",
+      "line": 1,
+      "message": "Correct one of the identical sub-expressions on both sides of operator \"===\""
+    },
+    "pr": {
+      "number": 44,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/44"
+    },
+    "fixCommit": "abdd7fe6fd8d4d165904e1c1fddd46ee1e7af863",
+    "headSha": "abdd7fe6fd8d4d165904e1c1fddd46ee1e7af863",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=44"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

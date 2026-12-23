@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2tq",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 47431,
+    "outputTokens": 1158,
+    "costUsd": 0.00093816
+  },
+  "finishedAt": "2026-12-23T15:24:57.807Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/ShoppingListTemplate.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "The plain div at line 64 is given onClick={onClose} on line 65 to act as a clickable backdrop, but it has no role, tabIndex or keyboard handler, so keyboard users cannot trigger it.",
+        "line": 64
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdnuq-TZsyQg2Tq",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/ShoppingListTemplate.jsx",
+      "line": 64,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 80,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/80"
+    },
+    "fixCommit": "5c5ca0360f4ce8d51831ee7db5fc9f7ea854713f",
+    "headSha": "5c5ca0360f4ce8d51831ee7db5fc9f7ea854713f",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=80"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

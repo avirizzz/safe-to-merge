@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2ud",
+  "kind": "fix",
+  "title": "jssecurity:S5145: Log Injection via unsanitized user input",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 74371,
+    "outputTokens": 1453,
+    "costUsd": 0.0009465599999999999
+  },
+  "finishedAt": "2026-12-23T12:10:49.535Z",
+  "fix": {
+    "sourceFile": "src/scripts/test_grounding.js",
+    "investigation": [
+      {
+        "title": "Log Injection via unsanitized user input",
+        "explanation": "Line 21 logs the raw explanation text directly. If that text contains newlines or control characters from user input, it can forge or split log entries. It should be sanitized or escaped before logging.",
+        "line": 21
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceJuq-TZsyQg2UD",
+      "rule": "jssecurity:S5145",
+      "kind": "vulnerability",
+      "severity": "MINOR",
+      "file": "src/scripts/test_grounding.js",
+      "line": 21,
+      "message": "Log Injection via unsanitized user input"
+    },
+    "pr": {
+      "number": 14,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/14"
+    },
+    "fixCommit": "0bfa13dbde57a6cf582221d290f79e2bee6a16b2",
+    "headSha": "0bfa13dbde57a6cf582221d290f79e2bee6a16b2",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=14"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

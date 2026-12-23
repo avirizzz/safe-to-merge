@@ -10,18 +10,17 @@ const brief = { page: "brief", live: false, brief: true } as const;
 test("renders the saved refund run with local drill and pinned commit evidence", () => {
   const view = snapshot(run, readEvents(`runs/${run}/events.jsonl`), "", "", undefined, true);
   const html = dashboardHtml(view, "off", brief);
-  assert.match(html, /<h1>Morning brief<\/h1>/);
+  assert.match(html, /<h1>Good morning\.<\/h1>/);
   assert.match(html, /1 fix merged\. 1 finding still open\./);
   assert.match(html, /<span class="tag">Recording<\/span>/);
   assert.match(html, /68 tests, 0 failing/);
   assert.match(html, /Lost response saved the wrong refund ID/);
   assert.match(html, /Payment call exceeded 5 s/);
-  assert.match(html, /Good morning\. Here’s what the crew got done\./);
   assert.match(html, /href="\/technical-report\.pdf" download/);
   assert.match(html, /<summary>Technical logs<\/summary>/);
   assert.match(html, /the server issued rfnd_test_000001/);
   assert.doesNotMatch(html, /fake/i);
-  assert.ok(html.indexOf("Morning brief</h1>") < html.indexOf("Run log</h2>"));
+  assert.ok(html.indexOf("Good morning.</h1>") < html.indexOf("Run log</h2>"));
   assert.match(html, /\/evidence\/drills\/after-refund-error\.json/);
   assert.match(html, /\/commit\/fd4e5d4/);
   assert.match(html, /No passing rerun was recorded/);
@@ -66,6 +65,17 @@ test("the shift console leads with timers, crew, activity and logged diffs", () 
   assert.match(done, /<h1>No run is live<\/h1>/);
   assert.doesNotMatch(done, /Good morning/);
   assert.doesNotMatch(done, /data-(?:until|since)=/);
+});
+
+test("the morning brief leads with what matters and folds the full log away", () => {
+  const view = snapshot(run, readEvents(`runs/${run}/events.jsonl`), "", "", undefined, true);
+  const results = [{ id: "a", kind: "fix" as const, title: "t", status: "needs_human" as const, message: "fix: Tirion changed nothing", usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 }, finishedAt: "t", fix: { sourceFile: "src/a.js" } }];
+  const html = dashboardHtml(view, "off", { ...brief, morning: { results, summary: "The crew merged one fix." } });
+  assert.match(html, /<h2>Needs you<\/h2>/);
+  assert.match(html, /The crew merged one fix\./);
+  assert.match(html, /<details class="full-log" id="full-log">/);
+  assert.doesNotMatch(html, /class="crew-panel"/);
+  assert.match(html, /<li class="member mvp">[\s\S]*?<h3>Medic<\/h3>/);
 });
 
 test("chat is reachable from the masthead and stays outside live refresh panels", () => {

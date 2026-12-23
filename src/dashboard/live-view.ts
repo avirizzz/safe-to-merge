@@ -6,7 +6,7 @@ import { changeHref } from "./evidence.ts";
 import type { snapshot } from "./recording.ts";
 
 type View = ReturnType<typeof snapshot>;
-const agentNames = new Map([["arsonist", "Arsonist"], ["investigator", "Investigator"], ["medic", "Medic"], ["fire-marshal", "Fire Marshal"], ["reporter", "Reporter"]]);
+const agentNames = new Map([["arsonist", "Arsonist"], ["investigator", "Investigator"], ["medic", "Medic"], ["fire-marshal", "Fire Marshal"], ["reporter", "Reporter"], ["guard", "Guard"]]);
 export const agentLabel = (name: string) => displayText(agentNames.get(name) ?? name);
 const timeLabel = (iso: string) => `<time datetime="${esc(iso)}">${esc(istTime(iso))}</time>`;
 

@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2t4",
+  "kind": "fix",
+  "title": "javascript:S9379: Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 44882,
+    "outputTokens": 557,
+    "costUsd": 0.00062122
+  },
+  "finishedAt": "2026-12-23T15:35:27.880Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/pages/ProfilePage.jsx",
+    "investigation": [
+      {
+        "title": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+        "explanation": "The input has autoFocus, so it grabs keyboard focus and can scroll the page as soon as the form appears. This moves users away from where they were, which is confusing and disruptive, especially for screen reader users.",
+        "line": 484
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcd1uq-TZsyQg2T4",
+      "rule": "javascript:S9379",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/pages/ProfilePage.jsx",
+      "line": 484,
+      "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users."
+    },
+    "pr": {
+      "number": 84,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/84"
+    },
+    "fixCommit": "f95f03a586081c73e9be8b4b7c531c6e19dbbe31",
+    "headSha": "f95f03a586081c73e9be8b4b7c531c6e19dbbe31",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=84"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

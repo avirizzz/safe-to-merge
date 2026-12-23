@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2ua",
+  "kind": "fix",
+  "title": "javascript:S2871: Provide a compare function to avoid sorting elements alphabetically.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 64371,
+    "outputTokens": 3553,
+    "costUsd": 0.0014701839999999998
+  },
+  "finishedAt": "2026-12-23T12:16:33.437Z",
+  "fix": {
+    "sourceFile": "src/db/retrieval.js",
+    "investigation": [
+      {
+        "title": "Provide a compare function to avoid sorting elements alphabetically.",
+        "explanation": "Line 121 sorts tags using an inline string comparator (a < b ? -1 : a > b ? 1 : 0); the finding flags this sort as needing a dedicated compare function, since this comparison yields alphabetical ordering.",
+        "line": 121
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceEuq-TZsyQg2UA",
+      "rule": "javascript:S2871",
+      "kind": "bug",
+      "severity": "CRITICAL",
+      "file": "src/db/retrieval.js",
+      "line": 121,
+      "message": "Provide a compare function to avoid sorting elements alphabetically."
+    },
+    "pr": {
+      "number": 16,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/16"
+    },
+    "fixCommit": "3cd7230b28e91c61660a56619a249d8a1466664f",
+    "headSha": "3cd7230b28e91c61660a56619a249d8a1466664f",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=16"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

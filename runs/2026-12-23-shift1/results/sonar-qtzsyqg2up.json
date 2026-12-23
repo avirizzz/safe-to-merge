@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2up",
+  "kind": "fix",
+  "title": "javascript:S9383: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 59662,
+    "outputTokens": 729,
+    "costUsd": 0.00092304
+  },
+  "finishedAt": "2026-12-23T14:45:27.800Z",
+  "fix": {
+    "sourceFile": "frontend-merchant/src/pages/CampaignsPage.jsx",
+    "investigation": [
+      {
+        "title": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operat",
+        "explanation": "submitBundle calls run(...) as a bare statement. Nothing awaits that call or attaches a rejection handler, so if it fails the error is not handled.",
+        "line": 106
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceauq-TZsyQg2UP",
+      "rule": "javascript:S9383",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "frontend-merchant/src/pages/CampaignsPage.jsx",
+      "line": 106,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    "pr": {
+      "number": 67,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/67"
+    },
+    "fixCommit": "151c05b297b0cb987a35abb93a403b0ea65e35e1",
+    "headSha": "151c05b297b0cb987a35abb93a403b0ea65e35e1",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=67"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

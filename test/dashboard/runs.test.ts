@@ -52,7 +52,7 @@ test("follows the running shift, then keeps it as the last run with its state an
   assert.match(done, /Open Morning brief/);
   assert.doesNotMatch(done, /data-(?:until|since)=|Good morning/);
   const brief = dashboardHtml(readRun(root, survey(root).finished), "off", { page: "brief", live: false, brief: true });
-  assert.match(brief, /<h1>Morning brief<\/h1>/);
+  assert.match(brief, /<h1>Good morning\.<\/h1>/);
   assert.match(brief, /technical-report\.pdf/);
 });
 

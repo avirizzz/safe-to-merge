@@ -1,0 +1,48 @@
+{
+  "id": "sonar-v72qde0lbe",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 87438,
+    "outputTokens": 1305,
+    "costUsd": 0.0009131
+  },
+  "finishedAt": "2026-12-23T16:34:07.892Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "`total =+ row.amount` assigns the unary-plus value of row.amount to total each pass, overwriting the running sum rather than adding to it. The sum is never accumulated.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w_-v72q-de0lBE",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/invoiceChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 106,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/106"
+    },
+    "fixCommit": "5a05149300fc18d412846091c7fe7ca3c2d28bbf",
+    "headSha": "5a05149300fc18d412846091c7fe7ca3c2d28bbf",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=106"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}

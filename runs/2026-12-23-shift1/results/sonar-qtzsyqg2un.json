@@ -1,0 +1,48 @@
+{
+  "id": "sonar-qtzsyqg2un",
+  "kind": "fix",
+  "title": "javascript:S3923: This conditional operation returns the same value whether the condition is \"true\" or \"false\".",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 44206,
+    "outputTokens": 470,
+    "costUsd": 0.00058384
+  },
+  "finishedAt": "2026-12-23T14:59:36.123Z",
+  "fix": {
+    "sourceFile": "frontend-merchant/src/pages/StatsPage.jsx",
+    "investigation": [
+      {
+        "title": "This conditional operation returns the same value whether the condition is \"true\" or \"false\".",
+        "explanation": "Line 65's ternary gives 'ask-btn press-on-active' for both branches of the days === w check, so the selected day button gets no different class. The active styling only comes from the inline style on line 66.",
+        "line": 65
+      }
+    ],
+    "issue": {
+      "key": "AaKhxceYuq-TZsyQg2UN",
+      "rule": "javascript:S3923",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "frontend-merchant/src/pages/StatsPage.jsx",
+      "line": 65,
+      "message": "This conditional operation returns the same value whether the condition is \"true\" or \"false\"."
+    },
+    "pr": {
+      "number": 71,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/71"
+    },
+    "fixCommit": "880cdadcec8ae208866259d6636ea5dd3c201e95",
+    "headSha": "880cdadcec8ae208866259d6636ea5dd3c201e95",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=71"
+    },
+    "rejected": [],
+    "merged": true
+  }
+}
