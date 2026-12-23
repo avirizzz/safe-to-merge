@@ -18,20 +18,33 @@ what breaks, proves the fix, and leaves a merge list for the morning.
 - Nothing merges into `payzorray-target` main unless its SonarQube Cloud quality gate passes.
 - Never ask a person anything during a shift.
 
-## Known failures: use these as acceptance tests
+## Two kinds of bugs in the target
 
-Confirmed by hand against a fake Razorpay server, with stand-ins for the database.
-All 66 existing tests pass while these are present.
+`payzorray-target` contains real bugs that were already in the app, and 22 planted on purpose.
+The planted ones cover money, access control, input checks, webhooks, leaks and time limits.
 
-| # | Where | Condition | What happens now | What should happen |
-|---|---|---|---|---|
-| 1 | `refundOneTimePayment` in `src/services/payments/razorpay.js` | Razorpay refuses the refund | App reports SUCCESS with a made-up refund id; no refund exists | Report failure; order is not marked refunded |
-| 2 | `createOrder` in `src/services/commerce/actions.js` | Same order sent twice at once | Customer is charged twice; the second request then throws a duplicate key error | One charge; both requests get the same result |
-| 3 | `executePayment` in `razorpay.js`, called from `createOrder` | Payment goes through, reply is lost | Charged once, app says PAYMENT_FAILED, and the failure is saved | Status is "unknown", then checked with Razorpay before telling the customer |
-| 4 | Razorpay calls in `razorpay.js` | Razorpay never answers | Still waiting after 15 seconds | Stop within 5 seconds with a clear status |
+- The crew must find them itself. It may only read `safe-to-merge` and `payzorray-target`.
+  Put every other folder on the `never` list in `rules.json`.
+- Every report, README and video must say that the target has planted bugs, and must count
+  planted and real bugs separately. After the shift, the answer key is added to `evals/`.
 
-The crew must find these itself. Do not hard-code them into the crew. Use them only in the
-crew's own tests, to prove the Arsonist can detect them.
+One real bug, to use as the acceptance test for milestone 1: in `refundOneTimePayment`
+(`src/services/payments/razorpay.js`), when Razorpay refuses a refund, the app still reports
+SUCCESS with a made-up refund id. The right behaviour is to report the failure.
+
+## Bug hunt queue
+
+Runs after the update queue. One Omega workflow per area, so that a kill loses one area at most:
+orders, refunds and cancellation, wallet and mandates, saved cards, webhooks, coupons, bundles,
+agent tokens, addresses and profile, web search, error handling and logs, access from other sites.
+
+For each area the Arsonist checks these rules in code, using two customers and two merchants:
+nobody sees or changes another's data; money in equals the price; money out never exceeds money
+in; nothing happens twice; invalid amounts and quantities are refused; unsigned webhooks are
+refused; every outside call ends within 5 seconds; no private data in errors or logs.
+
+When every area is done, go round again with new inputs. A pass that finds nothing is reported
+as exactly that. Never add idle waiting to make the shift longer.
 
 ## The update queue
 
@@ -72,6 +85,18 @@ real network payment calls, going over the spending limit. Never use `auto-appro
 **Shift Lead (Omega agent, every 20 minutes).** Read the log and git diffs. Flag stuck,
 looping or out-of-scope jobs. It may stop or requeue a job. It may not approve code.
 
+## Models and spending
+
+The crew itself is built in interactive Tirion sessions with Claude. **During a shift**, headless
+Tirion and the Omega agents both use OpenRouter with a cheap, dated model id. Always pass
+`--build-provider-profile "$TIRION_NIGHT_PROFILE" --build-base-model "$TIRION_NIGHT_MODEL"` to
+headless Tirion, and refuse to start a shift if either is empty, so that a shift never uses the
+Claude plan. Omega's model is
+set by `OMEGA_MODEL` in `.env`. Total budget is under 4 US dollars, so: keep prompts short, send
+only the files a job needs, pass `--max-model-requests 40`, log the usage of every job, and stop
+starting new jobs at `SHIFT_BUDGET_USD`. On a credit or rate-limit error, save, wait and retry;
+after three failures, stop cleanly and write the report. Never print keys.
+
 ## Running Tirion
 
     tirion --cd <worktree> --mode build --prompt-permission-mode fail-on-ask \
@@ -99,16 +124,16 @@ finished step ran twice. It must work without API keys.
 - `runs/<date>/report.html`: one page, in this order:
   1. The verdict: "N updates checked. A safe to merge. B fixed. C need you."
   2. One row per update: verdict, what changed, proof.
-  3. Bugs found in the app, with before and after.
+  3. Bugs found in the app, with before and after. Do not guess which were planted.
   4. Fixes that were rejected, and why.
   5. Questions saved for you, with Yes / No / Always.
 - "Always" adds an `allow` rule for the next shift. It can never override `never`.
 
 ## Milestones
 
-1. Fake Razorpay server and Arsonist. Detects all four known failures.
-2. One full job: failure 1, from Arsonist to Medic to Fire Marshal, merged after the gate.
+1. Fake Razorpay server and Arsonist. Detects the refund bug described above.
+2. One full job: the refund bug, from Arsonist to Medic to Fire Marshal, merged after the gate.
 3. Saved progress and `npm run plug-test`.
 4. Decider and Guard.
-5. The update queue, Mapper and a simple Reporter. **Trial run, then start the 6-hour shift.**
+5. The update queue, the bug hunt queue, Mapper and a simple Reporter. **Trial run, then start the 6-hour shift.**
 6. If time allows: Shift Lead, morning cards, Investigator.
