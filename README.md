@@ -11,7 +11,7 @@ purpose to test the crew. Reports do not say which are which. It never uses real
 
 ## Status
 
-Works and tested (tags `v0.1.0` to `v0.3.0`, then this branch):
+Works and tested:
 
 - A fake Razorpay server, an event log and the Arsonist, which finds the refund bug with code.
 - One full job, run as an Omega workflow with saved progress: Arsonist, Medic, Fire Marshal, merge.
@@ -19,11 +19,12 @@ Works and tested (tags `v0.1.0` to `v0.3.0`, then this branch):
   (about $0.005).
 - `npm run night`: the whole shift loop with a saved deadline, three queues, a heartbeat and a budget.
 - `npm run plug-test`: kills the night run midway and checks that no finished step runs twice.
-- A morning report rebuilt after every job, and a Guard that logs disk, memory and battery.
+- A morning report rebuilt after every job, and a Guard that logs disk, memory, load and battery.
+- A read-only dashboard for live shifts and saved runs.
 
-Not built yet: the Mapper, Investigator, Decider (`rules.json`), Shift Lead, and the dashboard.
-The Reporter is code, not a model. Only the payment SDK has a drill, so every other library
-says "tests pass, behaviour not checked".
+Not built yet: the Mapper, Investigator, Decider (`rules.json`), the broad bug-hunt queue, and
+Shift Lead. The Reporter is code, and the Guard only logs. Only the payment SDK has a drill,
+so every other library says "tests pass, behaviour not checked".
 
 ## What each agent does
 
@@ -33,7 +34,7 @@ says "tests pass, behaviour not checked".
 | Medic | Tirion on the night model | In a clean clone on its own branch: writes a failing test first, then the fix. Two tries each, then "needs a human". SonarQube issues are one-commit jobs with no test. Opens the pull request. |
 | Fire Marshal | Code | Checks commit order, that no test was deleted, skipped or weakened, no longer sleeps, no edit outside the job, all tests, the drills again, and the SonarQube gate on the exact commit. Merges only on a pass. |
 | Update checks | Code | Runs the tests (and the drills where one exists) on the old and the new release in a clone with its own `npm ci`, then names the first release that changes anything. Costs nothing. |
-| Guard | Code | Every 30 seconds logs disk, memory and battery to `runs/<run>/guard.log`. It only logs. |
+| Guard | Code | Every 30 seconds logs disk, memory, load and battery to `runs/<run>/guard.log`. It only logs. |
 | Report | Code | Writes `runs/<run>/report.html` from the saved results after every job. |
 
 Queues, in order: the refund bug; the SonarQube issues of the target, security first, one job each;
@@ -41,7 +42,29 @@ the ten library updates. Model jobs and update checks take turns. Model jobs sto
 `SHIFT_BUDGET_USD`. After three model failures in a row only code-only work carries on. A job that
 fails twice is marked "needs a human".
 
-## How to run it
+## Demo from a saved run (no keys)
+
+With Node 22.18+ from this checkout:
+
+```sh
+npm run dashboard -- --run 2026-12-23-trial2
+```
+
+Open [127.0.0.1:4173](http://127.0.0.1:4173/). The page is labeled **Recording**. It needs no
+`.env`, target checkout, or running crew. Use `--port 4174` if the default port is busy.
+
+1. In **Findings**, open a refused-refund drill and its passing rerun. The second refund
+   finding was fixed by the same PR; the five-second timeout was not fixed by that job.
+2. Open the checked commit, SonarQube gate, and merged target PR. **Timeline** shows the
+   Medic’s failing test and the Fire Marshal’s checks in order.
+3. The header shows three proven findings, one merged fix, and **$0.005252** spent. Trial 2
+   did not record Guard data or a shift deadline, so the page does not invent them.
+
+`npm run dashboard -- --live --run 2026-12-23-shift1` follows a real shift’s logs every two
+seconds. Run the dashboard in a separate terminal in the checkout that can read those logs.
+It does not start the shift, and stopping the dashboard does not stop the crew.
+
+## Run the crew
 
     npm ci --ignore-scripts
     cp .env.example .env        # fill in; never commit it

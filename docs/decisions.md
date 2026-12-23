@@ -93,4 +93,12 @@ block the rest).
 ## The harness is plain CommonJS
 
 The target is CommonJS and the preload must patch `axios` inside the target's `node_modules`, so
-the harness is a small `.cjs` file. Everything else is TypeScript.
+the harness is a small `.cjs` file. Crew code outside the harness is TypeScript.
+
+## The dashboard follows logs, not the workflow
+
+Chosen: a separate loopback-only server. Event logs supply the timeline, claims and evidence;
+`shift.log` supplies the deadline, restart markers and queue outcomes; `guard.log` supplies machine
+readings. A recording never calls the crew or reads private checkpoint files. The server can open
+only linked drill and result JSON from the selected run, and leaves absent data unknown. Rejected:
+a general file server, sharing the shift process, or inventing replay data to fill blank fields.
