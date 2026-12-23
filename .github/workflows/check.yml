@@ -36,3 +36,5 @@ jobs:
         working-directory: safe-to-merge
       - run: npm run check
         working-directory: safe-to-merge
+      - run: npm run plug-test
+        working-directory: safe-to-merge

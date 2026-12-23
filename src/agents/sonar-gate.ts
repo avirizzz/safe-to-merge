@@ -29,7 +29,7 @@ export function pickGate(list: unknown, prNumber: number, sha: string): GateStat
   return status === "OK" || status === "ERROR" ? { state: "done", status } : { state: "pending" };
 }
 
-const getJson: FetchJson = async (url) => {
+export const getJson: FetchJson = async (url) => {
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
   return response.json();
 };
