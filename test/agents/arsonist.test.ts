@@ -23,6 +23,14 @@ test("detects the refund bug: a refused refund is reported as SUCCESS", { skip }
   assert.equal(failed[0]?.file, "src/services/payments/razorpay.js");
 });
 
+test("a phase keeps the before and after drills apart", { skip }, async () => {
+  const before = await runArsonist({ date: "2026-12-25", runsDir, conditions: ["ok"] });
+  const after = await runArsonist({ date: "2026-12-25", runsDir, conditions: ["ok"], phase: "after" });
+  assert.equal(before.eventsPath, after.eventsPath);
+  assert.ok(existsSync(join(runsDir, "2026-12-25", "drills", "refund-ok.json")));
+  assert.ok(existsSync(join(runsDir, "2026-12-25", "drills", "after-refund-ok.json")));
+});
+
 test("the ok condition has no findings and is logged as proven", { skip }, async () => {
   const report = await runArsonist({ date: "2026-12-24", runsDir, conditions: ["ok"] });
   assert.deepEqual(report.findings, []);

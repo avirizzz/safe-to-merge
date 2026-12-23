@@ -21,6 +21,8 @@ export interface ArsonistOptions {
   runsDir: string;
   targetDir?: string;
   conditions?: Condition[];
+  // Names the saved drills, so the run after a fix does not overwrite the run before it.
+  phase?: string;
   now?: () => Date;
 }
 
@@ -54,7 +56,7 @@ export async function runArsonist(options: ArsonistOptions): Promise<ArsonistRep
   for (const condition of conditions) {
     log.append({ agent: AGENT, job: JOB, state: "working", message: `Running condition ${condition}`, ...location });
     const drill = await runDrill({ condition, call: REFUND_CALL, targetDir });
-    const file = join(drillDir, `refund-${condition}.json`);
+    const file = join(drillDir, `${options.phase === undefined ? "" : `${options.phase}-`}refund-${condition}.json`);
     writeFileSync(file, `${JSON.stringify(drill, null, 2)}\n`);
     const drillEvidence: Evidence = { kind: "drill", label: `refund drill, ${condition}`, ref: relative(resolve("."), file) };
     saved.push(drillEvidence);

@@ -178,6 +178,13 @@ test("a run date that is not YYYY-MM-DD is refused, so it cannot climb out of ru
   assert.equal(eventsPath("runs", "2026-12-23"), join("runs", "2026-12-23", "events.jsonl"));
 });
 
+test("a named run folder keeps its date and cannot climb out of runs/", () => {
+  assert.equal(runDir("runs", "2026-12-23-refund-trial"), join("runs", "2026-12-23-refund-trial"));
+  for (const bad of ["2026-12-23-", "2026-12-23-../x", "2026-12-23-A", "2026-12-23-a/b", "2026-12-23--"]) {
+    assert.throws(() => runDir(dir, bad), /run date/, bad);
+  }
+});
+
 test("emails are still scrubbed, and a long run of email characters stays fast", () => {
   assert.equal(scrub("mail jo.k+x@mail.example.co.in now"), "mail [email] now");
   const started = Date.now();
