@@ -1,4 +1,4 @@
-/* global document, DOMParser, fetch, location, setTimeout, setInterval */
+/* global document, window, DOMParser, fetch, location, setTimeout, setInterval */
 
 function tick() {
   const now = Date.now();
@@ -38,12 +38,28 @@ async function refresh() {
     tick();
     if (error.textContent !== "") error.textContent = "";
   } catch {
-    error.textContent = "Couldn’t refresh the run. Showing the last loaded view; retrying in two seconds.";
+    error.textContent = "Couldn’t refresh the run. Showing the last loaded view; retrying shortly.";
   } finally {
-    setTimeout(refresh, 2000);
+    schedule();
   }
 }
 
+// A finished run barely changes, and its page is large.
+function schedule() {
+  setTimeout(refresh, document.body.dataset.state === "live" ? 2000 : 10000);
+}
+
+// Open the folded log when a link points inside it.
+function reveal() {
+  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (target === null) return;
+  for (let box = target.closest("details"); box !== null; box = box.parentElement.closest("details")) box.open = true;
+  target.scrollIntoView();
+  target.focus({ preventScroll: true });
+}
+
+window.addEventListener("hashchange", reveal);
+reveal();
 tick();
 setInterval(tick, 1000);
-setTimeout(refresh, 2000);
+schedule();

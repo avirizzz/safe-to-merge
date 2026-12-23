@@ -8,6 +8,7 @@ function shifted(when: string | number): string | undefined {
 
 export const istClock = (when: string | number): string => shifted(when)?.slice(11, 19) ?? "--:--:--";
 export const istTime = (when: string | number): string => `${istClock(when)} IST`;
+export const istDay = (when: number): string => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(when);
 
 export function istMinute(when: string | number): string {
   const s = shifted(when);

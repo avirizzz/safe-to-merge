@@ -5,6 +5,7 @@ import { chatRoute } from "./chat-route.ts";
 import type { RunChat } from "./chat.ts";
 import { readArtifact } from "./evidence.ts";
 import type { snapshot } from "./recording.ts";
+import { readMorning } from "./morning-data.ts";
 import { readRun, survey } from "./runs.ts";
 import { technicalReport } from "./technical-report.ts";
 import type { Site } from "./view.ts";
@@ -68,7 +69,8 @@ export function createDashboard({ run, runsDir, render, assets, chat }: Dashboar
       }
       const live = page === "live" ? view.ticking : run === undefined && found.running && found.current !== view.run;
       const brief = page === "brief" || run !== undefined ? view.shift.ended : found.finished !== undefined;
-      return reply(res, 200, render(view, { page, live, brief }), "text/html");
+      const morning = page === "brief" && view.shift.ended ? { morning: readMorning(runsDir, view.run) } : {};
+      return reply(res, 200, render(view, { page, live, brief, ...morning }), "text/html");
     } catch {
       return reply(res, 500, "Could not read the run logs. Check the saved logs and reload this page.");
     }
