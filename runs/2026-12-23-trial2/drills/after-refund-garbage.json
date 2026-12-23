@@ -1,0 +1,39 @@
+{
+  "condition": "garbage",
+  "call": {
+    "name": "refundOneTimePayment",
+    "args": [
+      "pay_abc123",
+      200,
+      "order_1"
+    ]
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/payments/pay_abc123/refund",
+      "body": {
+        "amount": 20000,
+        "notes": {
+          "order_id": "order_1"
+        }
+      },
+      "at": 1798013839710
+    }
+  ],
+  "refunds": [],
+  "timedOut": false,
+  "exitCode": 0,
+  "waitMs": 49,
+  "outcome": {
+    "ok": true,
+    "result": {
+      "status": "FAILED",
+      "amount": 200,
+      "refundId": null,
+      "simulated": false,
+      "error": "Razorpay refund for payment pay_abc123 returned no refund id"
+    }
+  },
+  "stderrTail": "Razorpay refund failed for payment pay_abc123: Razorpay refund for payment pay_abc123 returned no refund id\n"
+}

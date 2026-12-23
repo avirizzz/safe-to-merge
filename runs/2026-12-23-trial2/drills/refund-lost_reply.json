@@ -1,0 +1,45 @@
+{
+  "condition": "lost_reply",
+  "call": {
+    "name": "refundOneTimePayment",
+    "args": [
+      "pay_abc123",
+      200,
+      "order_1"
+    ]
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/payments/pay_abc123/refund",
+      "body": {
+        "amount": 20000,
+        "notes": {
+          "order_id": "order_1"
+        }
+      },
+      "at": 1798013798344
+    }
+  ],
+  "refunds": [
+    {
+      "id": "rfnd_fake_000001",
+      "paymentId": "pay_abc123",
+      "amount": 20000
+    }
+  ],
+  "timedOut": false,
+  "exitCode": 0,
+  "waitMs": 55,
+  "outcome": {
+    "ok": true,
+    "result": {
+      "status": "SUCCESS",
+      "amount": 200,
+      "refundId": "rfnd_SIM_1f68c3e7134c40",
+      "simulated": true,
+      "error": "Cannot read properties of undefined (reading 'status')"
+    }
+  },
+  "stderrTail": "Razorpay refund failed for payment pay_abc123, recording as a simulated refund instead: Cannot read properties of undefined (reading 'status')\n"
+}

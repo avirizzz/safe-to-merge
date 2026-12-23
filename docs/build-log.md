@@ -145,5 +145,15 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   code. A timeout (143), a lost connection (75), a refusal or a failed start still count as unusable.
   Tests: the parser cases and the Medic accepting such a run, and rejecting one that changed
   nothing. The run's files were committed as `1d066b7`.
-- A second real run (`2026-12-23-trial2`) is waiting for the user's approval, and its result is not
-  recorded here yet.
+
+### Second real run with the night model (`runs/2026-12-23-trial2`)
+
+- Run on the branch with the Medic fix. The Medic wrote the failing test, then the fix. The Fire
+  Marshal passed it: 68 tests, 0 failing, drills clean under error, dead, garbage and lost_reply, and
+  the SonarQube quality gate passed on the exact commit `fd4e5d4`.
+- The pull request on the target (`avirizzz/payzorray-target#1`, "fix: report refused refunds") was
+  merged after the gate. Nothing was pushed to `main` directly.
+- Tokens and cost: 225,510 input and 3,941 output tokens, $0.005252.
+- The `hang` finding (5 second limit) is a separate bug and was not part of this job.
+- The run folder was scanned for keys, emails, home paths and `.env` values; the only match was the
+  non-secret Sonar project key.

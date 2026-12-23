@@ -1,0 +1,38 @@
+{
+  "condition": "error",
+  "call": {
+    "name": "refundOneTimePayment",
+    "args": [
+      "pay_abc123",
+      200,
+      "order_1"
+    ]
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/payments/pay_abc123/refund",
+      "body": {
+        "amount": 20000,
+        "notes": {
+          "order_id": "order_1"
+        }
+      },
+      "at": 1798013798182
+    }
+  ],
+  "refunds": [],
+  "timedOut": false,
+  "exitCode": 0,
+  "waitMs": 53,
+  "outcome": {
+    "ok": true,
+    "result": {
+      "status": "SUCCESS",
+      "amount": 200,
+      "refundId": "rfnd_SIM_68ee8fad2f5d43",
+      "simulated": true
+    }
+  },
+  "stderrTail": "Razorpay refund failed for payment pay_abc123, recording as a simulated refund instead: undefined\n"
+}
