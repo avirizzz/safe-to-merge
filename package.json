@@ -1,0 +1,24 @@
+{
+  "name": "safe-to-merge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An overnight crew that checks whether a library update is really safe to merge.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "arsonist": "node src/agents/arsonist-cli.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

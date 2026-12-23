@@ -1,0 +1,44 @@
+{
+  "condition": "ok",
+  "call": {
+    "name": "refundOneTimePayment",
+    "args": [
+      "pay_abc123",
+      200,
+      "order_1"
+    ]
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/payments/pay_abc123/refund",
+      "body": {
+        "amount": 20000,
+        "notes": {
+          "order_id": "order_1"
+        }
+      },
+      "at": 1798009976525
+    }
+  ],
+  "refunds": [
+    {
+      "id": "rfnd_fake_000001",
+      "paymentId": "pay_abc123",
+      "amount": 20000
+    }
+  ],
+  "timedOut": false,
+  "exitCode": 0,
+  "waitMs": 101,
+  "outcome": {
+    "ok": true,
+    "result": {
+      "status": "SUCCESS",
+      "amount": 200,
+      "refundId": "rfnd_fake_000001",
+      "simulated": false
+    }
+  },
+  "stderrTail": ""
+}
