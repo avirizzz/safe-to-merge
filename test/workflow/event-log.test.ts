@@ -53,6 +53,11 @@ test("scrubs keys, emails and phone numbers", () => {
   assert.equal(event.evidence[0]?.ref, "7f732b5a");
 });
 
+test("leaves dates in evidence paths alone", () => {
+  assert.equal(scrub("runs/2026-12-23/drills/refund-ok.json"), "runs/2026-12-23/drills/refund-ok.json");
+  assert.equal(scrub("call 9876543210 now"), "call [phone] now");
+});
+
 test("a claim with no evidence is unproven", () => {
   const log = openEventLog(eventsPath(dir, "2026-12-26"), fixedNow);
   assert.equal(isProven(log.append({ agent: "a", job: "j", state: "done", message: "safe" })), false);

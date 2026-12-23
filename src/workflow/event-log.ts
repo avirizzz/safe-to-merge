@@ -29,7 +29,8 @@ export interface LoggedEvent extends EventInput {
 // Keys, emails and phone numbers must never reach the log, so every free-text field is scrubbed.
 const SECRET = /sk-(?:or|ant|proj)-[\w-]{16,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|rzp_(?:live|test)_\w{10,}|AKIA[0-9A-Z]{16}/g;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-const PHONE = /(?<!\w)\+?\d[\d\s-]{8,}\d(?!\w)/g;
+// At least 10 digits, so dates such as 2026-12-23 in file paths are left alone.
+const PHONE = /(?<!\w)\+?\d(?:[\s-]?\d){9,}(?!\w)/g;
 
 export function scrub(text: string): string {
   return text.replace(SECRET, "[key]").replace(EMAIL, "[email]").replace(PHONE, "[phone]");
