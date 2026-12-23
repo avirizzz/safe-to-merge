@@ -27,7 +27,7 @@ async function setup() {
     testCommitMessage: "test: show refused refund reported as success",
     fixCommitMessage: "fix: report refused refunds",
     prTitle: "fix: report refused refunds",
-    prBody: "body",
+    prBody: () => "body",
   };
   const log = openEventLog(eventsPath(scratch, `2026-12-0${counter}`));
   return { job, log, publisher: fakePublisher() };

@@ -6,7 +6,7 @@ import type { Condition } from "../drills/fake-razorpay.ts";
 import { defaultTargetDir, runDrill } from "../drills/run-drill.ts";
 import type { DrillCall } from "../drills/run-drill.ts";
 import { eventsPath, openEventLog, runDir } from "../workflow/event-log.ts";
-import type { Evidence } from "../workflow/event-log.ts";
+import type { EventLog, Evidence } from "../workflow/event-log.ts";
 
 const AGENT = "arsonist";
 const JOB = "refunds";
@@ -23,6 +23,8 @@ export interface ArsonistOptions {
   conditions?: Condition[];
   // Names the saved drills, so the run after a fix does not overwrite the run before it.
   phase?: string;
+  // One log per run, so ids stay in order when other agents write to it too.
+  log?: EventLog;
   now?: () => Date;
 }
 
@@ -43,7 +45,7 @@ export async function runArsonist(options: ArsonistOptions): Promise<ArsonistRep
   const conditions = options.conditions ?? ALL_CONDITIONS;
   const drillDir = join(runDir(options.runsDir, options.date), "drills");
   mkdirSync(drillDir, { recursive: true });
-  const log = openEventLog(eventsPath(options.runsDir, options.date), options.now);
+  const log = options.log ?? openEventLog(eventsPath(options.runsDir, options.date), options.now);
   const line = findLine(targetDir, /async function refundOneTimePayment/);
   const codeEvidence: Evidence = { kind: "code", label: "refundOneTimePayment", ref: line === undefined ? TARGET_FILE : `${TARGET_FILE}:${line}` };
   const location = { file: TARGET_FILE, ...(line === undefined ? {} : { line }) };

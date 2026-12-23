@@ -17,7 +17,7 @@ export interface MedicJob {
   testCommitMessage: string;
   fixCommitMessage: string;
   prTitle: string;
-  prBody: string;
+  prBody: (commits: { testCommit: string; fixCommit: string }) => string;
 }
 
 export interface MedicDeps {
@@ -120,7 +120,7 @@ export async function runMedic(job: MedicJob, deps: MedicDeps): Promise<MedicOut
   outcome.fixCommit = await commit([job.sourceFile], job.fixCommitMessage);
 
   await publisher.push(wt, job.branch);
-  outcome.pr = await publisher.openPr({ branch: job.branch, title: job.prTitle, body: job.prBody });
+  outcome.pr = await publisher.openPr({ branch: job.branch, title: job.prTitle, body: job.prBody({ testCommit: outcome.testCommit, fixCommit: outcome.fixCommit }) });
   outcome.status = "fixed";
   note("done", "The test passes with the fix, and the pull request is open", [
     { kind: "commit", label: "fix", ref: outcome.fixCommit },

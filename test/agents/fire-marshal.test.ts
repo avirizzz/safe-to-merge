@@ -29,7 +29,7 @@ async function fixedClone(gate?: Parameters<typeof fakePublisher>[0]) {
   const publisher = fakePublisher(gate);
   const runner = fakeRunner([(wt) => write(wt, "src/__tests__/refund.test.js", BUG_TEST), (wt) => write(wt, "src/pay.js", FIXED)]);
   const medic = await runMedic(
-    { job: "refund", branch: "fix/refused-refund", sourceDir, worktree: join(scratch, `wt-${counter}`), sourceFile: "src/pay.js", testPrompt: "t", fixPrompt: () => "f", testCommitMessage: "test: show it", fixCommitMessage: "fix: repair it", prTitle: "x", prBody: "y" },
+    { job: "refund", branch: "fix/refused-refund", sourceDir, worktree: join(scratch, `wt-${counter}`), sourceFile: "src/pay.js", testPrompt: "t", fixPrompt: () => "f", testCommitMessage: "test: show it", fixCommitMessage: "fix: repair it", prTitle: "x", prBody: () => "y" },
     { runner, log, publisher },
   );
   const job: MarshalJob = {

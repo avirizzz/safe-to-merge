@@ -4,7 +4,7 @@ import type { EventLog, Evidence, EventState } from "../workflow/event-log.ts";
 import { judgeDiff } from "./diff-rules.ts";
 import { gitOk } from "./git.ts";
 import type { GateResult, Publisher } from "./publisher.ts";
-import { isTestFile, runTests } from "./worktree.ts";
+import { changedFiles, isTestFile, runTests } from "./worktree.ts";
 
 export interface MarshalJob {
   job: string;
@@ -46,7 +46,7 @@ export async function runFireMarshal(job: MarshalJob, deps: MarshalDeps): Promis
   const verdict: Verdict = { pass: false, headSha, rejected, after: [], tests: { tests: 0, fail: 0 } };
   note("started", `Checking the fix at ${headSha.slice(0, 7)}`);
 
-  if ((await gitOk(wt, ["status", "--porcelain"])).trim() !== "") rejected.push("the clone has changes that are not committed");
+  if ((await changedFiles(wt)).length > 0) rejected.push("the clone has changes that are not committed");
 
   // The failing test must be the first commit, and the fix the only other one.
   const commits = (await gitOk(wt, ["log", "--reverse", "--format=%H", `${job.baseSha}..HEAD`])).trim().split("\n").filter(Boolean);
