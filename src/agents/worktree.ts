@@ -5,11 +5,13 @@ import { gitOk } from "./git.ts";
 
 // A fresh clone of the target on its own branch. Every attempt starts from one, because a step
 // interrupted by a kill runs again. The target's node_modules is linked, not copied.
-export async function prepareWorktree(sourceDir: string, worktree: string, branch: string): Promise<string> {
+// linkModules:false gives the clone its own node_modules, which an update job needs because it
+// installs other versions and must never change the linked one.
+export async function prepareWorktree(sourceDir: string, worktree: string, branch: string, options: { linkModules?: boolean } = {}): Promise<string> {
   rmSync(worktree, { recursive: true, force: true });
   await gitOk(".", ["clone", "--quiet", "--no-hardlinks", sourceDir, worktree]);
   const modules = join(sourceDir, "node_modules");
-  if (existsSync(modules)) symlinkSync(resolve(modules), join(worktree, "node_modules"), "dir");
+  if (options.linkModules !== false && existsSync(modules)) symlinkSync(resolve(modules), join(worktree, "node_modules"), "dir");
   await gitOk(worktree, ["checkout", "--quiet", "-b", branch]);
   return (await gitOk(worktree, ["rev-parse", "HEAD"])).trim();
 }
