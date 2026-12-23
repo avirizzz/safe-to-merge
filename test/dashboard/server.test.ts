@@ -12,8 +12,8 @@ import { openEventLog } from "../../src/workflow/event-log.ts";
 
 const run = "2026-12-23-trial2";
 
-async function launch(t: TestContext, runsDir: string, mode: "recording" | "live" = "recording") {
-  const server = createDashboard({ runsDir, run, mode, render: (view) => `${view.mode}: ${view.counts.bugs} bugs` });
+async function launch(t: TestContext, runsDir: string, pinned: string | undefined = run) {
+  const server = createDashboard({ runsDir, ...(pinned === undefined ? {} : { run: pinned }), render: (view) => `${view.live ? "live" : "saved"}: ${view.counts.bugs} bugs` });
   server.listen(0, HOST);
   await once(server, "listening");
   t.after(() => new Promise<void>((done, fail) => server.close((e) => e === undefined ? done() : fail(e))));
@@ -25,8 +25,8 @@ async function launch(t: TestContext, runsDir: string, mode: "recording" | "live
 test("follows a live run without creating or repairing its files", async (t) => {
   const folder = mkdtempSync(join(tmpdir(), "dashboard-"));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
-  const url = await launch(t, folder, "live");
-  assert.equal(await (await fetch(url)).text(), "live: 0 bugs");
+  const url = await launch(t, folder);
+  assert.equal(await (await fetch(url)).text(), "saved: 0 bugs");
   const file = join(folder, run, "events.jsonl");
   openEventLog(file).append({ agent: "arsonist", job: "refunds", state: "failed", message: "finding", evidence: [{ kind: "drill", label: "proof", ref: `runs/${run}/drills/refund-error.json` }] });
   const content = `${readFileSync(file, "utf8")}{"id":`;
@@ -38,7 +38,7 @@ test("follows a live run without creating or repairing its files", async (t) => 
 test("only read requests from the loopback hostname can open logged evidence", async (t) => {
   const url = await launch(t, "runs");
   const page = await fetch(url);
-  assert.equal(await page.text(), "recording: 3 bugs");
+  assert.equal(await page.text(), "saved: 3 bugs");
   assert.match(page.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
   assert.equal((await fetch(url, { method: "HEAD" })).status, 200);
   assert.equal((await fetch(url, { method: "POST" })).status, 405);
@@ -67,7 +67,7 @@ test("the PDF is gated on completion and includes every log stream and linked ar
   const log = openEventLog(join(folder, "events.jsonl"));
   for (let i = 0; i < 70; i++) log.append({ agent: "test", job: "job", state: "done", message: `Event detail ${i}` });
   log.append({ agent: "test", job: "job", state: "done", message: "Final (agent) test: café", evidence: [{ kind: "test", label: "result", ref: `runs/${run}/results/job.json` }] });
-  const url = `${await launch(t, root, "live")}/technical-report.pdf`;
+  const url = `${await launch(t, root)}/technical-report.pdf`;
   assert.equal((await fetch(url)).status, 404);
   assert.equal((await fetch(url, { method: "HEAD" })).status, 404);
   appendFileSync(shift, "2026-12-23T01:00:00.000Z shift ends: the deadline passed. 1 jobs finished, spent $0.040000\n");
