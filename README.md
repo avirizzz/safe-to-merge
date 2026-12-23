@@ -10,7 +10,7 @@
 ![Runs on Omega](https://img.shields.io/badge/runs%20on-Omega%201.9.0-6f42c1)
 ![Node](https://img.shields.io/badge/node-22.18%2B-3c873a)
 
-**[Demo video](VIDEO_LINK)** &nbsp;•&nbsp; **[Run log](runs/2026-12-23-shift1/shift.log)** &nbsp;•&nbsp; **[Merged fixes](https://github.com/avirizzz/payzorray-target/pulls?q=is%3Apr+is%3Amerged)** &nbsp;•&nbsp; **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)**
+**[Demo video](https://youtu.be/7r9BsG8QW1I?si=MRvKNtx5Coq1EryJ)** &nbsp;•&nbsp; **[Run log](runs/2026-12-23-shift1/shift.log)** &nbsp;•&nbsp; **[Merged fixes](https://github.com/avirizzz/payzorray-target/pulls?q=is%3Apr+is%3Amerged)** &nbsp;•&nbsp; **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)**
 
 </div>
 
