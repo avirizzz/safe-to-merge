@@ -59,6 +59,37 @@ Chosen: CI checks out the target at the commit that still has the refund bug, be
 Arsonist test asserts that the bug is found. Once the fix is merged in the target, `main` no
 longer has it. Rejected: following `main` (the test would fail after the first real fix).
 
+## Fix jobs and update checks take turns
+
+Chosen: the night loop alternates one model job and one code-only update check, in queue order
+within each kind (refund bug, SonarQube issues, then libraries). The update checks cost nothing, so
+they fill the time between model jobs. No budget pacing: model jobs stop at `SHIFT_BUDGET_USD`, and
+after three model failures in a row only code-only work carries on. Rejected: running the whole
+SonarQube queue first (the shift would sit at its end with nothing to do) and pacing spend by the clock
+(a job costs about $0.005, so the budget is not the limit).
+
+## A SonarQube issue is a one-commit job
+
+Chosen: no failing test. One fix commit that changes one source file and no test; all tests pass; the
+quality gate passes on the exact commit. Rejected: asking the model for a test of every code smell
+(most have no behaviour to show).
+
+## An update check uses a clone with its own node_modules
+
+Chosen: `npm ci --ignore-scripts` in a clone per library, then `npm install --no-save` of each version
+to test. The Medic's clones link the target's node_modules, so an install there would change it.
+When the latest release changes tests or drills, a halving search over the releases in between finds
+the first one. Only the payment SDK has a drill; every other library says "tests pass, behaviour not
+checked", never "safe". Rejected: stepping through every release (hundreds for some libraries).
+
+## Resume is one saved file plus one checkpoint per job
+
+Chosen: `state/<run>/shift.json` holds the deadline, the queue, the budget and each job's result, and
+every fix job has its own Omega checkpoint file and thread. A restart with the same command keeps the
+deadline and skips finished jobs and finished steps. A killed step runs again, from a clean clone.
+`npm run plug-test` proves it. Rejected: one checkpoint for the whole shift (a job that fails would
+block the rest).
+
 ## The harness is plain CommonJS
 
 The target is CommonJS and the preload must patch `axios` inside the target's `node_modules`, so
