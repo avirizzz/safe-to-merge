@@ -4,6 +4,7 @@ import type { SavedResult } from "../workflow/results.ts";
 import { istClock } from "./clock.ts";
 import { displayText } from "./display.ts";
 import { evidenceHref, sourceHref } from "./evidence.ts";
+import { crewSection } from "./morning-crew.ts";
 import type { Morning } from "./morning-data.ts";
 import { CUP } from "./morning-scene.ts";
 import type { snapshot } from "./recording.ts";
@@ -153,5 +154,5 @@ function libraries(results: SavedResult[]): string {
 
 export function morningBody(v: View, data: Morning): string {
   const r = data.results;
-  return `${tiles(v, r)}${summary(data)}${waiting(v.run, r)}${retries(v.run, r)}${fixes(v.run, r)}${moments(v, r)}${libraries(r)}`;
+  return `${tiles(v, r)}${summary(data)}${waiting(v.run, r)}${crewSection(v, r)}${retries(v.run, r)}${fixes(v.run, r)}${moments(v, r)}${libraries(r)}`;
 }

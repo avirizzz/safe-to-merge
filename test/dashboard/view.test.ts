@@ -75,6 +75,7 @@ test("the morning brief leads with what matters and folds the full log away", ()
   assert.match(html, /The crew merged one fix\./);
   assert.match(html, /<details class="full-log" id="full-log">/);
   assert.doesNotMatch(html, /class="crew-panel"/);
+  assert.match(html, /<li class="member mvp">[\s\S]*?<h3>Medic<\/h3>/);
 });
 
 test("chat is reachable from the masthead and stays outside live refresh panels", () => {

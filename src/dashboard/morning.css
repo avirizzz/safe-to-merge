@@ -32,6 +32,27 @@
 .chip { align-self: start; padding: .1rem .65rem; border-radius: 999px; font: 700 .74rem/1.6 var(--mono); color: #7a4300; background: #fff0c7; }
 .chip.critical, .chip.blocker, .chip.high { color: #8f1720; background: #ffdfe1; }
 .where { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: auto; font-size: .82rem; font-weight: 650; }
+.squad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1rem; list-style: none; padding: 0; margin: 1.2rem 0 0; }
+.member { position: relative; display: flex; flex-direction: column; gap: .45rem; aspect-ratio: 6 / 5; min-width: 0; padding: 1rem 1.1rem; background: #fff; border: 2px solid var(--ink); border-radius: 1rem; box-shadow: 4px 4px 0 var(--ink); }
+.member header { display: flex; align-items: center; gap: .55rem; }
+.member h3 { font-size: 1.05rem; }
+.member-count { font-size: .85rem; font-weight: 700; }
+.member-count strong { display: block; font: 800 clamp(2rem, 4vw, 2.9rem)/1.15 var(--mono); letter-spacing: -.05em; }
+.member dl { margin-top: auto; font-size: .8rem; }
+.member dl div { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding-top: .15rem; border-top: 1px solid #14193526; }
+.member dt { color: var(--muted); }
+.member dd { font: 650 .8rem/1.7 var(--mono); text-align: right; }
+.member.mvp { background: #ffe680; }
+.member.mvp dt { color: var(--ink); }
+.member.mvp .tag { margin-left: auto; color: #fff; background: var(--ink); }
+.member-why { font-size: .82rem; font-weight: 650; }
+.crown { position: absolute; top: -1.3rem; right: 1rem; transform: rotate(8deg); }
+@media (max-width: 46rem) {
+  .squad { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem .8rem; }
+  .member { aspect-ratio: auto; padding: .8rem; }
+  .member dl div { flex-wrap: wrap; }
+  .member dd { margin-left: auto; }
+}
 .retry { padding: 1.3rem 1.5rem; background: #e8efff; border: 2px solid var(--blue); border-radius: 1rem; }
 .retry p + p { margin-top: .6rem; }
 .moments { list-style: none; margin: 0; padding: 0; }
