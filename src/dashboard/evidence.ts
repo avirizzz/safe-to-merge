@@ -1,4 +1,4 @@
-import { lstatSync, readFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Evidence, LoggedEvent } from "../workflow/event-log.ts";
 
@@ -22,14 +22,14 @@ export function evidenceHref(run: string, evidence: Evidence): string | undefine
 }
 
 export function readArtifact(folder: string, run: string, path: string, events: LoggedEvent[]): string | undefined {
-  const match = artifactPath.exec(path);
-  if (match?.[1] === undefined || match[2] === undefined) return undefined;
   if (!events.some((e) => e.evidence.some((p) => evidenceHref(run, p) === `/evidence${path}`))) return undefined;
-  const directory = join(folder, match[1]);
-  const file = join(directory, match[2]);
+  const subdir = path.startsWith("/drills/") ? "drills" : "results";
+  const directory = join(folder, subdir);
   try {
-    if (!lstatSync(folder).isDirectory() || !lstatSync(directory).isDirectory() || !lstatSync(file).isFile()) return undefined;
-    return readFileSync(file, "utf8");
+    if (!lstatSync(folder).isDirectory() || !lstatSync(directory).isDirectory()) return undefined;
+    // Treat the URL as a lookup key, never as a filesystem path.
+    const entry = readdirSync(directory, { withFileTypes: true }).find((e) => e.isFile() && path === `/${subdir}/${e.name}`);
+    return entry === undefined ? undefined : readFileSync(join(directory, entry.name), "utf8");
   } catch {
     return undefined;
   }

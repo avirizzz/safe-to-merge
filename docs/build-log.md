@@ -202,3 +202,5 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
 - **Checked:** `npm run check` passed 129 tests. `npm run plug-test` resumed with all 12
   finished steps run once. Opened Trial 2 at two browser widths and expanded the Fire Marshal
   timeline. No real shift was started.
+- **SonarQube:** PR #6 flagged the artifact route (`tssecurity:S2083`). The handler now uses the
+  URL only to match a logged link against actual file entries under the run’s evidence directory.
