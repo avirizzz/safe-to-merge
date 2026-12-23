@@ -12,7 +12,6 @@ const AGENT = "arsonist";
 const JOB = "refunds";
 const TARGET_FILE = "src/services/payments/razorpay.js";
 
-// The Mapper will produce this list later. For milestone 1 it is one call.
 export const REFUND_CALL: DrillCall = { name: "refundOneTimePayment", args: ["pay_abc123", 200, "order_1"] };
 export const ALL_CONDITIONS: Condition[] = ["ok", "error", "dead", "garbage", "lost_reply", "hang"];
 
@@ -21,9 +20,8 @@ export interface ArsonistOptions {
   runsDir: string;
   targetDir?: string;
   conditions?: Condition[];
-  // Names the saved drills, so the run after a fix does not overwrite the run before it.
+  // Keeps before and after drill files apart.
   phase?: string;
-  // One log per run, so ids stay in order when other agents write to it too.
   log?: EventLog;
   now?: () => Date;
 }

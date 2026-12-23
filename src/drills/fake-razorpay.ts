@@ -20,14 +20,14 @@ export interface IssuedRefund {
 export interface FakeRazorpay {
   url: string;
   requests: RecordedRequest[];
-  // Only refunds the server really made. A refund id not in this list was invented by the caller.
+  // Refunds the server really made.
   refunds: IssuedRefund[];
   close(): Promise<void>;
 }
 
 export interface FakeOptions {
   condition?: Condition;
-  // In paise, like Razorpay. Money out may never exceed it.
+  // In paise.
   paymentAmount?: number;
 }
 

@@ -1,5 +1,4 @@
-// npm run plug-test: kill the night run midway, start it again, and fail if any finished step ran twice.
-// It uses a fake model, a fake publisher and a clone of a tiny fake target, so it needs no keys and no network.
+// Kills a night run midway and checks no finished step runs twice.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -12,7 +11,7 @@ const target = await makeTarget();
 const child = join(import.meta.dirname, "plug-child.ts");
 const start = (killAtGate?: number) =>
   spawnSync(process.execPath, [child], {
-    // No keys: the child gets nothing but a path and where to work.
+    // No keys.
     env: { PATH: process.env["PATH"] ?? "", HOME: process.env["HOME"] ?? "", PLUG_DIR: dir, PLUG_TARGET: target, ...(killAtGate === undefined ? {} : { PLUG_KILL_AT_GATE: String(killAtGate) }) },
     encoding: "utf8",
     timeout: 180_000,
@@ -21,7 +20,7 @@ const shiftFile = join(dir, "state", "2026-12-23-plug", "shift.json");
 const shift = () => JSON.parse(readFileSync(shiftFile, "utf8")) as { deadline: string; jobs: Record<string, { result?: { status: string } }> };
 
 try {
-  // The second fix job is cut off inside the Fire Marshal step, after its Medic step finished.
+  // Cuts the second job inside the Fire Marshal step.
   const killed = start(2);
   assert.equal(killed.signal, "SIGKILL", `the first run should be killed, got ${killed.signal} / ${killed.status}\n${killed.stderr}`);
   const before = shift();

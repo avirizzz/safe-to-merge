@@ -5,5 +5,5 @@ import type { FixJobDeps, JobState } from "./fix-job.ts";
 export type RefundJobDeps = FixJobDeps;
 export type { JobState };
 
-// The first job: the refund bug, with a fixed thread so a restart resumes it.
+// Fixed thread, so a restart resumes the job.
 export const runRefundJob = (deps: RefundJobDeps): Promise<JobState> => runFixJob(refundSpec(), { ...deps, threadId: deps.threadId ?? "refund-job" });

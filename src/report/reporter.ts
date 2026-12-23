@@ -37,7 +37,7 @@ export interface ReporterOptions {
 
 const money = (usd: number): string => `$${usd.toFixed(6)}`;
 
-// Invoked during finalization; reuse a saved summary when there are no new results.
+// Reuses the saved summary when nothing is new.
 export function createReporterHook(options: ReporterOptions): (state: ShiftState) => Promise<void> {
   const { ask, runsDir, log } = options;
   let failures = 0;
@@ -46,7 +46,7 @@ export function createReporterHook(options: ReporterOptions): (state: ShiftState
     const fixes = results.filter((r) => r.kind === "fix").length;
     const last = loadSummary(runsDir, state.run);
     const due = fixes > (last?.fixResults ?? 0) || (state.ended !== undefined && results.length > (last?.results ?? 0));
-    // The model counts against the shift budget, and a model that keeps failing is left alone.
+    // Stop at the budget or after three failures.
     if (!due || failures >= 3 || state.spentUsd >= state.budgetUsd) return;
     const note = (kind: "done" | "failed", message: string) => log.append({ agent: "reporter", job: "report", state: kind, message });
     note("done", `Writing the summary from ${results.length} saved results`);

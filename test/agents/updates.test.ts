@@ -7,7 +7,6 @@ import type { DrillResult } from "../../src/drills/run-drill.ts";
 const good: VersionCheck = { tests: { ok: true, tests: 66, fail: 0 } };
 const drillOf = (text: string): VersionCheck => ({ ...good, drill: { ok: "same", error: text } });
 
-// A fake library whose releases and checks are given by a table.
 function fakeProbe(table: Record<string, VersionCheck>, covered: boolean, releases = ["1.1.0", "1.2.0", "1.3.0", "2.0.0"]): UpdateProbe & { asked: string[] } {
   const asked: string[] = [];
   return {

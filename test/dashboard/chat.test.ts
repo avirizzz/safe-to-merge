@@ -29,7 +29,7 @@ test("sends selected events and follow-up context; only cites supplied IDs", asy
 
 test("live chat uses current agent state and file locations, not only morning outcomes", async () => {
   const start = `2026-12-23T08:00:00.000Z started run ${run}: 6 hours, deadline 2026-12-23T14:00:00.000Z, budget $2, spent so far $0.000000`;
-  const log = `${start}\n2026-12-23T08:16:38.000Z job refund (fix) starts, attempt 1\n2026-12-23T08:17:19.000Z heartbeat: 0 of 11 jobs finished`;
+  const log = `${start}\n2026-12-23T08:16:38.000Z job refund (fix) starts, attempt 1\n2026-12-23T08:17:19.000Z heartbeat: spent $0.000000 of $2, 359 minutes left`;
   const events = readEvents(`runs/${run}/events.jsonl`).slice(0, 21);
   const view = snapshot(run, events, log, "", Date.parse("2026-12-23T08:18:00.000Z"));
   const chat = createOpenRouterChat("unit-key", "example/model", async (_url, request) => {

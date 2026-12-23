@@ -7,7 +7,6 @@ import { runArsonist } from "../../src/agents/arsonist.ts";
 import { defaultTargetDir } from "../../src/drills/run-drill.ts";
 import { readEvents } from "../../src/workflow/event-log.ts";
 
-// Runs the real target, which CI does not have.
 const skip = existsSync(defaultTargetDir) ? false : "../payzorray-target is not present";
 const runsDir = mkdtempSync(join(tmpdir(), "arsonist-"));
 after(() => rmSync(runsDir, { recursive: true, force: true }));

@@ -1,4 +1,4 @@
-// One night run with a fake model, a fake publisher and a fake probe. plug-test.ts runs it, kills it and runs it again.
+// One night run with fakes, for plug-test.ts.
 import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Publisher } from "../../src/agents/publisher.ts";
@@ -28,7 +28,7 @@ let prs = 0;
 const publisher: Publisher = {
   push: async (_worktree, branch) => void note(`push ${branch}`),
   openPr: async ({ branch }) => (note(`open ${branch}`), { number: (prs += 1), url: `https://github.com/example/target/pull/${prs}` }),
-  // Not a finished step: the killed one runs again on purpose.
+  // Runs again after the kill.
   waitForGate: async () => {
     note("gate-start");
     if (killAtGate !== undefined && count("gate-start") === killAtGate) process.kill(process.pid, "SIGKILL");

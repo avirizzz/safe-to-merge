@@ -21,7 +21,7 @@ const before: GroupedFinding[] = [
 const clean: GroupedFinding[] = [{ check: "time_limit", conditions: ["hang"], title: "t", detail: "d" }];
 
 let counter = 0;
-// Runs the real Medic with a fake model, so the Marshal checks a genuine two-commit clone.
+// Real Medic, fake model.
 async function fixedClone(gate?: Parameters<typeof fakePublisher>[0]) {
   counter += 1;
   const sourceDir = await makeTarget();

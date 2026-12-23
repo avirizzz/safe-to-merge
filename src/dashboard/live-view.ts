@@ -1,5 +1,6 @@
 import { esc } from "../report/report.ts";
 import { logAction } from "./brief.ts";
+import { istDateTime, istTime } from "./clock.ts";
 import { displayText } from "./display.ts";
 import { changeHref } from "./evidence.ts";
 import type { snapshot } from "./recording.ts";
@@ -7,7 +8,7 @@ import type { snapshot } from "./recording.ts";
 type View = ReturnType<typeof snapshot>;
 const agentNames = new Map([["arsonist", "Arsonist"], ["investigator", "Investigator"], ["medic", "Medic"], ["fire-marshal", "Fire Marshal"], ["reporter", "Reporter"]]);
 export const agentLabel = (name: string) => displayText(agentNames.get(name) ?? name);
-const timeLabel = (iso: string) => `<time datetime="${esc(iso)}">${esc(iso.slice(11, 19))} UTC</time>`;
+const timeLabel = (iso: string) => `<time datetime="${esc(iso)}">${esc(istTime(iso))}</time>`;
 
 function timer(ms: number | null, direction: "since" | "until", endpoint: number | null) {
   if (ms === null) return `<span class="clock">--:--:--</span>`;
@@ -16,10 +17,7 @@ function timer(ms: number | null, direction: "since" | "until", endpoint: number
   return `<span class="clock" role="timer"${endpoint === null ? "" : ` data-${direction}="${endpoint}"`}>${text}</span>`;
 }
 
-const dateLabel = (ms: number) => {
-  const iso = new Date(ms).toISOString();
-  return `<time datetime="${iso}">${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC</time>`;
-};
+const dateLabel = (ms: number) => `<time datetime="${new Date(ms).toISOString()}">${istDateTime(ms)}</time>`;
 
 function runState(v: View): string {
   const { deadline, heartbeat } = v.shift;
@@ -42,14 +40,13 @@ function clocks(v: View): string {
 }
 
 export function shiftHeader(v: View): string {
-  const { current, total } = v.shift;
+  const { current } = v.shift;
   const heading = current !== undefined && !v.live ? "Last logged job" : "Current job";
   const currentJob = current === undefined ? "<p>No job in progress</p>"
     : `<p><code>${esc(displayText(current.id))}</code> <span>${current.kind === "fix" ? "Fix" : "Update check"}, attempt ${current.attempt}</span></p>`;
-  const finished = `${v.counts.jobs}${total === null ? "" : ` / ${total}`} ${v.counts.jobs === 1 && total === null ? "job" : "jobs"} finished`;
   return `${runState(v)}
     <div class="shift-board">${clocks(v)}
-    <div class="shift-job"><h2>${heading}</h2>${currentJob}<p>${finished}</p></div></div>`;
+    <div class="shift-job"><h2>${heading}</h2>${currentJob}</div></div>`;
 }
 
 export function recentActions(v: View): string {

@@ -13,7 +13,7 @@ const scratch = mkdtempSync(join(tmpdir(), "omega-agents-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
 const MODEL = "openrouter:example/model";
-// A scripted model behind the real Omega agent runtime, so the agent code runs as it does in a shift.
+// A test model behind the real Omega runtime.
 function provider(answer: () => string, seen: string[] = []): ModelProvider {
   return {
     id: MODEL,

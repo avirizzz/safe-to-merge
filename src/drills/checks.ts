@@ -30,14 +30,13 @@ export function groupFindings(findings: Finding[]): GroupedFinding[] {
   });
 }
 
-// A refund the caller reports as SUCCESS must be one the server really issued. Code decides this,
-// never a model.
+// Code decides pass or fail, never a model.
 export function checkRefundIsReal(drill: DrillResult): Finding[] {
   const result = drill.outcome?.result as { status?: unknown; refundId?: unknown } | undefined;
   if (drill.outcome?.ok !== true || result?.status !== "SUCCESS") return [];
   const issued = drill.refunds.map((refund) => refund.id);
   if (typeof result.refundId === "string" && issued.includes(result.refundId)) return [];
-  // The server made the refund, yet the app kept an id it never gave: the money moved and the record is wrong.
+  // Issued, but the app saved a different id.
   if (issued.length > 0) {
     return [
       {

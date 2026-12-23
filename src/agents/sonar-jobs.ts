@@ -20,7 +20,7 @@ export interface SonarIssue {
 // Security first, then reliability, then maintainability.
 const KIND_ORDER: IssueKind[] = ["vulnerability", "hotspot", "bug", "smell"];
 const SEVERITY_ORDER = ["BLOCKER", "CRITICAL", "HIGH", "MAJOR", "MEDIUM", "MINOR", "LOW", "INFO"];
-// The React frontends have no tests, so their issues wait until the backend is done.
+// Frontends have no tests, so they go last.
 const isFrontend = (file: string): boolean => file.startsWith("frontend-");
 const SOURCE = /\.(?:[cm]?js|jsx|ts|tsx)$/;
 
@@ -83,7 +83,7 @@ export function sonarSpec(issue: SonarIssue, runId: string): FixJobSpec {
   const title = `fix: resolve sonar ${issue.rule.toLowerCase()}`;
   return {
     job,
-    // The run name keeps the branch apart from one left behind by an earlier run.
+    // Unique per run.
     branch: `fix/${job}-${runId.slice(5)}`,
     sourceFile: issue.file,
     requireTest: false,

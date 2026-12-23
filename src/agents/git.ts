@@ -9,7 +9,7 @@ export interface GitResult {
   stderr: string;
 }
 
-// The secret scan in .githooks runs on every crew commit and push, and no Git config is written.
+// Runs the secret scan on every crew commit and push.
 const hooksPath = resolve(import.meta.dirname, "../../.githooks");
 const identity = ["-c", "user.name=Safe to Merge crew", "-c", "user.email=crew@safe-to-merge.invalid", "-c", `core.hooksPath=${hooksPath}`];
 

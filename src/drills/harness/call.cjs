@@ -1,4 +1,4 @@
-// Runs one exported payment function of the target and prints its outcome on one line.
+// Calls one target function and prints the outcome.
 const path = require("node:path");
 
 function emit(outcome) {

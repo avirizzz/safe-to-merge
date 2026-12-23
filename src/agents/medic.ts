@@ -10,7 +10,6 @@ export interface MedicJob {
   branch: string;
   sourceDir: string;
   worktree: string;
-  // The one source file the fix may change.
   sourceFile: string;
   testPrompt: string;
   fixPrompt: (testFiles: string[]) => string;
@@ -18,7 +17,7 @@ export interface MedicJob {
   fixCommitMessage: string;
   prTitle: string;
   prBody: (commits: { testCommit: string | undefined; fixCommit: string }) => string;
-  // false for jobs with no failing test to write, such as a SonarQube issue: one fix commit only.
+  // false: no failing test first.
   requireTest?: boolean;
 }
 
@@ -40,11 +39,10 @@ export interface MedicOutcome {
   fixCommit?: string;
   pr?: PullRequest;
   usage: TirionUsage;
-  // The last Tirion run was unusable (timeout, lost connection, refusal): a model failure, not a bad fix.
+  // The model did not finish, as opposed to a bad fix.
   modelFailed?: boolean;
 }
 
-// The spec: two tries, then "needs a human".
 const TRIES = 2;
 
 export async function runMedic(job: MedicJob, deps: MedicDeps): Promise<MedicOutcome> {
@@ -64,7 +62,7 @@ export async function runMedic(job: MedicJob, deps: MedicDeps): Promise<MedicOut
   };
   if (baseline.code !== 0 || baseline.fail > 0 || baseline.tests === 0) return giveUp(`the target's tests do not pass before any change (${baseline.fail} failing)`);
 
-  // One phase = up to two tries, each from a clean tree. Returns the reason it gave up, if it did.
+  // Returns why it gave up, if it did.
   async function phase(name: string, prompt: string, verify: () => Promise<string | undefined>): Promise<string | undefined> {
     let reason = "";
     for (let n = 1; n <= TRIES; n += 1) {

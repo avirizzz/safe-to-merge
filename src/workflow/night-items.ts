@@ -18,7 +18,7 @@ import type { ItemResult } from "./results.ts";
 
 export const updateId = (lib: string): string => `update-${lib.replace(/^@/, "").replace(/[^A-Za-z0-9]+/g, "-")}`;
 
-// New shifts queue only issues returned by SonarQube and library checks; the stand-alone refund drill is not a shift job.
+// SonarQube issues first, then library checks.
 export async function buildQueue(options: { sonarProjectKey: string; targetDir: string; fetchJson?: FetchJson; libs?: string[] }): Promise<QueueItem[]> {
   const issues = await listSonarIssues(options.sonarProjectKey, {
     ...(options.fetchJson === undefined ? {} : { fetchJson: options.fetchJson }),
@@ -38,7 +38,6 @@ export interface ItemEnv {
   worktreeRoot: string;
   runner: TirionRunner;
   publisher: Publisher;
-  // The Omega agent that explains findings before the Medic. Absent: no Investigator.
   ask?: AskModel;
   log: EventLog;
   probe: UpdateProbe & { cleanup(lib: string): void };

@@ -13,9 +13,9 @@ export interface MarshalJob {
   sourceFile: string;
   baselineTests: number;
   prNumber: number;
-  // false for one-commit jobs: one fix commit, one source file, no test touched, no drills.
+  // false: one fix commit, no new test.
   requireTest?: boolean;
-  // The checks that belong to this job, and the conditions that showed them. Empty: no drills.
+  // Empty: no drills.
   jobChecks?: CheckName[];
   conditions?: Condition[];
   before?: GroupedFinding[];
@@ -24,7 +24,6 @@ export interface MarshalJob {
 export interface MarshalDeps {
   log: EventLog;
   publisher: Publisher;
-  // Runs the Arsonist's drills again on the fixed clone.
   redrill: (conditions: Condition[], worktree: string) => Promise<GroupedFinding[]>;
 }
 
@@ -50,7 +49,6 @@ export async function runFireMarshal(job: MarshalJob, deps: MarshalDeps): Promis
 
   if ((await changedFiles(wt)).length > 0) rejected.push("the clone has changes that are not committed");
 
-  // With a test: the failing test is the first commit and the fix the only other one. Without: one fix commit.
   const needTest = job.requireTest !== false;
   const commits = (await gitOk(wt, ["log", "--reverse", "--format=%H", `${job.baseSha}..HEAD`])).trim().split("\n").filter(Boolean);
   const files = async (sha: string) => (await gitOk(wt, ["show", "--name-only", "--format=", sha])).trim().split("\n").filter(Boolean);

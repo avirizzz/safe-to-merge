@@ -33,7 +33,7 @@ test("follows the running shift, then keeps it as the last run with its state an
 
   const shift = "2026-01-02-shift";
   write(shift, "shift.log", started(shift, stamp(60_000)));
-  // A job that finished a moment ago is newer, but the shift that is still running wins.
+  // The running shift beats a newer finished job.
   write("2026-01-03-trial", "events.jsonl", event(stamp(1000)));
   write("2026-01-03-trial", "summary.json", JSON.stringify({ runId: "2026-01-03-trial" }));
   write("notes", "events.jsonl", event(stamp(0)));

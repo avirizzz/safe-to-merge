@@ -6,13 +6,14 @@ import { findingBrief, logAction, runBrief } from "./brief.ts";
 import type { snapshot } from "./recording.ts";
 import { displayText } from "./display.ts";
 import { chatPanel, chatToggle } from "./chat-view.ts";
+import { istClock, istMinute, istTime } from "./clock.ts";
 import type { ChatStatus } from "./chat-view.ts";
 
 type View = ReturnType<typeof snapshot>;
-// What the masthead needs to know beyond the run on screen: the two pages can show different runs.
+// The two pages can show different runs, so the nav needs both.
 export type Site = { page: "live" | "brief"; live: boolean; brief: boolean };
 const unknown = "Not recorded";
-const utc = (iso: string) => `${esc(iso.slice(11, 19))} UTC`;
+const ist = (iso: string) => esc(istTime(iso));
 
 function duration(ms: number | null) {
   if (ms === null) return unknown;
@@ -108,13 +109,13 @@ function agentCards(v: View): string {
     <div><dt>Time on job</dt><dd>${duration(a.jobAge)}</dd></div>${a.location === undefined ? "" : `<div class="agent-source"><dt>Source location</dt><dd>${fileLink(a.location, event)}</dd></div>`}</dl>`}</div></article>`;
   });
   if (v.live || v.machine !== null) agents.push(`<article class="agent${v.guardActive ? " is-active" : ""}">${crewIcon("guard")}<div class="agent-body"><header><h3>Guard</h3><span class="tag${v.guardActive ? " fixed" : ""}">${v.guardActive ? "Monitoring" : v.machine === null ? "Waiting" : "Last sample"}</span></header>
-    <p>${v.machine === null ? "No host sample recorded." : `Sampled host metrics at ${utc(v.machine.at)}.`}</p><a href="#machine">Machine telemetry</a></div></article>`);
+    <p>${v.machine === null ? "No host sample recorded." : `Sampled host metrics at ${ist(v.machine.at)}.`}</p><a href="#machine">Machine telemetry</a></div></article>`);
   return agents.join("");
 }
 
 function eventRow(run: string, event: LoggedEvent): string {
   const file = event.file === undefined ? "" : `<span class="event-file">${fileLink(`${event.file}${event.line === undefined ? "" : `:${event.line}`}`, event)}</span>`;
-  return `<tr id="event-${event.id}" tabindex="-1"><td><time datetime="${esc(event.at)}">${esc(event.at.slice(11, 19))}</time><small>#${event.id}</small></td><td>${esc(agentLabel(event.agent))}<br><code>${esc(displayText(event.job))}</code></td><td><span class="tag${event.state === "failed" ? " open" : ""}">${esc(event.state)}</span></td><td>${esc(logAction(event))}${file}${links(run, event.evidence)}</td></tr>`;
+  return `<tr id="event-${event.id}" tabindex="-1"><td><time datetime="${esc(event.at)}">${esc(istClock(event.at))}</time><small>#${event.id}</small></td><td>${esc(agentLabel(event.agent))}<br><code>${esc(displayText(event.job))}</code></td><td><span class="tag${event.state === "failed" ? " open" : ""}">${esc(event.state)}</span></td><td>${esc(logAction(event))}${file}${links(run, event.evidence)}</td></tr>`;
 }
 
 function rawEvents(v: View): string {
@@ -127,17 +128,17 @@ function rawEvents(v: View): string {
 
 function timeline(v: View): string {
   if (v.events.length === 0 && v.shift.log === "" && v.shift.guardLog === "") return "<p>No log entries yet.</p>";
-  const entries = [...v.events.map((e) => ({ at: e.at, row: eventRow(v.run, e) })), ...v.restarts.map((at) => ({ at, row: `<tr class="restart"><td>${utc(at)}</td><td colspan="3">Shift restarted</td></tr>` }))];
+  const entries = [...v.events.map((e) => ({ at: e.at, row: eventRow(v.run, e) })), ...v.restarts.map((at) => ({ at, row: `<tr class="restart"><td>${ist(at)}</td><td colspan="3">Shift restarted</td></tr>` }))];
   entries.sort((a, b) => a.at.localeCompare(b.at));
   return `<div class="log-tools"><p class="section-note">${v.events.length} entries, oldest first.</p>${rawEvents(v)}</div>
-    <div class="table-scroll" id="log-table" data-keep-scroll tabindex="0" role="region" aria-label="Run log table"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Agent / job</th><th scope="col">State</th><th scope="col">What happened</th></tr></thead>
+    <div class="table-scroll" id="log-table" data-keep-scroll tabindex="0" role="region" aria-label="Run log table"><table><thead><tr><th scope="col">Time (IST)</th><th scope="col">Agent / job</th><th scope="col">State</th><th scope="col">What happened</th></tr></thead>
     <tbody>${entries.map((entry) => entry.row).join("")}</tbody></table></div>`;
 }
 
 function machine(v: View): string {
   const m = v.machine;
   if (m === null) return "<p>No Guard samples were saved with this run.</p>";
-  return `<p>Last Guard sample: <time datetime="${esc(m.at)}">${utc(m.at)}</time></p><dl>${[
+  return `<p>Last Guard sample: <time datetime="${esc(m.at)}">${ist(m.at)}</time></p><dl>${[
     metric("Disk free", m.disk === null ? unknown : `${m.disk} GB`), metric("Memory free", m.memory === null ? unknown : `${m.memory}%`),
     metric("1-minute load", m.load ?? unknown), metric("Battery", m.battery === null ? unknown : `${m.battery}%`), metric("Power", m.power ?? unknown),
   ].join("")}</dl>`;
@@ -150,7 +151,7 @@ function lockedBrief(v: View): string {
   return `<h1>Morning brief</h1>${v.run === "" ? "" : `<p class="run-id"><code>${esc(displayText(v.run))}</code></p>`}<p role="status">${reason}</p>`;
 }
 
-const moment = (ms: number | null) => ms === null ? unknown : `${new Date(ms).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+const moment = (ms: number | null) => ms === null ? unknown : istMinute(ms);
 
 function lastRun(v: View, site: Site): string {
   const finished = v.shift.ended;
@@ -184,7 +185,7 @@ export function dashboardHtml(v: View, chat: ChatStatus = "off", site: Site = { 
   const panel = (id: string, title: string, body: string) => `<section id="${id}" data-refresh>${title === "" ? "" : `<h2>${title}</h2>`}${body}</section>`;
   const detail = () => panel("findings", "Findings", findings(v)) + panel("timeline", "Run log", timeline(v));
   const full = running || site.page === "brief";
-  // An unfinished run has no brief, so the live page is the only place its log can be read.
+  // Unfinished runs have no brief, so show their log here.
   const unfinished = !full && !v.shift.ended && v.lastSeen !== null;
   const sections = [
     ...(running ? [["activity", "Activity"], ["changes", "Code changes"]] : []),

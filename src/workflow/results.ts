@@ -11,18 +11,17 @@ import type { JobState } from "./fix-job.ts";
 
 export type ItemStatus = "done" | "needs_human" | "rejected" | "nothing_to_fix";
 
-// What the night loop needs to know about a finished job.
 export interface ItemResult {
   status: ItemStatus;
   message: string;
   costUsd: number;
   inputTokens: number;
   outputTokens: number;
-  // The model failed to run (timeout, lost connection, refusal), as opposed to writing a bad fix.
+  // The model did not run, as opposed to a bad fix.
   modelFailed: boolean;
 }
 
-// What the report reads: one file per finished job under runs/<run>/results/.
+// One file per job in runs/<run>/results/.
 export interface SavedResult {
   id: string;
   kind: "fix" | "update";
@@ -43,9 +42,7 @@ export interface SavedResult {
     gate?: { status: string; url?: string };
     rejected?: string[];
     merged?: boolean;
-    // The SonarQube gate failed once: the closed first pull request, and the second attempt's branch.
     retry?: { branch: string; reason: string; firstPr: { number: number; url: string } };
-    // What the Investigator said about each finding, with the line it named.
     investigation?: Array<{ title: string; line?: number; explanation: string }>;
   };
   update?: UpdateResult;
@@ -55,7 +52,7 @@ const NO_USAGE = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
 
 export function fixOutcome(spec: Pick<FixJobSpec, "job" | "sourceFile">, title: string, issue: SonarIssue | undefined, state: JobState, finishedAt: string): { item: ItemResult; saved: SavedResult } {
   const medic = state.medic;
-  // Every model call of the job: the Medic's attempts, the first attempt before a retry, and the Investigator.
+  // All model calls, including both attempts.
   const usage = [medic !== undefined && "usage" in medic ? medic.usage : undefined, state.retry?.firstUsage, state.investigator?.usage].reduce<TirionUsage>((sum, u) => (u === undefined ? sum : addUsage(sum, u)), NO_USAGE);
   const marshal = state.marshal;
   const retry = state.retry;
@@ -85,7 +82,7 @@ export function fixOutcome(spec: Pick<FixJobSpec, "job" | "sourceFile">, title: 
       fix.rejected = marshal.rejected;
       fix.merged = state.merged === true;
       const merged = marshal.pass && state.merged === true;
-      // A second failure after a failed gate is not rejected quietly: a person looks at it.
+      // A failed retry goes to a person.
       status = merged ? "done" : retry === undefined ? "rejected" : "needs_human";
       message = merged
         ? `fixed, proven by the Fire Marshal and merged after the quality gate${retry === undefined ? "" : " (second attempt, after the first failed the gate)"}`
@@ -100,7 +97,7 @@ export function fixOutcome(spec: Pick<FixJobSpec, "job" | "sourceFile">, title: 
 }
 
 export function updateOutcome(id: string, result: UpdateResult, finishedAt: string): { item: ItemResult; saved: SavedResult } {
-  // Tests passing without a drill is a finished check, not a safe verdict. Everything else wants a person.
+  // "unchecked" is finished, but not "safe".
   const fine = result.verdict === "current" || result.verdict === "safe_checked" || result.verdict === "unchecked";
   const status: ItemStatus = fine ? "done" : "needs_human";
   const message = `${result.lib} ${result.installed} -> ${result.latest}: ${result.summary}`;

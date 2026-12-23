@@ -28,7 +28,6 @@ export interface Explained {
 
 export interface Investigation {
   findings: Explained[];
-  // Lines for the Medic's prompt. Empty when the Investigator was skipped.
   notes: string;
   usage: TirionUsage;
   skipped?: string;
@@ -47,7 +46,6 @@ export interface InvestigateOptions {
 const WINDOW = 90;
 const MAX_FINDINGS = 8;
 
-// A numbered slice of the source around the finding, so the model can name a line that exists.
 function sourceWindow(options: InvestigateOptions): { first: number; last: number; text: string } | undefined {
   let lines: string[];
   try {
@@ -91,7 +89,7 @@ export async function investigate(options: InvestigateOptions): Promise<Investig
   const explained: Explained[] = (Array.isArray(rows) ? (rows as unknown[]) : []).slice(0, MAX_FINDINGS).flatMap((row) => {
     const { title, line, explanation } = (typeof row === "object" && row !== null ? row : {}) as Record<string, unknown>;
     if (typeof explanation !== "string" || explanation.trim() === "") return [];
-    // A line the source window does not show is a guess, so it is dropped.
+    // Drop line numbers the model was not shown.
     const named = typeof line === "number" && Number.isInteger(line) && line >= view.first && line <= view.last ? { line } : {};
     return [{ title: typeof title === "string" ? scrub(title).slice(0, 160) : "Finding", explanation: scrub(explanation).slice(0, 320), ...named }];
   });

@@ -11,7 +11,7 @@ import { runRefundJob } from "./refund-job.ts";
 const TARGET_REPO = "avirizzz/payzorray-target";
 const SONAR_NAMES = ["SONAR_TOKEN", "SONAR_ORG", "SONAR_PROJECT_KEY"];
 
-// The settings come from .env. Their values are never printed; empty ones stop the run by name.
+// Never print .env values.
 process.loadEnvFile(".env");
 const env = process.env;
 const emptySonar = SONAR_NAMES.filter((name) => (env[name] ?? "").trim() === "");
@@ -21,7 +21,6 @@ const night = readNightConfig(env);
 
 const runsDir = "runs";
 const stateDir = "state";
-// The real run writes to a folder of its own, such as 2026-12-23-trial1, apart from test runs.
 const folder = runDir(runsDir, process.argv[2] ?? "");
 const runId = folder.slice(runsDir.length + 1);
 

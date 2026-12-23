@@ -19,14 +19,12 @@ export function addUsage(a: TirionUsage, b: TirionUsage): TirionUsage {
 export interface TirionRequest {
   worktree: string;
   prompt: string;
-  // Names the saved result file, such as "medic-test-1".
   label: string;
 }
 
 export interface TirionResult {
   ok: boolean;
-  // Tirion ended its turn, so the worktree is worth judging by code. Its own completion check can
-  // fail on a test that is meant to fail, which makes ok false but leaves good work behind.
+  // The turn ended: judge the worktree even if ok is false.
   usable: boolean;
   exitCode: number;
   finalText: string;
@@ -36,7 +34,6 @@ export interface TirionResult {
   resultFile?: string;
 }
 
-// The Medic only sees this, so tests can give it a fake model that edits files.
 export type TirionRunner = (request: TirionRequest) => Promise<TirionResult>;
 
 export interface NightConfig {
@@ -46,7 +43,7 @@ export interface NightConfig {
 
 const NIGHT_NAMES = ["OPENROUTER_API_KEY", "OMEGA_MODEL", "SHIFT_BUDGET_USD", "TIRION_NIGHT_PROFILE", "TIRION_NIGHT_MODEL"];
 
-// Names only, never values. The spec says to refuse to start when any of these is empty.
+// Report names only, never values.
 export function readNightConfig(env: Record<string, string | undefined>): NightConfig {
   const empty = NIGHT_NAMES.filter((name) => (env[name] ?? "").trim() === "");
   if (empty.length > 0) throw new Error(`Refusing to start: these settings are empty: ${empty.join(", ")}`);
@@ -81,8 +78,7 @@ export function parseTirionResult(json: unknown, exitCode: number): TirionResult
   const result = (json ?? {}) as { outcome?: { status?: string; reason?: string }; final_text?: string; session_id?: string; error?: string; usage?: { turn?: Record<string, unknown> } };
   const turn = result.usage?.turn ?? {};
   const ok = exitCode === 0 && result.outcome?.status === "completed";
-  // Exit 1 with this one reason means the model finished and only its own check was unhappy.
-  // Timeouts (143), lost connections (75), refusals and failed starts stay unusable.
+  // Exit 1 for this reason means the model finished.
   const checkFailed = exitCode === 1 && result.outcome?.status === "incomplete" && result.outcome.reason === "recovery_exhausted";
   return {
     ok,
@@ -95,7 +91,7 @@ export function parseTirionResult(json: unknown, exitCode: number): TirionResult
   };
 }
 
-// The child gets only what Tirion needs. The Sonar token and the rest of .env stay out.
+// Pass Tirion only what it needs.
 function childEnv(env: Record<string, string | undefined>): Record<string, string> {
   const keep = ["PATH", "HOME", "TMPDIR", "OPENROUTER_API_KEY", "TIRION_NIGHT_PROFILE", "TIRION_NIGHT_MODEL", "TIRION_HOME"];
   return Object.fromEntries(keep.flatMap((name) => (env[name] === undefined ? [] : [[name, env[name] as string]])));
