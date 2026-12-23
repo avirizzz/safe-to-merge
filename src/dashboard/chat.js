@@ -18,7 +18,7 @@ function show(role, text, ids = []) {
   entry.append(message);
   if (role === "OpenRouter") {
     const refs = document.createElement("div");
-    if (ids.length === 0) refs.textContent = "No log entry cited.";
+    if (ids.length === 0) refs.textContent = "Unverified answer: no matching log entry was cited.";
     for (const id of ids) {
       if (!Number.isSafeInteger(id)) continue;
       const link = document.createElement("a");

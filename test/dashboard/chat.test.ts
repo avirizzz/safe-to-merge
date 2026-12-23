@@ -19,11 +19,12 @@ test("sends selected events and follow-up context; only cites supplied IDs", asy
     assert.match(body, /Payment call exceeded five seconds/);
     assert.match(body, /68 tests, 0 failing/);
     assert.doesNotMatch(body, /github\.com|sonarcloud\.io|fake-unit-key/);
-    return Response.json({ choices: [{ message: { content: "The call timed out [event 11]. [event 9999]" } }] });
+    assert.match(body, /"type":"json_object"/);
+    return Response.json({ choices: [{ message: { content: JSON.stringify({ answer: "The call timed out [event 11]. [event 9999]", eventIds: [11, 37, 9999, "36"] }) } }] });
   });
   const ask = parseAsk({ question: "Why did it stay open?", history: [{ role: "user", content: "What did it fix?" }] });
   assert.ok(ask);
-  assert.deepEqual(await answer(view, ask), { text: "The call timed out [event 11].", citations: [11] });
+  assert.deepEqual(await answer(view, ask), { text: "The call timed out [event 11].", citations: [11, 37] });
 });
 
 test("refuses malformed chat input and does not call the model for an empty run", async () => {

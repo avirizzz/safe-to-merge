@@ -102,3 +102,8 @@ Chosen: a separate loopback-only server. Event logs supply the timeline, claims 
 readings. A recording never calls the crew or reads private checkpoint files. The server can open
 only linked drill and result JSON from the selected run, and leaves absent data unknown. Rejected:
 a general file server, sharing the shift process, or inventing replay data to fill blank fields.
+
+The morning brief is always computed locally from the logs. Opt-in OpenRouter chat is separate:
+no startup request, no tools, no raw artifact files, and no chat written to disk. Answers use
+log entry IDs validated against the selected evidence. Rejected: generating the only copy of
+the brief with a model or giving chat the crew's permissions.

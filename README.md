@@ -53,12 +53,26 @@ npm run dashboard -- --run 2026-12-23-trial2
 Open [127.0.0.1:4173](http://127.0.0.1:4173/). The page is labeled **Recording**. It needs no
 `.env`, target checkout, or running crew. Use `--port 4174` if the default port is busy.
 
-1. In **Findings**, open a refused-refund drill and its passing rerun. The second refund
-   finding was fixed by the same PR; the five-second timeout was not fixed by that job.
-2. Open the checked commit, SonarQube gate, and merged target PR. **Timeline** shows the
-   Medic’s failing test and the Fire Marshal’s checks in order.
-3. The header shows three proven findings, one merged fix, and **$0.005252** spent. Trial 2
-   did not record Guard data or a shift deadline, so the page does not invent them.
+1. Start with the **Morning brief**: what changed, what is still open, and how the crew checked it.
+   One PR fixed both refund-ID findings. The five-second timeout was not fixed by that job.
+2. In **Findings**, open the refused-refund drill and its passing rerun. The brief links to the
+   checked commit, SonarQube gate and merged target PR.
+3. In **Run log**, read entries oldest first. Open a full entry for the original message and
+   evidence. Trial 2 cost **$0.005252** and did not record Guard data or a shift deadline.
+
+### Ask about the run (optional)
+
+```sh
+npm run dashboard -- --run 2026-12-23-trial2 --chat
+```
+
+Open **Ask about this run** below the brief, click **Summarize this run**, or type a follow-up.
+Chat uses the repo’s `OPENROUTER_API_KEY` from the environment or `.env`; set
+`DASHBOARD_CHAT_MODEL` to pick a different model from the configured `OMEGA_MODEL` (or
+`TIRION_NIGHT_MODEL` if `OMEGA_MODEL` is absent). It uses [OpenRouter chat completions](https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion).
+Only a submitted question sends selected scrubbed events and recent chat to the provider.
+Answers can cost money and may be wrong; open the linked log entries to check them. Running
+without `--chat` keeps the dashboard offline and requires no credentials.
 
 `npm run dashboard -- --live --run 2026-12-23-shift1` follows a real shift’s logs every two
 seconds. Run the dashboard in a separate terminal in the checkout that can read those logs.
@@ -75,7 +89,9 @@ It does not start the shift, and stopping the dashboard does not stop the crew.
 
 Run the same `night` command again to resume the same run with the same deadline. The saved state is
 `state/<run>/shift.json`; the log, report and evidence are in `runs/<run>/`. The target must sit next
-to this repository as `../payzorray-target`.
+to this repository as `../payzorray-target`. For the full shift report, open
+`runs/<run>/report.html` once a job finishes. Standalone trials don't write that file; use
+**Morning brief** in the dashboard for those runs.
 
 ## Tools used
 
