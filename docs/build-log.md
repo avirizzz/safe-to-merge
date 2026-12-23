@@ -127,4 +127,23 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   the symlinked `node_modules` as an uncommitted change. Both were fixed. The first night-profile call failed because Tirion had no profile
   named `openrouter-night`; it was set up by the user, and the call cost nothing. The corrections
   above ("Review by the user" became "Claude's code review") were made in this session.
-- **SonarQube:** nothing recorded yet for this branch.
+- **SonarQube:** pull request #2 failed the gate once on Security Rating (`typescript:S4036`, the
+  `PATH` lookups for `git`, `gh` and `tirion`, plus an object default in a test helper). Fixed in
+  `0ca0046` by resolving the tools from fixed folders, with a test that failed first. The gate then
+  passed with 0 open issues and the pull request was merged as `e0dbe9e`.
+
+### First real run with the night model (`runs/2026-12-23-trial1`)
+
+- The Arsonist found three bugs: `invented_refund` under error, dead and garbage; the refund
+  issued but saved with a made-up id under lost_reply; and the 5 second limit under hang.
+- The Medic ended `needs_human` on both tries at the failing-test phase. Tirion wrote a test that
+  failed on the bug, as asked, but its own completion check then failed, so it exited 1 as
+  `incomplete` (`recovery_exhausted`), and the Medic read that as "did not finish".
+- Tokens and cost: 317,498 input and 4,071 output tokens, $0.006240. No pull request was opened on
+  the target and nothing was merged.
+- Fix (`2a77545`): a run that ends `incomplete` with `recovery_exhausted` and exit 1 is now judged by
+  code. A timeout (143), a lost connection (75), a refusal or a failed start still count as unusable.
+  Tests: the parser cases and the Medic accepting such a run, and rejecting one that changed
+  nothing. The run's files were committed as `1d066b7`.
+- A second real run (`2026-12-23-trial2`) is waiting for the user's approval, and its result is not
+  recorded here yet.
