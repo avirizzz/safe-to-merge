@@ -1,134 +1,212 @@
+<div align="center">
+
 # Safe to Merge
 
-Your tests say the update is fine. Our night crew checks whether that's true.
+### An overnight crew that fixes code, proves each fix, and merges only what passes.
 
-Started 23 December 2026 for the WeMakeDevs Night Shift hackathon.
-The plan is in [SPEC.md](SPEC.md). How it was built, session by session: [docs/build-log.md](docs/build-log.md).
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=avirizzz_safe-to-merge&metric=alert_status)](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)
+[![check](https://github.com/avirizzz/safe-to-merge/actions/workflows/check.yml/badge.svg)](https://github.com/avirizzz/safe-to-merge/actions/workflows/check.yml)
+![Built with Tirion](https://img.shields.io/badge/built%20with-Tirion-ff5adc)
+![Runs on Omega](https://img.shields.io/badge/runs%20on-Omega%201.9.0-6f42c1)
+![Node](https://img.shields.io/badge/node-22.18%2B-3c873a)
 
-The crew practises on [payzorray-target](https://github.com/avirizzz/payzorray-target),
-a copy of an app built before the hackathon. It contains real bugs, plus 22 planted on
-purpose to test the crew. Reports do not say which are which. It never uses real payment keys.
+**[Demo video](VIDEO_LINK)** &nbsp;•&nbsp; **[Run log](runs/2026-12-23-shift1/shift.log)** &nbsp;•&nbsp; **[Merged fixes](https://github.com/avirizzz/payzorray-target/pulls?q=is%3Apr+is%3Amerged)** &nbsp;•&nbsp; **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)**
 
-## Status
+</div>
 
-Works and tested:
+---
 
-- A fake Razorpay server, an event log and the Arsonist, which finds the refund bug with code.
-- One full job, run as an Omega workflow with saved progress: Arsonist, Medic, Fire Marshal, merge.
-  A real run with the night model fixed the refund bug and merged it after the SonarQube gate
-  (about $0.005).
-- Two Omega model agents on `OMEGA_MODEL`: the Investigator explains each finding and names the line before the Medic
-  starts, and the Reporter writes the report summary from the saved results only. Both log their tokens and cost, count
-  against the budget, and are skipped if the model fails.
-- A failed SonarQube gate closes that pull request and earns one more attempt on a new branch, with the failed
-  conditions and open issues given to Tirion. A second failure is marked "needs a human". Nothing merges unless the gate
-  passes on the exact commit.
-- `npm run night`: the whole shift loop with a saved deadline, three queues, a heartbeat and a budget.
-- `npm run plug-test`: kills the night run midway and checks that no finished step runs twice.
-- A morning report rebuilt after every job, and a Guard that logs disk, memory, load and battery.
-- A read-only dashboard for live shifts and saved runs.
+## The night in numbers
 
-Not built yet: the Mapper, Decider (`rules.json`), the broad bug-hunt queue, and
-Shift Lead. The Guard only logs. Only the payment SDK has a drill,
-so every other library says "tests pass, behaviour not checked".
+| Fixes merged | Left for a human | Libraries checked | Model cost | Run length |
+|:---:|:---:|:---:|:---:|:---:|
+| **125** | **3** | **10** | **$0.20** | **6 hours** |
 
-## What each agent does
+Run `2026-12-23-shift1`, 23 December 2026, 17:05 to 23:05 IST.
+
+## The morning brief
+
+What you wake up to. Run it with `npm run dashboard`.
+
+![Morning brief: 125 fixes merged, 3 jobs need a human](docs/brief-1-top.png)
+
+![The night in short, and the 3 jobs that need you](docs/brief-2-needs-you.png)
+
+![What each member of the crew did](docs/brief-3-crew.png)
+
+![SonarQube said no, then yes: PR #60 rejected, PR #61 merged](docs/brief-4-gate.png)
+
+## What got fixed
+
+| By type | | By severity | | By area | |
+|---|---:|---|---:|---|---:|
+| Reliability bugs | 79 | Critical | 20 | Planted small files | 84 |
+| Security vulnerabilities | 25 | Major | 93 | Frontend | 27 |
+| Code smells | 21 | Minor | 12 | Backend | 14 |
+
+* **50 files** changed across **27 SonarQube rules**.
+* A typical fix took **2 minutes 26 seconds** (median), from job start to merge.
+* **14.1 million** input tokens and **0.26 million** output tokens in the fix jobs.
+* All 10 libraries passed their tests on the old and new release. Only `razorpay` was also checked with failure drills, and it behaved the same.
+* Every result is saved in [results/](runs/2026-12-23-shift1/results), with its issue, pull request and commit. The full report is [report.html](runs/2026-12-23-shift1/report.html).
+
+## What it does
+
+A green test run does not mean a change is safe. Safe to Merge works through a queue of SonarQube issues and library updates while you sleep. Every fix is written by Tirion, checked by code, and merged only if the SonarQube quality gate passes on that exact commit.
+
+The crew works on [payzorray-target](https://github.com/avirizzz/payzorray-target), a copy of a payment app. It never uses real payment keys.
+
+## How one fix works
+
+```mermaid
+flowchart LR
+    Q[SonarQube issue] --> I[Investigator<br/>Omega agent]
+    I --> M[Medic<br/>Tirion]
+    M --> F[Fire Marshal<br/>code]
+    F -->|tests and gate pass| G[Merge]
+    F -->|gate fails| R[One retry<br/>with the failed conditions]
+    R --> F
+    F -->|fails again| H[Left for a human]
+```
 
 | Agent | Kind | Job |
 |---|---|---|
-| Arsonist | Code | Runs the target's refund call under ok, dead, error, hang, lost_reply and garbage, against a fake server, and records requests, status, output and wait time. Code decides pass or fail. |
-| Investigator | Omega agent on `OMEGA_MODEL` | Before the Medic: reads the findings and the numbered source lines, explains each one and names the line. Lines the source does not show are dropped. The notes go into the Medic's prompt. No tools, and it cannot edit or merge. |
-| Medic | Tirion on the night model | In a clean clone on its own branch: writes a failing test first, then the fix. Two tries each, then "needs a human". SonarQube issues are one-commit jobs with no test. Opens the pull request. |
-| Fire Marshal | Code | Checks commit order, that no test was deleted, skipped or weakened, no longer sleeps, no edit outside the job, all tests, the drills again, and the SonarQube gate on the exact commit. Merges only on a pass. If the gate fails, it closes the pull request and the job gets one more attempt on a new branch, with the failed conditions given to the Medic. A gate that times out is not retried. |
-| Update checks | Code | Runs the tests (and the drills where one exists) on the old and the new release in a clone with its own `npm ci`, then names the first release that changes anything. Costs nothing. |
-| Guard | Code | Every 30 seconds logs disk, memory, load and battery to `runs/<run>/guard.log`. It only logs. |
-| Reporter | Omega agent on `OMEGA_MODEL` | Writes the summary at the top of the report from the saved results only, once, when the shift ends. Counts, verdicts and proof links stay code. |
-| Report | Code | Rebuilds `runs/<run>/report.html` from the saved results after every job. The Reporter's summary is added when the shift ends. |
+| [Investigator](src/agents/investigator.ts) | Omega agent | Reads the finding and the source lines, explains the cause, names the line. No tools. |
+| [Medic](src/agents/medic.ts) | Tirion | Writes the fix in a clean clone on its own branch and opens a pull request. |
+| [Fire Marshal](src/agents/fire-marshal.ts) | Code | Rejects edits outside the job, weakened tests and longer timeouts. Runs all tests. Waits for the gate. Merges. |
+| [Arsonist](src/agents/arsonist.ts) | Code | Breaks the payment refund call on purpose and records what the app does. |
+| [Update checks](src/agents/updates.ts) | Code | Runs tests on the old and new release of 10 libraries. |
+| [Reporter](src/report/reporter.ts) | Omega agent | Writes the morning summary from saved results only. |
+| [Guard](src/workflow/guard.ts) | Code | Logs disk, memory, load and battery every 30 seconds. |
 
-New shifts use current SonarQube issues, security first, and the ten library update checks. The
-stand-alone refund drill is not queued. Model jobs and update checks take turns. Model jobs stop at
-`SHIFT_BUDGET_USD`. After three model failures in a row only code-only work carries on. A job that
-fails twice is marked "needs a human". The Investigator and the Reporter are model jobs too: their cost is
-logged in `events.jsonl` and counted in the shift's spend.
+## How we used each tool
 
-## Demo from a saved run (no keys)
+### Tirion
 
-With Node 22.18+ from this checkout:
+**To build the crew**
 
-```sh
-npm run dashboard -- --run 2026-12-23-trial2
-```
+* Tirion wrote the code under `src/` and `test/`, the lint and TypeScript config and the CI workflow.
+* Session `sess_9f83f60e37e2827c`, with Claude Sonnet 5.5 and GPT 6.2 Sol as models.
+* 53 commits carry a `Built-with: Tirion` trailer. Each session is recorded in [docs/build-log.md](docs/build-log.md).
 
-Open [127.0.0.1:4173/brief](http://127.0.0.1:4173/brief). `--run` pins the page to that saved run, labeled **Recording**. It needs no
-`.env`, target checkout, or running crew. Use `--port 4174` if the default port is busy.
+**To write every night fix**
 
-1. Start with the **Morning brief**: what changed, what is still open, and how the crew checked it.
-   One PR fixed both refund-ID findings. The five-second timeout was not fixed by that job.
-2. In **Findings**, open the refused-refund drill and its passing rerun. The brief links to the
-   checked commit, SonarQube gate and merged target PR.
-3. In **Run log**, choose **Technical logs** for the full entries. The dashboard normalizes display
-   wording without changing the saved logs. Trial 2 cost **$0.005252** and did not record Guard data
-   or a shift deadline.
-4. In the **Morning brief**, choose **Download technical report (PDF)** for the full saved logs,
-   source references, and linked local evidence.
-
-### Ask about the run (optional)
+The crew calls Tirion headless ([tirion-runner.ts](src/agents/tirion-runner.ts)):
 
 ```sh
-npm run dashboard -- --run 2026-12-23-trial2 --chat
+tirion --cd <clean clone> --mode build \
+  --prompt-permission-mode fail-on-ask \
+  --timeout 1200 --max-model-requests 40 \
+  --format result-json --result-file <file> \
+  --build-provider-profile <night profile> \
+  --build-base-model deepseek/deepseek-v4.1-flash-1214 \
+  --prompt "<one SonarQube issue>"
 ```
 
-Open **Run chat** in the header, click **Summarize this run**, or type a follow-up. The sidebar is
-available from every section of the recording and the live console.
-Chat uses the repo’s `OPENROUTER_API_KEY` from the environment or `.env`; set
-`DASHBOARD_CHAT_MODEL` to pick a different model from the configured `OMEGA_MODEL` (or
-`TIRION_NIGHT_MODEL` if `OMEGA_MODEL` is absent). It uses [OpenRouter chat completions](https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion).
-Only a submitted question sends selected scrubbed events and recent chat to the provider.
-Answers can cost money and may be wrong; open the linked log entries to check them. Running
-without `--chat` keeps the dashboard offline and requires no credentials.
+* `fail-on-ask` means a run never stops to wait for a person.
+* Tirion gets only the variables it needs. The Sonar token is not passed to it.
+* Tokens and cost are read from the result file and counted against the night budget.
 
-### Watch a shift
+### Omega (`@future-agi/omega-core`)
+
+| Omega feature | Where | Why |
+|---|---|---|
+| `defineWorkflow`, `toolStep` | [fix-job.ts](src/workflow/fix-job.ts) | Each fix is a workflow: investigate, fix, check, retry, merge. |
+| `createWorkflowCheckpointer`, `FileWorkflowRunStore` | [fix-job.ts](src/workflow/fix-job.ts) | Finished steps are saved to disk and skipped after a restart. |
+| `createOmega`, `tool` | [fix-job.ts](src/workflow/fix-job.ts) | Each step is a registered tool. |
+| `runAgent` | [omega-agents.ts](src/agents/omega-agents.ts) | Runs the Investigator and the Reporter. |
+
+The outer night loop ([night.ts](src/workflow/night.ts)) is plain TypeScript: queue, deadline, budget and heartbeat.
+
+### SonarQube Cloud
+
+1. **Work queue.** Open bugs, vulnerabilities, code smells and security hotspots become jobs ([sonar-jobs.ts](src/agents/sonar-jobs.ts)).
+2. **Merge gate.** The crew waits until the analysis matches the head commit of the pull request, then merges that exact commit ([sonar-gate.ts](src/agents/sonar-gate.ts)). An old green result does not count.
+3. **Feedback.** On a failed gate the failed conditions and open issues go back to Tirion for one more try.
+4. **This repo.** Its own quality gate is shown by the badge above.
+
+**The gate at work:** [PR #60](https://github.com/avirizzz/payzorray-target/pull/60) failed with `new_security_rating is 2` and was closed. The crew retried and [PR #61](https://github.com/avirizzz/payzorray-target/pull/61) passed and was merged, with no human input.
+
+## Survives a pulled plug
+
+State is written to disk after every step. The same command resumes the same run with the same deadline, count and spend.
 
 ```sh
-npm run dashboard -- --port 4174
+npm run plug-test
 ```
 
-Start it in a separate terminal in the same checkout as the crew, before or after the crew.
-Without `--run` it follows the run that is going now, and switches by itself when a new one
-starts. The dashboard has two pages. **Live run** (`/`) shows the run that is going now. When nothing is
-running it shows the last saved run: whether it finished, when it started and ended, and how long
-it ran. That comes from the saved logs, so it survives a restart. **Morning brief** (`/brief`) is
-the developer brief for the last finished run, and stays open while a newer run is going.
+This kills the crew in the middle of a job, starts it again and fails if any finished step ran twice. It uses a fake model, so it needs no keys.
 
-A live run shows the elapsed time, saved deadline, current job and attempt, agent activity,
-recent actions, and Guard telemetry. Source links use the logged commit when available;
-otherwise they are labeled current source. **Code changes** links to recorded commits and PR
-diffs, not uncommitted edits in worktrees.
+## Safety rules
 
-Both pages refresh every two seconds. The Morning brief and technical PDF appear only after
-a run records completion: the shift's `shift ends:` line, or `summary.json` for a single job.
-A timer reaching zero or a crew that stopped partway does not unlock them. The dashboard does
-not start the crew, and stopping it does not stop the crew. Add `--no-chat` to run without
-OpenRouter.
+* Merge only after tests pass and the quality gate passes on the exact commit.
+* A night fix may change one source file. Deleted or skipped tests are rejected.
+* A job that fails twice is left for a human.
+* Model work stops at the budget, or after 3 model failures in a row.
+* Real Razorpay keys are refused at startup.
+* Git hooks block commits and pushes that contain secrets.
 
-## Run the crew
+## Run it
 
-    npm ci --ignore-scripts
-    cp .env.example .env        # fill in; never commit it
-    git config core.hooksPath "$PWD/.githooks"
-    npm run check               # types, lint and tests, with a fake model
-    npm run plug-test           # kill and restart test, no keys
-    npm run night -- --run 2026-12-23-shift1 --hours 6
+Needs Node 22.18 or newer, Git, the GitHub CLI and Tirion. The target repo must sit next to this one.
 
-Run the same `night` command again to resume the same run with the same deadline. The saved state is
-`state/<run>/shift.json`; the log, report and evidence are in `runs/<run>/`. The target must sit next
-to this repository as `../payzorray-target`. For the full shift report, open
-`runs/<run>/report.html` once a job finishes. Standalone trials don't write that file; use
-**Morning brief** in the dashboard for those runs.
+```sh
+git clone https://github.com/avirizzz/safe-to-merge
+git clone https://github.com/avirizzz/payzorray-target
+(cd payzorray-target && npm ci --ignore-scripts)
+cd safe-to-merge
+npm ci --ignore-scripts
+cp .env.example .env            # fill in, never commit
+git config core.hooksPath "$PWD/.githooks"
+```
 
-## Tools used
+| Command | What it does | Keys needed |
+|---|---|:---:|
+| `npm run plug-test` | Kill and resume test | No |
+| `npm run dashboard -- --run 2026-12-23-shift1` | Replay the saved night at `127.0.0.1:4173` | No |
+| `npm run night -- --run <name> --hours 6` | Start or resume a night | Yes |
+| `npm run check` | Types, lint, tests | No |
 
-- **Tirion:** main build tool, and writes every fix during a shift
-- **Omega:** runs the workflow steps, with saved progress
-- **SonarQube Cloud:** quality gate and the issue queue
-- **Claude:** research, planning, repository setup, and planting and checking the test bugs
+`npm run check` expects the target at the commit that still has the refund bug: `git -C ../payzorray-target checkout a61f82c4e0f343349ee280494407dc9faf49359b`. Switch it back to `main` before a night run.
+
+Settings in [.env.example](.env.example): `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`, `OPENROUTER_API_KEY`, `OMEGA_MODEL`, `SHIFT_BUDGET_USD`, `TIRION_NIGHT_PROFILE`, `TIRION_NIGHT_MODEL`.
+
+## What happened during the run
+
+| Time (IST) | Event |
+|---|---|
+| 17:05 | Run started. 112 fix jobs and 10 library checks queued. |
+| 17:17 | We restarted the run once. It resumed with the same deadline, count and spend. |
+| 18:05 | We pushed 96 more planted issues to the target. We did not stop or prompt the crew. |
+| 21:08 | First queue empty. The crew found the new issues itself and queued 68 jobs. |
+| 23:05 | Deadline reached: 125 fixes merged, 3 left for a human, 17 still queued. |
+
+The target contains bugs planted on purpose to test the crew: 22 at import and 192 small code issues added on 23 December.
+
+## Honest limits
+
+* **A green gate is not proof.** SonarQube fixes do not require a new test. We checked the planted files with a separate script, written outside Tirion: of 54 merged behaviour fixes, 10 passed the gate but were still wrong. For example, `markOrderDone` lost the warning by deleting the line, so it no longer marks anything done.
+* The test-first path (failing test, then fix) is used for the refund bug ([PR #1](https://github.com/avirizzz/payzorray-target/pull/1), trial run), not for night SonarQube fixes.
+* Some SonarQube issues shared a job ID, so they were skipped.
+* Only the payment library has a failure drill. Other libraries are reported as "tests pass, behaviour not checked".
+* Not built yet: Mapper, Decider, bug hunt queue, Shift Lead. The Guard only logs.
+
+**Next:** require a failing test for every bug fix, use the full issue key as the job ID, run tests in an Omega sandbox.
+
+## Project layout
+
+```
+src/agents/      one file per agent
+src/workflow/    night loop, fix job, saved state, event log
+src/drills/      fake payment server and failure drills
+src/dashboard/   read-only live view and morning brief
+src/report/      HTML report
+runs/            logs and evidence from real runs
+test/            unit tests and the plug test
+```
+
+Plan: [SPEC.md](SPEC.md). Decisions: [docs/decisions.md](docs/decisions.md). Commit rules: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Claude, outside Tirion, helped with research, the plan, repository setup, git hooks, planting test bugs, code review, the check script and this README.
+
+Built for the WeMakeDevs Night Shift hackathon, 23 December 2026.
