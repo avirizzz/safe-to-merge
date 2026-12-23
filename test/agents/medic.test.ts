@@ -55,6 +55,21 @@ test("writes the failing test first, then the fix, and opens the pull request", 
   assert.deepEqual(events.at(-1)?.evidence.map((e) => e.kind), ["commit", "pr"]);
 });
 
+test("a run that ends incomplete is still judged by the code, and the test is accepted", async () => {
+  const { job, log, publisher } = await setup();
+  const runner = fakeRunner([{ incomplete: addTest }, applyFix]);
+  const outcome = await runMedic(job, { runner, log, publisher });
+  assert.equal(outcome.status, "fixed");
+  assert.equal(runner.requests.length, 2);
+});
+
+test("an incomplete run that changed nothing is still rejected", async () => {
+  const { job, log, publisher } = await setup();
+  const outcome = await runMedic(job, { runner: fakeRunner([{ incomplete: () => undefined }, { incomplete: () => undefined }]), log, publisher });
+  assert.equal(outcome.status, "needs_human");
+  assert.match(outcome.reason ?? "", /changed nothing/);
+});
+
 test("a test step that touches the source is rejected twice, then needs a human", async () => {
   const { job, log, publisher } = await setup();
   const both = (wt: string) => (addTest(wt), applyFix(wt));

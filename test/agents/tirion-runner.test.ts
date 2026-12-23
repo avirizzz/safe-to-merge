@@ -53,6 +53,22 @@ test("a failed or timed out run is not ok, and its error is scrubbed", () => {
   assert.deepEqual(parseTirionResult(undefined, 127).usage, NO_USAGE);
 });
 
+test("a run whose own completion check failed still left work to judge", () => {
+  const incomplete = parseTirionResult({ outcome: { status: "incomplete", reason: "recovery_exhausted" }, final_text: "wrote it" }, 1);
+  assert.equal(incomplete.ok, false);
+  assert.equal(incomplete.usable, true);
+  assert.equal(parseTirionResult({ outcome: { status: "completed" } }, 0).usable, true);
+});
+
+test("a timeout, a lost connection, a refusal or a failed start leaves nothing to judge", () => {
+  const incomplete = { outcome: { status: "incomplete", reason: "recovery_exhausted" } };
+  assert.equal(parseTirionResult(incomplete, 143).usable, false);
+  assert.equal(parseTirionResult(incomplete, 75).usable, false);
+  assert.equal(parseTirionResult({ outcome: { status: "incomplete", reason: "timeout" } }, 1).usable, false);
+  assert.equal(parseTirionResult({ outcome: { status: "failed" }, error: "x" }, 1).usable, false);
+  assert.equal(parseTirionResult(undefined, 127).usable, false);
+});
+
 test("adds usage", () => {
   assert.deepEqual(addUsage({ inputTokens: 1, outputTokens: 2, costUsd: 0.5 }, { inputTokens: 3, outputTokens: 4, costUsd: 0.25 }), {
     inputTokens: 4,

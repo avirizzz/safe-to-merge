@@ -25,6 +25,9 @@ export interface TirionRequest {
 
 export interface TirionResult {
   ok: boolean;
+  // Tirion ended its turn, so the worktree is worth judging by code. Its own completion check can
+  // fail on a test that is meant to fail, which makes ok false but leaves good work behind.
+  usable: boolean;
   exitCode: number;
   finalText: string;
   usage: TirionUsage;
@@ -75,10 +78,15 @@ export function tirionArgs(config: NightConfig, request: TirionRequest, resultFi
 const num = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 
 export function parseTirionResult(json: unknown, exitCode: number): TirionResult {
-  const result = (json ?? {}) as { outcome?: { status?: string }; final_text?: string; session_id?: string; error?: string; usage?: { turn?: Record<string, unknown> } };
+  const result = (json ?? {}) as { outcome?: { status?: string; reason?: string }; final_text?: string; session_id?: string; error?: string; usage?: { turn?: Record<string, unknown> } };
   const turn = result.usage?.turn ?? {};
+  const ok = exitCode === 0 && result.outcome?.status === "completed";
+  // Exit 1 with this one reason means the model finished and only its own check was unhappy.
+  // Timeouts (143), lost connections (75), refusals and failed starts stay unusable.
+  const checkFailed = exitCode === 1 && result.outcome?.status === "incomplete" && result.outcome.reason === "recovery_exhausted";
   return {
-    ok: exitCode === 0 && result.outcome?.status === "completed",
+    ok,
+    usable: ok || checkFailed,
     exitCode,
     finalText: result.final_text ?? "",
     usage: { inputTokens: num(turn["input_tokens"]), outputTokens: num(turn["output_tokens"]), costUsd: num(turn["estimated_usd_micros"]) / 1e6 },

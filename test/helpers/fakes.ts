@@ -49,14 +49,19 @@ export const usage = { inputTokens: 100, outputTokens: 10, costUsd: 0.001 };
 
 // A fake model: each script entry edits the worktree the way a model would, or fails to finish.
 export type Edit = (worktree: string) => void;
-export function fakeRunner(script: Array<Edit | "fail">): TirionRunner & { requests: TirionRequest[] } {
+export function fakeRunner(script: Array<Edit | "fail" | { incomplete: Edit }>): TirionRunner & { requests: TirionRequest[] } {
   const requests: TirionRequest[] = [];
   const runner = (async (request: TirionRequest): Promise<TirionResult> => {
     requests.push(request);
     const step = script[requests.length - 1];
-    if (step === undefined || step === "fail") return { ok: false, exitCode: 143, finalText: "", usage, error: "timed out" };
+    if (step === undefined || step === "fail") return { ok: false, usable: false, exitCode: 143, finalText: "", usage, error: "timed out" };
+    // Tirion's own completion check failed after the work was done.
+    if (typeof step === "object") {
+      step.incomplete(request.worktree);
+      return { ok: false, usable: true, exitCode: 1, finalText: "", usage };
+    }
     step(request.worktree);
-    return { ok: true, exitCode: 0, finalText: "done", usage };
+    return { ok: true, usable: true, exitCode: 0, finalText: "done", usage };
   }) as TirionRunner & { requests: TirionRequest[] };
   runner.requests = requests;
   return runner;
