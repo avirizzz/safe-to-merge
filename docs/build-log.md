@@ -204,3 +204,16 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   timeline. No real shift was started.
 - **SonarQube:** PR #6 flagged the artifact route (`tssecurity:S2083`). The handler now uses the
   URL only to match a logged link against actual file entries under the run’s evidence directory.
+
+## Session 5: morning brief and run chat
+
+- **Session ID:** `sess_9f83f60e37e2827c` (continued).
+- **Date and time:** 2026-12-23, about 09:48 UTC.
+- **Model:** `gpt-6.2-sol` in Tirion. OpenRouter is used only for optional dashboard Q&A here.
+- **Asked:** make the trial easy to read, surface the morning brief, and add follow-up chat.
+- **Built:** `b12bb84` added the brief, short finding descriptions and a chronological log.
+  `462b2ce` added opt-in OpenRouter chat and same-origin guards. The first live summary omitted
+  citations, so the follow-up asks for structured event IDs and discards IDs outside the evidence.
+  No night shift was run or target code changed.
+- **Checked:** 133 tests passed. The brief fit the desktop and phone layouts. The updated
+  OpenRouter summary returned links to 10 entries from the saved trial.

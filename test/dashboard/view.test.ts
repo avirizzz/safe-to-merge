@@ -9,10 +9,18 @@ const run = "2026-12-23-trial2";
 test("renders the saved refund run with local drill and pinned commit evidence", () => {
   const view = snapshot(run, "recording", readEvents(`runs/${run}/events.jsonl`), "", "");
   const html = dashboardHtml(view);
-  assert.match(html, /Night shift recording/);
+  assert.match(html, /<h1>Morning brief<\/h1>/);
+  assert.match(html, /1 fix merged\. 1 finding still open\./);
+  assert.match(html, /<span class="tag">Recording<\/span>/);
+  assert.match(html, /68 tests, 0 failing/);
+  assert.match(html, /Refund saved with the wrong ID/);
+  assert.match(html, /Payment call exceeded five seconds/);
+  assert.ok(html.indexOf("Morning brief</h1>") < html.indexOf("Run log</h2>"));
   assert.match(html, /\/evidence\/drills\/after-refund-error\.json/);
   assert.match(html, /\/commit\/fd4e5d4/);
-  assert.match(html, /No passing rerun recorded/);
+  assert.match(html, /No passing rerun was recorded/);
+  assert.match(html, /<th scope="col">Agent \/ job<\/th>/);
+  assert.ok(html.indexOf('id="event-9"') < html.indexOf('id="event-37"'));
   assert.match(html, /No Guard samples were saved/);
   assert.doesNotMatch(html, /<script/);
 });
@@ -24,6 +32,15 @@ test("live renders an empty state, polls, and escapes log text before displaying
   const events = [{ id: 1, at: "2026-12-23T16:00:00.000Z", agent: "arsonist", job: "test", state: "failed" as const, message: "<b>fake event</b>", evidence: [] }];
   const html = dashboardHtml(snapshot(run, "live", events, "", ""));
   assert.match(html, /&lt;b&gt;fake event&lt;\/b&gt;/);
-  assert.match(html, /unproven/);
+  assert.match(html, /Unproven/);
   assert.doesNotMatch(html, /<b>fake event<\/b>/);
+});
+
+test("a trial that stopped in Medic does not claim a merge or a passing test suite", () => {
+  const first = "2026-12-23-trial1";
+  const view = snapshot(first, "recording", readEvents(`runs/${first}/events.jsonl`), "", "");
+  const html = dashboardHtml(view);
+  assert.match(html, /3 findings still open\. No fix merged\./);
+  assert.match(html, /No test total recorded for a merged fix/);
+  assert.doesNotMatch(html, /checked commit<\/a>/);
 });
