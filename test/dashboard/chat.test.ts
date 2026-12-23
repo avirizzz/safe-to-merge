@@ -10,7 +10,7 @@ const run = "2026-12-23-trial2";
 
 test("sends selected events and follow-up context; only cites supplied IDs", async () => {
   const events = readEvents(`runs/${run}/events.jsonl`);
-  const view = snapshot(run, "recording", events, "", "");
+  const view = snapshot(run, events, "", "");
   const answer = createOpenRouterChat("fake-unit-key", "example/model", async (url, request) => {
     assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
     const body = String(request?.body);
@@ -31,7 +31,7 @@ test("live chat uses current agent state and file locations, not only morning ou
   const start = `2026-12-23T08:00:00.000Z started run ${run}: 6 hours, deadline 2026-12-23T14:00:00.000Z, budget $2, spent so far $0.000000`;
   const log = `${start}\n2026-12-23T08:16:38.000Z job refund (fix) starts, attempt 1\n2026-12-23T08:17:19.000Z heartbeat: 0 of 11 jobs finished`;
   const events = readEvents(`runs/${run}/events.jsonl`).slice(0, 21);
-  const view = snapshot(run, "live", events, log, "", Date.parse("2026-12-23T08:18:00.000Z"));
+  const view = snapshot(run, events, log, "", Date.parse("2026-12-23T08:18:00.000Z"));
   const chat = createOpenRouterChat("unit-key", "example/model", async (_url, request) => {
     const sent = JSON.parse(String(request?.body)) as { messages: { content: string }[] };
     const context = JSON.parse(sent.messages[1]?.content.replace(/^Run evidence: /, "") ?? "") as { shift: { agents: unknown[] }; events: { file?: string }[] };
@@ -47,13 +47,13 @@ test("refuses malformed chat input and does not call the model for an empty run"
   assert.equal(parseAsk({ question: "   " }), undefined);
   assert.equal(parseAsk({ question: "ok", history: [{ role: "system", content: "bad role" }] }), undefined);
   const chat = createOpenRouterChat("fake-unit-key", "example/model", () => { throw new Error("Unexpected network call"); });
-  const answer = await chat(snapshot(run, "live", [], "", ""), { question: "What happened?", history: [] });
+  const answer = await chat(snapshot(run, [], "", ""), { question: "What happened?", history: [] });
   assert.match(answer.text, /No events/);
 });
 
 test("only same-origin JSON requests reach the model, and provider errors do not leak", async (t) => {
   let calls = 0;
-  const server = createDashboard({ run, mode: "recording", runsDir: "runs", render: () => "brief", chat: (view, ask) => {
+  const server = createDashboard({ run, runsDir: "runs", render: () => "brief", chat: (view, ask) => {
     calls++;
     assert.equal(view.counts.fixes, 1);
     if (ask.question === "fail") throw new Error("sensitive provider output");

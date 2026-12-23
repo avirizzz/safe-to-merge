@@ -36,7 +36,7 @@ function contextFor(view: View, ask: Ask) {
   const recent = [...ask.history.slice(-2).map((t) => t.content), ask.question].join(" ").toLowerCase();
   const terms = [...new Set(recent.match(/[a-z0-9_-]{4,}/g) ?? [])].slice(-32);
   const important = new Set([brief.merge?.id, brief.check?.id, brief.tests?.id, ...view.findings.slice(0, 12).map((f) => f.event.id)]);
-  if (view.mode === "live") for (const agent of view.agents) important.add(agent.event?.id);
+  if (view.live) for (const agent of view.agents) important.add(agent.event?.id);
   const entries = view.events.map((e) => ({
     id: e.id, at: e.at, agent: safeText(e.agent, 40), job: safeText(e.job, 60), state: e.state,
     file: e.file === undefined ? undefined : safeText(e.file, 160), line: e.line,
@@ -48,7 +48,7 @@ function contextFor(view: View, ask: Ask) {
     const row = findingBrief(f);
     return { event: f.event.id, title: safeText(row.title, 130), outcome: row.outcome, before: safeText(row.before, 180) };
   });
-  const shift = view.mode === "live" ? {
+  const shift = view.live ? {
     health: view.health, remainingMs: view.remaining, job: view.shift.current === undefined ? undefined : safeText(view.shift.current.id, 80),
     agents: view.agents.slice(0, 12).map((a) => ({ agent: safeText(a.name, 40), state: a.active ? "active" : a.state, lastEventId: a.event?.id })),
   } : undefined;

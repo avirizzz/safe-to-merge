@@ -40,7 +40,8 @@ function show(role, text, ids = []) {
     for (const id of ids) {
       if (!Number.isSafeInteger(id)) continue;
       const link = document.createElement("a");
-      link.href = `#event-${id}`;
+      // The idle live page has no run log, so the citation opens it on the brief.
+      link.href = document.getElementById(`event-${id}`) ? `#event-${id}` : `/brief#event-${id}`;
       link.textContent = `Log #${id}`;
       link.addEventListener("click", () => {
         setOpen(false);
@@ -63,7 +64,7 @@ async function ask(question) {
   status.textContent = "Checking the run evidence…";
   show("You", question);
   try {
-    const response = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history: history.slice(-4) }) });
+    const response = await fetch(`/ask?run=${encodeURIComponent(document.body.dataset.run)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history: history.slice(-4) }) });
     const result = await response.json();
     if (!response.ok) {
       status.textContent = result.error;

@@ -18,7 +18,7 @@ async function readQuestion(req: IncomingMessage) {
   return parseAsk(JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown);
 }
 
-export function chatRoute(chat: RunChat, readView: () => Parameters<RunChat>[0]) {
+export function chatRoute(chat: RunChat, readView: (url: string) => Parameters<RunChat>[0]) {
   let busy = false;
   return async (req: IncomingMessage, origin: string) => {
     if (req.headers.origin !== origin || req.headers["content-type"] !== "application/json") return { status: 403, body: { error: "Use the chat on the local dashboard." } };
@@ -27,7 +27,7 @@ export function chatRoute(chat: RunChat, readView: () => Parameters<RunChat>[0])
     try {
       const ask = await readQuestion(req).catch(() => undefined);
       if (ask === undefined) return { status: 400, body: { error: "Use a question of 1–500 characters and a short conversation." } };
-      return { status: 200, body: await chat(readView(), ask) };
+      return { status: 200, body: await chat(readView(req.url ?? ""), ask) };
     } catch {
       return { status: 502, body: { error: "OpenRouter could not answer. Check your key, model, or connection. You can still open the run log." } };
     } finally {

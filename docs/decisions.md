@@ -133,3 +133,13 @@ first pull request, then the Medic tries again on `<branch>-retry` with the fail
 issues. The same checks and gate apply, and a second failure is "needs a human". The retry is a workflow step,
 so a restart resumes it and cannot open a third pull request. Rejected: retrying a timeout (it says nothing
 about the code), and retrying other rejections (they are the Medic's own two tries).
+
+The dashboard has two pages and picks its own run. `/` is the live run: the one running now, otherwise
+the one active last, judged by the time stamps in the logs. `/brief` is the Morning brief for the last
+finished run, so it stays readable while a newer shift is going. A run is running when it has not recorded
+completion and was heard from in the last five minutes. `--run` pins both pages to one run. The brief and
+PDF need a completion record. Rejected: separate live and recording modes, which needed the run name typed
+in and left the page on an old run while a shift was going; one page holding both the live run and the
+brief, which buried the brief under the live console; a state file written by the dashboard, which would
+break its read-only rule when the logs already hold the last run's state; and file modification times,
+which a checkout changes.

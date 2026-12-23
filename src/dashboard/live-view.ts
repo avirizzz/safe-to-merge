@@ -16,18 +16,40 @@ function timer(ms: number | null, direction: "since" | "until", endpoint: number
   return `<span class="clock" role="timer"${endpoint === null ? "" : ` data-${direction}="${endpoint}"`}>${text}</span>`;
 }
 
-export function shiftHeader(v: View): string {
-  const { current, deadline, heartbeat, ended, endReason, total } = v.shift;
-  const currentJob = current === undefined ? "No job in progress" : `<code>${esc(displayText(current.id))}</code> <span>${current.kind === "fix" ? "Fix" : "Update check"}, attempt ${current.attempt}</span>`;
+const dateLabel = (ms: number) => {
+  const iso = new Date(ms).toISOString();
+  return `<time datetime="${iso}">${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC</time>`;
+};
+
+function runState(v: View): string {
+  const { deadline, heartbeat } = v.shift;
+  const lines = [
+    v.start === null ? "" : `Started ${dateLabel(v.start)}`,
+    heartbeat !== undefined ? `Last heartbeat ${timeLabel(heartbeat)}` : v.lastSeen === null ? "" : `Last activity ${dateLabel(v.lastSeen)}`,
+    deadline === null ? "" : `Deadline ${timeLabel(new Date(deadline).toISOString())}`,
+  ].filter(Boolean);
+  return `<header class="live-header"><div><h1>${v.live ? "Live run" : "Run stalled"}</h1><p class="run-id"><code>${esc(displayText(v.run))}</code>
+    <span class="tag ${v.live ? "fixed on-air" : "open"}">${v.live ? "Running" : "Not responding"}</span></p></div>
+    <p class="shift-health"><strong>${esc(v.health)}</strong>${lines.map((line) => `<br>${line}`).join("")}</p></header>`;
+}
+
+function clocks(v: View): string {
+  const { deadline } = v.shift;
   const progress = v.elapsed !== null && v.start !== null && deadline !== null && deadline > v.start
     ? `<progress aria-label="Shift time used" max="${deadline - v.start}" value="${Math.min(v.elapsed, deadline - v.start)}"></progress>` : "";
-  return `<header class="live-header"><div><h1>Shift console</h1><p class="run-id"><code>${esc(displayText(v.run))}</code>
-    <span class="tag${v.health === "Following shift logs" ? " fixed" : v.health === "No recent heartbeat" ? " open" : ""}">Live view</span></p></div>
-    <p class="shift-health"><strong>${esc(v.health)}</strong>${heartbeat === undefined ? "" : `<br>Last heartbeat ${timeLabel(heartbeat)}`}${deadline === null ? "" : `<br>Deadline ${timeLabel(new Date(deadline).toISOString())}`}</p></header>
-    <div class="shift-board"><div class="shift-clocks"><div><p>Elapsed</p>${timer(v.elapsed, "since", ended ? null : v.start)}</div>
-    <div><p>Time left</p>${timer(v.remaining, "until", ended ? null : deadline)}</div>${progress}</div>
-    <div class="shift-job"><h2>${current !== undefined && v.health === "No recent heartbeat" ? "Last logged job" : "Current job"}</h2><p>${currentJob}</p><p>${v.counts.jobs}${total === null ? "" : ` / ${total}`} jobs finished</p>
-    ${endReason === undefined ? "" : `<p>${esc(displayText(endReason))}</p>`}</div></div>`;
+  return `<div class="shift-clocks"><div><p>Elapsed</p>${timer(v.elapsed, "since", v.start)}</div>
+    <div><p>Time left</p>${timer(v.remaining, "until", deadline)}</div>${progress}</div>`;
+}
+
+export function shiftHeader(v: View): string {
+  const { current, total } = v.shift;
+  const heading = current !== undefined && !v.live ? "Last logged job" : "Current job";
+  const currentJob = current === undefined ? "<p>No job in progress</p>"
+    : `<p><code>${esc(displayText(current.id))}</code> <span>${current.kind === "fix" ? "Fix" : "Update check"}, attempt ${current.attempt}</span></p>`;
+  const finished = `${v.counts.jobs}${total === null ? "" : ` / ${total}`} ${v.counts.jobs === 1 && total === null ? "job" : "jobs"} finished`;
+  return `${runState(v)}
+    <div class="shift-board">${clocks(v)}
+    <div class="shift-job"><h2>${heading}</h2>${currentJob}<p>${finished}</p></div></div>`;
 }
 
 export function recentActions(v: View): string {

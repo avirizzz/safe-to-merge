@@ -9,6 +9,8 @@ import { chatPanel, chatToggle } from "./chat-view.ts";
 import type { ChatStatus } from "./chat-view.ts";
 
 type View = ReturnType<typeof snapshot>;
+// What the masthead needs to know beyond the run on screen: the two pages can show different runs.
+export type Site = { page: "live" | "brief"; live: boolean; brief: boolean };
 const unknown = "Not recorded";
 const utc = (iso: string) => `${esc(iso.slice(11, 19))} UTC`;
 
@@ -25,8 +27,9 @@ function links(run: string, evidence: Evidence[]): string {
   return `<ul class="proof">${evidence.map((p) => {
     const href = evidenceHref(run, p);
     const label = esc(displayText(p.label));
+    const target = href?.startsWith("/evidence/") === true ? `${href}?run=${encodeURIComponent(run)}` : href;
     const current = (p.kind === "code" || p.kind === "test") && href?.includes("/blob/main/") === true ? " (current source)" : "";
-    return `<li>${href === undefined ? `<span>${label}: ${esc(displayText(p.ref || unknown))}</span>` : `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}${current}</a>`}</li>`;
+    return `<li>${href === undefined ? `<span>${label}: ${esc(displayText(p.ref || unknown))}</span>` : `<a href="${esc(target ?? href)}" target="_blank" rel="noopener noreferrer">${label}${current}</a>`}</li>`;
   }).join("")}</ul>`;
 }
 
@@ -52,10 +55,9 @@ function morning(v: View): string {
   const checks = brief.check === undefined ? "" : links(v.run, brief.check.evidence);
   const tests = brief.tests === undefined || brief.testSummary === undefined ? "" : `<a href="#event-${brief.tests.id}">${esc(brief.testSummary)}</a>`;
   const updates = new Set(v.events.filter((e) => e.agent === "arsonist" && e.job.startsWith("update-") && (e.state === "done" || e.state === "failed")).map((e) => e.job)).size;
-  const title = v.mode === "live" ? "<h2>Morning brief</h2>" : "<h1>Morning brief</h1>";
-  return `${title}<p>Good morning. Here’s what the crew got done.</p><p class="verdict">${esc(brief.headline)}</p>
-    <p class="run-id"><code>${esc(displayText(v.run))}</code> <span class="tag">${v.mode === "live" ? "Shift ended" : "Recording"}</span></p>
-    ${v.mode === "recording" && v.shift.endReason !== undefined ? `<p>${esc(displayText(v.shift.endReason))}</p>` : ""}
+  return `<h1>Morning brief</h1><p>Good morning. Here’s what the crew got done.</p><p class="verdict">${esc(brief.headline)}</p>
+    <p class="run-id"><code>${esc(displayText(v.run))}</code> <span class="tag">Recording</span></p>
+    ${v.shift.endReason === undefined ? "" : `<p>${esc(displayText(v.shift.endReason))}</p>`}
     <p><a href="/technical-report.pdf" download>Download technical report (PDF)</a><br><small>Full run logs, source references, and saved verification evidence.</small></p>
     <div class="readout"><div><h2>What changed</h2>${brief.fixed.length > 0 ? titleList(brief.fixed) : `<p>${counts.fixes > 0 ? "A fix merged. See the run log for details." : "No fix merged."}</p>`}${merges}${updates === 0 ? "" : `<p>${updates} library update ${updates === 1 ? "check" : "checks"} finished.</p>`}</div>
     <div><h2>What still needs work</h2>${brief.open.length > 0 ? titleList(brief.open) : "<p>No proven open findings recorded.</p>"}${brief.needsReview ? `<p>${counts.rejected} rejected, ${counts.parked} parked.</p>` : ""}</div>
@@ -105,7 +107,7 @@ function agentCards(v: View): string {
     ${event === undefined ? "<p>No activity recorded.</p>" : `<p><a href="#event-${event.id}">${esc(logAction(event))}</a></p><dl><div><dt>${a.active ? "Current job" : "Last job"}</dt><dd><code>${esc(displayText(event.job))}</code></dd></div>
     <div><dt>Time on job</dt><dd>${duration(a.jobAge)}</dd></div>${a.location === undefined ? "" : `<div class="agent-source"><dt>Source location</dt><dd>${fileLink(a.location, event)}</dd></div>`}</dl>`}</div></article>`;
   });
-  if (v.mode === "live") agents.push(`<article class="agent${v.guardActive ? " is-active" : ""}">${crewIcon("guard")}<div class="agent-body"><header><h3>Guard</h3><span class="tag${v.guardActive ? " fixed" : ""}">${v.guardActive ? "Monitoring" : v.machine === null ? "Waiting" : "Last sample"}</span></header>
+  if (v.live || v.machine !== null) agents.push(`<article class="agent${v.guardActive ? " is-active" : ""}">${crewIcon("guard")}<div class="agent-body"><header><h3>Guard</h3><span class="tag${v.guardActive ? " fixed" : ""}">${v.guardActive ? "Monitoring" : v.machine === null ? "Waiting" : "Last sample"}</span></header>
     <p>${v.machine === null ? "No host sample recorded." : `Sampled host metrics at ${utc(v.machine.at)}.`}</p><a href="#machine">Machine telemetry</a></div></article>`);
   return agents.join("");
 }
@@ -141,22 +143,66 @@ function machine(v: View): string {
   ].join("")}</dl>`;
 }
 
-export function dashboardHtml(v: View, chat: ChatStatus = "off"): string {
-  const live = v.mode === "live";
+function lockedBrief(v: View): string {
+  const reason = v.run === "" ? "There is no run yet."
+    : v.ticking ? 'This run is still going. The brief appears here when it finishes. <a href="/">Watch it live</a>.'
+      : "This run has no completion record, so there is no morning brief. The run log and findings are available below.";
+  return `<h1>Morning brief</h1>${v.run === "" ? "" : `<p class="run-id"><code>${esc(displayText(v.run))}</code></p>`}<p role="status">${reason}</p>`;
+}
+
+const moment = (ms: number | null) => ms === null ? unknown : `${new Date(ms).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+
+function lastRun(v: View, site: Site): string {
+  const finished = v.shift.ended;
+  return `<section class="last-run"><h2>Last saved run</h2>
+    <p class="run-id"><code>${esc(displayText(v.run))}</code> <span class="tag ${finished ? "fixed" : "open"}">${finished ? "Finished" : "Not finished"}</span></p>
+    <dl class="metrics">${[
+      metric("Started", moment(v.start)), metric(finished ? "Finished" : "Last seen", moment(v.lastSeen)), metric("Ran for", duration(v.elapsed)),
+      metric("Jobs finished", v.counts.jobs), metric("Bugs proven", v.counts.bugs), metric("Fixes merged", v.counts.fixes),
+    ].join("")}</dl>
+    ${v.shift.endReason === undefined ? "" : `<p>${esc(displayText(v.shift.endReason))}</p>`}
+    ${finished ? "" : "<p>This run has no completion record, so there is no morning brief for it. Its findings and log are below.</p>"}
+    ${site.brief ? `<p><a class="cta" href="/brief">Open ${finished ? "" : "the last finished "}Morning brief</a></p>` : ""}</section>`;
+}
+
+function idle(v: View, site: Site): string {
+  const command = `npm run night -- --run ${new Date().toISOString().slice(0, 10)}-shift1 --hours 6`;
+  return `<header class="live-header"><div><h1>${v.run === "" ? "No run yet" : "No run is live"}</h1><p>Start a shift and this page switches to it by itself.</p></div>
+    <p class="shift-health"><strong>${esc(v.health)}</strong></p></header>
+    <pre class="command"><code>${command}</code></pre>${v.lastSeen === null ? "" : lastRun(v, site)}`;
+}
+
+function navigation(v: View, site: Site, sections: string[][]): string {
+  const here = (page: Site["page"]) => site.page === page ? ' aria-current="page"' : "";
+  const brief = site.brief || site.page === "brief" ? `<a class="nav-tab" href="/brief"${here("brief")}>Morning brief</a>`
+    : '<span class="nav-btn locked" aria-disabled="true" title="Available when the run finishes">Morning brief · locked</span>';
+  return `<a class="nav-tab${site.live ? " on-air" : ""}" href="/"${here("live")}>Live run</a>${brief}<span class="nav-sections">${sections.map(([id, label]) => `<a class="nav-btn" href="#${id}">${label}</a>`).join("")}</span>`;
+}
+
+export function dashboardHtml(v: View, chat: ChatStatus = "off", site: Site = { page: "live", live: v.ticking, brief: v.shift.ended }): string {
+  const running = site.page === "live" && v.ticking;
+  const panel = (id: string, title: string, body: string) => `<section id="${id}" data-refresh>${title === "" ? "" : `<h2>${title}</h2>`}${body}</section>`;
+  const detail = () => panel("findings", "Findings", findings(v)) + panel("timeline", "Run log", timeline(v));
+  const full = running || site.page === "brief";
+  // An unfinished run has no brief, so the live page is the only place its log can be read.
+  const unfinished = !full && !v.shift.ended && v.lastSeen !== null;
+  const sections = [
+    ...(running ? [["activity", "Activity"], ["changes", "Code changes"]] : []),
+    ...(full || unfinished ? [["findings", "Findings"], ["timeline", "Run log"]] : []),
+    ...(full ? [["crew", "Crew"]] : []),
+  ];
+  const lead = site.page === "brief" ? panel("brief", "", v.shift.ended ? morning(v) : lockedBrief(v))
+    : running ? `${panel("live", "", shiftHeader(v))}<div class="columns">${panel("activity", "Latest activity", recentActions(v))}${panel("changes", "Code changes", codeChanges(v))}</div>`
+      : panel("live", "", idle(v, site));
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MergeSafe | Night shift</title>
-<link rel="stylesheet" href="/dashboard.css">${live ? '<script src="/live.js" defer></script>' : ""}${chat !== "off" ? '<script src="/chat.js" defer></script>' : ""}</head><body>
-<header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>MergeSafe</a><nav id="page-nav" data-refresh aria-label="On this page">${live ? '<a class="nav-btn" href="#live">Live shift</a><a class="nav-btn" href="#changes">Code changes</a>' : ''}<a class="nav-btn" href="#findings">Findings</a>${v.shift.ended ? '<a class="nav-btn accent" href="#brief">Morning brief</a>' : '<span class="nav-btn locked" aria-disabled="true" title="Available when the run finishes">Morning brief · locked</span>'}<a class="nav-btn" href="#timeline">Run log</a><a class="nav-btn" href="#crew">Crew</a></nav>${chatToggle(chat)}</div></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MergeSafe | ${site.page === "brief" ? "Morning brief" : "Live run"}</title>
+<link rel="stylesheet" href="/dashboard.css"><script src="/live.js" defer></script>${chat !== "off" ? '<script src="/chat.js" defer></script>' : ""}</head><body data-run="${esc(v.run)}" data-state="${v.ticking ? "live" : "idle"}">
+<header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>MergeSafe</a><nav id="page-nav" data-refresh aria-label="Dashboard">${navigation(v, site, sections)}</nav>${chatToggle(chat)}</div></header>
 <main class="wrap"><p id="refresh-error" role="status"></p>
-<div class="layout"><div class="primary">
-${live ? `<section id="live" data-refresh>${shiftHeader(v)}</section>
-<div class="columns"><section id="activity" data-refresh><h2>Latest activity</h2>${recentActions(v)}</section>
-<section id="changes" data-refresh><h2>Code changes</h2>${codeChanges(v)}</section></div>` : ""}
-<section id="brief" data-refresh${!live && !v.shift.ended ? ' aria-labelledby="recording-title"' : ''}>${v.shift.ended ? morning(v) : `<div role="status">${live ? "" : `<h1 id="recording-title">Run recording</h1><p class="run-id"><code>${esc(displayText(v.run))}</code></p>`}<p>${live ? "The morning brief and PDF will be available when the run finishes." : "This recording has no completion record. The run log and findings are available below."}</p></div>`}</section>
-<section id="findings" data-refresh><h2>Findings</h2>${findings(v)}</section>
-<section id="timeline" data-refresh><h2>Run log</h2>${timeline(v)}</section>
-<section id="machine" data-refresh><h2>Machine</h2>${machine(v)}</section>
+<div class="layout${full ? "" : " solo"}"><div class="primary">
+${lead}
+${full || unfinished ? detail() : ""}${full ? panel("machine", "Machine", machine(v)) : ""}
 </div>
-<aside id="crew" class="crew-panel" data-refresh aria-label="Crew"><h2>The crew</h2><div class="crew-list">${agentCards(v)}</div></aside></div>
+${full ? `<aside id="crew" class="crew-panel" data-refresh aria-label="Crew"><h2>The crew</h2><div class="crew-list">${agentCards(v)}</div></aside>` : ""}</div>
 </main>${chatPanel(chat)}<footer class="wrap foot">This dashboard only reads run data. Closing it does not stop the crew.</footer></body></html>`;
 }

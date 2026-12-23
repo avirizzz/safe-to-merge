@@ -1,7 +1,7 @@
 import { isProven } from "../workflow/event-log.ts";
 import type { Evidence, LoggedEvent } from "../workflow/event-log.ts";
 
-const QUIET_MS = 5 * 60_000;
+export const QUIET_MS = 5 * 60_000;
 const crew = ["arsonist", "investigator", "medic", "fire-marshal", "reporter"];
 type CurrentJob = { id: string; kind: string; attempt: number; at: string };
 const time = (s: string | undefined): number | null => {
@@ -125,15 +125,20 @@ export function findingsOf(events: LoggedEvent[]) {
   return [...findings.values()];
 }
 
-export function snapshot(run: string, mode: "live" | "recording", events: LoggedEvent[], shiftLog: string, guardLog: string, now = Date.now(), legacyJobComplete = false) {
+export function snapshot(run: string, events: LoggedEvent[], shiftLog: string, guardLog: string, now = Date.now(), jobComplete = false) {
   const shift = shiftMetadata(shiftLog, run);
   const start = time(shift.start ?? events[0]?.at);
   const observed = Math.max(time(events.at(-1)?.at) ?? -Infinity, time(shift.heartbeat) ?? -Infinity);
   const lastSeen = time(shift.end) ?? (Number.isFinite(observed) ? observed : null);
-  const clock = mode === "live" && shift.end === undefined ? now : lastSeen;
   const deadline = time(shift.deadline);
-  const fresh = (time(shift.heartbeat) ?? lastSeen ?? -Infinity) > now - QUIET_MS;
-  const ended = shift.end !== undefined || (mode === "recording" && shiftLog === "" && legacyJobComplete);
+  const heard = time(shift.heartbeat) ?? lastSeen ?? -Infinity;
+  // Stamps far in the future are copied or made-up logs, not a crew that is running now.
+  const fresh = heard > now - QUIET_MS && heard < now + QUIET_MS;
+  const ended = shift.end !== undefined || (shiftLog === "" && jobComplete);
+  const live = fresh && !ended;
+  // A silent shift can still resume until its deadline, so its clocks keep running until then.
+  const ticking = !ended && (fresh || (deadline !== null && now < deadline));
+  const clock = ticking ? now : lastSeen;
   const machine = machineSample(guardLog);
   const latest = new Map<string, LoggedEvent>();
   const jobStarts = new Map<string, string>();
@@ -154,10 +159,10 @@ export function snapshot(run: string, mode: "live" | "recording", events: Logged
     return usage ? (sum ?? 0) + Number(usage[1]) : sum;
   }, null as number | null);
   return {
-    run, mode, events, start, clock, findings, restarts: shift.restarts, machine,
+    run, live, ticking, lastSeen, events, start, clock, findings, restarts: shift.restarts, machine,
     shift: { deadline, heartbeat: shift.heartbeat, ended, endReason: shift.endReason, current: shift.current, total: shift.total, log: shiftLog, guardLog },
-    guardActive: mode === "live" && fresh && !ended && (time(machine?.at) ?? -Infinity) > now - QUIET_MS,
-    health: mode === "recording" ? "Saved evidence" : ended ? "Shift ended" : fresh ? "Following shift logs" : lastSeen === null ? "Waiting for shift activity" : "No recent heartbeat",
+    guardActive: live && (time(machine?.at) ?? -Infinity) > now - QUIET_MS,
+    health: ended ? "Run finished" : live ? "Following shift logs" : lastSeen === null ? "Waiting for shift activity" : shiftLog === "" ? "Not finished" : "No recent heartbeat",
     elapsed: start === null || clock === null ? null : Math.max(0, clock - start),
     remaining: deadline === null || clock === null ? null : shift.end === undefined ? Math.max(0, deadline - clock) : 0,
     counts: { jobs: shift.start !== undefined ? statuses.length : (fixes + rejections + parks || (events.some((e) => e.agent === "arsonist" && e.message.startsWith("Finished:")) ? 1 : 0)), bugs: findings.filter((f) => f.proven).length, fixes, rejected: rejections, parked: parks },
@@ -168,9 +173,11 @@ export function snapshot(run: string, mode: "live" | "recording", events: Logged
       const age = at === null || clock === null ? null : Math.max(0, clock - at);
       const running = event?.state === "started" || event?.state === "working";
       const current = shift.current;
-      const onCurrent = current !== undefined && event !== undefined && event.at >= current.at && (event.job === current.id || (current.id === "refund" && event.job === "refunds"));
-      const active = mode === "live" && running && onCurrent && fresh && age !== null && age < QUIET_MS;
-      const state = event === undefined ? "not seen" : mode === "live" && !ended && age !== null && age >= QUIET_MS ? "quiet" : running && !active ? "last seen" : event.state;
+      // A single job writes no shift log, so only its newest event can show who is working.
+      const onCurrent = shiftLog === "" ? event !== undefined && event.id === events.at(-1)?.id
+        : current !== undefined && event !== undefined && event.at >= current.at && (event.job === current.id || (current.id === "refund" && event.job === "refunds"));
+      const active = live && running && onCurrent && age !== null && age < QUIET_MS;
+      const state = event === undefined ? "not seen" : ticking && age !== null && age >= QUIET_MS ? "quiet" : running && !active ? "last seen" : event.state;
       const since = time(jobStarts.get(name));
       const until = active ? clock : at;
       const jobAge = since === null || until === null ? null : Math.max(0, until - since);

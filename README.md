@@ -42,8 +42,8 @@ so every other library says "tests pass, behaviour not checked".
 | Fire Marshal | Code | Checks commit order, that no test was deleted, skipped or weakened, no longer sleeps, no edit outside the job, all tests, the drills again, and the SonarQube gate on the exact commit. Merges only on a pass. If the gate fails, it closes the pull request and the job gets one more attempt on a new branch, with the failed conditions given to the Medic. A gate that times out is not retried. |
 | Update checks | Code | Runs the tests (and the drills where one exists) on the old and the new release in a clone with its own `npm ci`, then names the first release that changes anything. Costs nothing. |
 | Guard | Code | Every 30 seconds logs disk, memory, load and battery to `runs/<run>/guard.log`. It only logs. |
-| Reporter | Omega agent on `OMEGA_MODEL` | Writes the summary at the top of the report from the saved results only, after each new fix and at the end of the shift. Counts, verdicts and proof links stay code. |
-| Report | Code | Writes `runs/<run>/report.html` from the saved results after every job. |
+| Reporter | Omega agent on `OMEGA_MODEL` | Writes the summary at the top of the report from the saved results only, once, when the shift ends. Counts, verdicts and proof links stay code. |
+| Report | Code | Rebuilds `runs/<run>/report.html` from the saved results after every job. The Reporter's summary is added when the shift ends. |
 
 New shifts use current SonarQube issues, security first, and the ten library update checks. The
 stand-alone refund drill is not queued. Model jobs and update checks take turns. Model jobs stop at
@@ -59,7 +59,7 @@ With Node 22.18+ from this checkout:
 npm run dashboard -- --run 2026-12-23-trial2
 ```
 
-Open [127.0.0.1:4173](http://127.0.0.1:4173/). The page is labeled **Recording**. It needs no
+Open [127.0.0.1:4173/brief](http://127.0.0.1:4173/brief). `--run` pins the page to that saved run, labeled **Recording**. It needs no
 `.env`, target checkout, or running crew. Use `--port 4174` if the default port is busy.
 
 1. Start with the **Morning brief**: what changed, what is still open, and how the crew checked it.
@@ -90,18 +90,26 @@ without `--chat` keeps the dashboard offline and requires no credentials.
 ### Watch a shift
 
 ```sh
-npm run dashboard -- --live --run 2026-12-23-shift1 --chat --port 4174
+npm run dashboard -- --port 4174
 ```
 
-Use the same `--run` name as the crew, in a separate terminal in the same checkout. The
-**Shift console** can open before the shift starts. It shows the elapsed time, saved deadline,
-current job and attempt, agent activity, recent actions, and Guard telemetry. Source links
-use the logged commit when available; otherwise they are labeled current source. **Code changes**
-links to recorded commits and PR diffs, not uncommitted edits in worktrees.
+Start it in a separate terminal in the same checkout as the crew, before or after the crew.
+Without `--run` it follows the run that is going now, and switches by itself when a new one
+starts. The dashboard has two pages. **Live run** (`/`) shows the run that is going now. When nothing is
+running it shows the last saved run: whether it finished, when it started and ended, and how long
+it ran. That comes from the saved logs, so it survives a restart. **Morning brief** (`/brief`) is
+the developer brief for the last finished run, and stays open while a newer run is going.
 
-The console refreshes every two seconds. The morning brief and technical PDF appear only after
-run finalization, not just when the timer reaches zero. The console does not start the shift, and
-stopping it does not stop the crew. Leave out `--chat` to run without OpenRouter.
+A live run shows the elapsed time, saved deadline, current job and attempt, agent activity,
+recent actions, and Guard telemetry. Source links use the logged commit when available;
+otherwise they are labeled current source. **Code changes** links to recorded commits and PR
+diffs, not uncommitted edits in worktrees.
+
+Both pages refresh every two seconds. The Morning brief and technical PDF appear only after
+a run records completion: the shift's `shift ends:` line, or `summary.json` for a single job.
+A timer reaching zero or a crew that stopped partway does not unlock them. The dashboard does
+not start the crew, and stopping it does not stop the crew. Add `--no-chat` to run without
+OpenRouter.
 
 ## Run the crew
 

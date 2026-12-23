@@ -243,4 +243,20 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   tokens and cost, count against the shift budget, and are skipped if the model fails. A failed gate closes
   the pull request and gives Tirion the failed conditions and open issues on a `-retry` branch. A second failure
   is marked "needs a human". A gate timeout is not retried.
-- **Checked:** see the commits of this branch for the test run.
+- **Checked:** PR #9 passed CI and the SonarQube gate with 148 tests. Tagged `shift-1` at `6555c6f`. One real
+  Omega call with a fixed prompt confirmed `OMEGA_MODEL` answers and its cost is read ($0.000003). The gate retry
+  and the Investigator have only run against scripted models, not a real job.
+
+## Session 7: dashboard follows the latest run
+
+- **Session ID:** `sess_9f83f60e37e2827c` (continued).
+- **Date and time:** 2026-12-23, after the `shift-1` tag.
+- **Model:** `claude-sonnet-5-5` in Tirion. No night shift was started.
+- **Asked:** commit and push the dashboard work done since `shift-1`, and get ready for the final run.
+- **Built:** `0ecd040`. The dashboard no longer needs `--live` or a run name. `/` is the live run, or the last
+  saved run when nothing is running, and `/brief` is the Morning brief for the last finished run. The brief and
+  PDF unlock only on a completion record. Chat docks beside the page on wide screens.
+- **Checked:** `npm run check` passed 152 tests on a copy beside the CI-pinned target, because the local target
+  is past the refund fix that three tests look for. The crew code (`src/agents`, `src/workflow`, `src/report`,
+  `src/drills`, lockfiles) is identical to `shift-1`.
+- **Known gap:** the live pages have only been checked against fixtures, never a real shift.
