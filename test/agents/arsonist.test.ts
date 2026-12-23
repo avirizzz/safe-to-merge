@@ -15,7 +15,7 @@ after(() => rmSync(runsDir, { recursive: true, force: true }));
 test("detects the refund bug: a refused refund is reported as SUCCESS", { skip }, async () => {
   const report = await runArsonist({ date: "2026-12-23", runsDir, conditions: ["ok", "error"] });
   const invented = report.findings.filter((f) => f.check === "invented_refund");
-  assert.deepEqual(invented.map((f) => f.condition), ["error"]);
+  assert.deepEqual(invented.map((f) => f.conditions), [["error"]]);
 
   const failed = readEvents(report.eventsPath).filter((e) => e.state === "failed");
   assert.equal(failed.length, 1);
