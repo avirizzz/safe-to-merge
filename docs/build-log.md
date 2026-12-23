@@ -228,3 +228,5 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   saved deadline, current job and crew status, Guard telemetry, and links to logged source and diffs.
 - **Checked:** the dashboard tests cover active, quiet, and ended states. A local browser check
   verified the ticking clock, phone layout, chat citation jump, and full log disclosure.
+- **SonarCloud:** PR #8 flagged implicit string sorting (`typescript:S2871`). The console now
+  compares parsed timestamps to find the last activity.

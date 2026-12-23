@@ -126,7 +126,8 @@ export function findingsOf(events: LoggedEvent[]) {
 export function snapshot(run: string, mode: "live" | "recording", events: LoggedEvent[], shiftLog: string, guardLog: string, now = Date.now()) {
   const shift = shiftMetadata(shiftLog, run);
   const start = time(shift.start ?? events[0]?.at);
-  const lastSeen = time(shift.end ?? [events.at(-1)?.at, shift.heartbeat].filter((at) => at !== undefined).sort().at(-1));
+  const observed = Math.max(time(events.at(-1)?.at) ?? -Infinity, time(shift.heartbeat) ?? -Infinity);
+  const lastSeen = time(shift.end) ?? (Number.isFinite(observed) ? observed : null);
   const clock = mode === "live" && shift.end === undefined ? now : lastSeen;
   const deadline = time(shift.deadline);
   const fresh = (time(shift.heartbeat) ?? lastSeen ?? -Infinity) > now - QUIET_MS;

@@ -66,6 +66,8 @@ test("current attempt, active agent and host monitoring follow fresh shift evide
   assert.equal(active.counts.jobs, 0);
   assert.deepEqual(active.agents.filter((a) => a.active).map((a) => a.name), ["arsonist"]);
   assert.equal(active.guardActive, true);
+  assert.equal(snapshot(run, "recording", recent, log, guard, now).clock, Date.parse("2026-12-23T09:04:59.000Z"));
+  assert.equal(snapshot(run, "recording", recent, log.split("\n").slice(0, -1).join("\n"), guard, now).clock, Date.parse(recent[1]?.at ?? ""));
   const quiet = snapshot(run, "live", recent, log, guard, now + 5 * 60_000);
   assert.ok(quiet.agents.every((a) => !a.active));
   assert.equal(quiet.guardActive, false);
