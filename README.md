@@ -57,8 +57,9 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). The page is labeled **Recording**
    One PR fixed both refund-ID findings. The five-second timeout was not fixed by that job.
 2. In **Findings**, open the refused-refund drill and its passing rerun. The brief links to the
    checked commit, SonarQube gate and merged target PR.
-3. In **Run log**, read entries oldest first. Open a full entry for the original message and
-   evidence. Trial 2 cost **$0.005252** and did not record Guard data or a shift deadline.
+3. In **Run log**, read the technical summaries oldest first. Choose **look at the more boring ahh stuff**
+   for the full log entries. The dashboard normalizes display wording without changing the saved logs.
+   Trial 2 cost **$0.005252** and did not record Guard data or a shift deadline.
 
 ### Ask about the run (optional)
 
@@ -66,7 +67,8 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). The page is labeled **Recording**
 npm run dashboard -- --run 2026-12-23-trial2 --chat
 ```
 
-Open **Ask about this run** below the brief, click **Summarize this run**, or type a follow-up.
+Open **Run chat** in the header, click **Summarize this run**, or type a follow-up. The sidebar is
+available from every section of the recording and the live console.
 Chat uses the repo’s `OPENROUTER_API_KEY` from the environment or `.env`; set
 `DASHBOARD_CHAT_MODEL` to pick a different model from the configured `OMEGA_MODEL` (or
 `TIRION_NIGHT_MODEL` if `OMEGA_MODEL` is absent). It uses [OpenRouter chat completions](https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion).
@@ -74,9 +76,20 @@ Only a submitted question sends selected scrubbed events and recent chat to the 
 Answers can cost money and may be wrong; open the linked log entries to check them. Running
 without `--chat` keeps the dashboard offline and requires no credentials.
 
-`npm run dashboard -- --live --run 2026-12-23-shift1` follows a real shift’s logs every two
-seconds. Run the dashboard in a separate terminal in the checkout that can read those logs.
-It does not start the shift, and stopping the dashboard does not stop the crew.
+### Watch a shift
+
+```sh
+npm run dashboard -- --live --run 2026-12-23-shift1 --chat --port 4174
+```
+
+Use the same `--run` name as the crew, in a separate terminal in the same checkout. The
+**Shift console** can open before the shift starts. It shows the elapsed time, saved deadline,
+current job and attempt, agent activity, recent actions, and Guard telemetry. Source links
+use the logged commit when available; otherwise they are labeled current source. **Code changes**
+links to recorded commits and PR diffs, not uncommitted edits in worktrees.
+
+The console refreshes every two seconds. It does not start the shift, and stopping it does not
+stop the crew. Leave out `--chat` to run without OpenRouter.
 
 ## Run the crew
 

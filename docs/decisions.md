@@ -107,3 +107,9 @@ The morning brief is always computed locally from the logs. Opt-in OpenRouter ch
 no startup request, no tools, no raw artifact files, and no chat written to disk. Answers use
 log entry IDs validated against the selected evidence. Rejected: generating the only copy of
 the brief with a model or giving chat the crew's permissions.
+
+The live console shows the active job only when there is a logged start. It matches fresh agent
+activity to that job attempt and uses the logged deadline across restarts. Source locations link
+to a logged commit when available, otherwise to labeled current source. Code changes open logged
+commits or pull request diffs. Rejected: reading arbitrary files or uncommitted diffs from the
+crew’s worktrees, or using browser-open time as the start of the shift.

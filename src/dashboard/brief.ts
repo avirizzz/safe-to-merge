@@ -8,7 +8,7 @@ type Finding = View["findings"][number];
 const refundFindings = [
   ["A refused refund is reported as SUCCESS", "Provider refusal returned SUCCESS", "refundOneTimePayment returned SUCCESS with a refund ID even though the provider issued no refund.", "The failure, connection, and invalid-response checks passed on the merged commit."],
   ["The refund was issued but the app saved", "Lost response saved the wrong refund ID", "The provider issued a refund, but its response was lost. The ID stored by the app did not match the provider’s ID.", "The lost-response check verified that the saved ID matches the provider’s refund ID."],
-  ["An outside call is still running after 5 seconds", "Payment call exceeded 5 s", "The provider call was still pending when the check stopped it after 5,005 ms.", ""],
+  ["An outside call is still running after 5 seconds", "Payment call exceeded 5 s", "The provider call was still pending at the 5-second limit.", ""],
 ] as const;
 
 export function findingBrief(finding: Finding) {

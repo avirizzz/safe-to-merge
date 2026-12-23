@@ -1,4 +1,14 @@
-/* global document, DOMParser, fetch, setTimeout */
+/* global document, DOMParser, fetch, setTimeout, setInterval */
+
+function tick() {
+  const now = Date.now();
+  for (const timer of document.querySelectorAll("[data-since], [data-until]")) {
+    const since = timer.dataset.since;
+    const ms = since === undefined ? Number(timer.dataset.until) - now : now - Number(since);
+    const s = Math.max(0, Math.floor(ms / 1000));
+    timer.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  }
+}
 
 async function refresh() {
   const error = document.getElementById("refresh-error");
@@ -12,8 +22,13 @@ async function refresh() {
       for (const detail of panel.querySelectorAll("details[open]")) {
         next.getElementById(detail.id)?.setAttribute("open", "");
       }
-      if (!panel.isEqualNode(replacement)) panel.replaceWith(replacement);
+      if (!panel.isEqualNode(replacement)) {
+        const positions = Array.from(panel.querySelectorAll("[data-keep-scroll]"), (node) => [node.id, node.scrollLeft, node.scrollTop]);
+        panel.replaceWith(replacement);
+        for (const [id, left, top] of positions) document.getElementById(id)?.scrollTo(left, top);
+      }
     }
+    tick();
     if (error.textContent !== "") error.textContent = "";
   } catch {
     error.textContent = "Couldn’t refresh the run. Showing the last loaded view; retrying in two seconds.";
@@ -22,4 +37,6 @@ async function refresh() {
   }
 }
 
+tick();
+setInterval(tick, 1000);
 setTimeout(refresh, 2000);

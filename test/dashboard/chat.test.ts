@@ -27,6 +27,21 @@ test("sends selected events and follow-up context; only cites supplied IDs", asy
   assert.deepEqual(await answer(view, ask), { text: "The call timed out [event 11].", citations: [11, 37] });
 });
 
+test("live chat uses current agent state and file locations, not only morning outcomes", async () => {
+  const start = `2026-12-23T08:00:00.000Z started run ${run}: 6 hours, deadline 2026-12-23T14:00:00.000Z, budget $2, spent so far $0.000000`;
+  const log = `${start}\n2026-12-23T08:16:38.000Z job refund (fix) starts, attempt 1\n2026-12-23T08:17:19.000Z heartbeat: 0 of 11 jobs finished`;
+  const events = readEvents(`runs/${run}/events.jsonl`).slice(0, 21);
+  const view = snapshot(run, "live", events, log, "", Date.parse("2026-12-23T08:18:00.000Z"));
+  const chat = createOpenRouterChat("unit-key", "example/model", async (_url, request) => {
+    const sent = JSON.parse(String(request?.body)) as { messages: { content: string }[] };
+    const context = JSON.parse(sent.messages[1]?.content.replace(/^Run evidence: /, "") ?? "") as { shift: { agents: unknown[] }; events: { file?: string }[] };
+    assert.ok(context.shift.agents.some((agent) => JSON.stringify(agent) === JSON.stringify({ agent: "fire-marshal", state: "active", lastEventId: 21 })));
+    assert.ok(context.events.some((event) => event.file === "src/services/payments/razorpay.js"));
+    return Response.json({ choices: [{ message: { content: '{"answer":"The quality check is in progress.","eventIds":[21]}' } }] });
+  });
+  assert.deepEqual(await chat(view, { question: "Who is working now?", history: [] }), { text: "The quality check is in progress.", citations: [21] });
+});
+
 test("refuses malformed chat input and does not call the model for an empty run", async () => {
   assert.equal(parseAsk({ question: "x".repeat(501) }), undefined);
   assert.equal(parseAsk({ question: "   " }), undefined);

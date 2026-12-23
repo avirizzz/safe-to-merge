@@ -39,6 +39,28 @@ test("live renders an empty state, polls, and escapes log text before displaying
   assert.doesNotMatch(html, /<b>test event<\/b>|fake event/);
 });
 
+test("the shift console leads with timers, crew, activity and logged diffs", () => {
+  const events = readEvents(`runs/${run}/events.jsonl`).slice(0, 21);
+  const shift = [
+    `2026-12-23T08:00:00.000Z started run ${run}: 6 hours, deadline 2026-12-23T14:00:00.000Z, budget $2, spent so far $0.000000`,
+    "2026-12-23T08:16:38.000Z job refund (fix) starts, attempt 1",
+    "2026-12-23T08:17:19.000Z heartbeat: 0 of 11 jobs finished",
+  ].join("\n");
+  const now = Date.parse("2026-12-23T08:18:00.000Z");
+  const html = dashboardHtml(snapshot(run, "live", events, shift, "", now), "enabled");
+  assert.ok(html.indexOf("<h1>Shift console</h1>") < html.indexOf("<h2>Morning brief</h2>"));
+  assert.match(html, /data-until="\d+">05:42:00/);
+  assert.match(html, /<h3>Fire Marshal<\/h3><span class="tag fixed">Active/);
+  assert.match(html, /<h3>Guard<\/h3>/);
+  assert.match(html, /0 \/ 11 jobs finished/);
+  assert.match(html, /\/pull\/1\/files"[^>]*>fix pull request \(PR diff\)/);
+  assert.match(html, /\/blob\/fd4e5d4[0-9a-f]+\/src\/services\/payments\/razorpay\.js/);
+  assert.match(html, /id="log-shift\.log"/);
+  const done = dashboardHtml(snapshot(run, "live", events, `${shift}\n2026-12-23T08:19:00.000Z shift ends: every job is finished`, "", now + 90_000));
+  assert.match(done, /Shift ended/);
+  assert.doesNotMatch(done, /data-(?:until|since)=/);
+});
+
 test("chat is reachable from the masthead and stays outside live refresh panels", () => {
   const view = snapshot(run, "live", [], "", "");
   const html = dashboardHtml(view, "enabled");
