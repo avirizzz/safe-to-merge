@@ -3,7 +3,11 @@
 Your tests say the update is fine. Our night crew checks whether that's true.
 
 Started 23 December 2026 for the WeMakeDevs Night Shift hackathon.
-**Status:** set up, nothing built yet. The plan is in [SPEC.md](SPEC.md).
+**Status:** milestone 1 works (tag `v0.1.0`). A fake Razorpay server, an event log and the
+Arsonist run the target's refund call under six conditions, and code decides pass or fail.
+It detects the refund bug: a refused refund is reported as SUCCESS with a made-up refund id.
+The Medic, Fire Marshal, saved progress, queues and dashboard are not built yet.
+The plan is in [SPEC.md](SPEC.md). Run `npm run check` to test and `npm run arsonist` to drill.
 
 The crew practises on [payzorray-target](https://github.com/avirizzz/payzorray-target),
 a copy of an app built before the hackathon. It contains real bugs, plus 22 planted on

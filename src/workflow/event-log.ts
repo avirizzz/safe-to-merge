@@ -52,11 +52,12 @@ export function isProven(event: Pick<LoggedEvent, "evidence">): boolean {
   return event.evidence.length > 0;
 }
 
-const RUN_DATE = /^\d{4}-\d{2}-\d{2}$/;
+// A date, then an optional lower-case name, so a trial or a shift gets its own folder.
+const RUN_DATE = /^\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+)*$/;
 
 // The date comes from the command line, so it is checked before it becomes part of a path.
 export function runDir(runsDir: string, date: string): string {
-  if (!RUN_DATE.test(date)) throw new Error("The run date must look like 2026-12-23");
+  if (!RUN_DATE.test(date)) throw new Error("The run date must look like 2026-12-23 or 2026-12-23-name");
   return join(runsDir, date);
 }
 

@@ -1,12 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { checkRefundDrill } from "../drills/checks.ts";
-import type { Finding } from "../drills/checks.ts";
+import { checkRefundDrill, groupFindings } from "../drills/checks.ts";
+import type { Finding, GroupedFinding } from "../drills/checks.ts";
 import type { Condition } from "../drills/fake-razorpay.ts";
 import { defaultTargetDir, runDrill } from "../drills/run-drill.ts";
 import type { DrillCall } from "../drills/run-drill.ts";
 import { eventsPath, openEventLog, runDir } from "../workflow/event-log.ts";
-import type { Evidence } from "../workflow/event-log.ts";
+import type { EventLog, Evidence } from "../workflow/event-log.ts";
 
 const AGENT = "arsonist";
 const JOB = "refunds";
@@ -21,12 +21,16 @@ export interface ArsonistOptions {
   runsDir: string;
   targetDir?: string;
   conditions?: Condition[];
+  // Names the saved drills, so the run after a fix does not overwrite the run before it.
+  phase?: string;
+  // One log per run, so ids stay in order when other agents write to it too.
+  log?: EventLog;
   now?: () => Date;
 }
 
 export interface ArsonistReport {
   drills: number;
-  findings: Finding[];
+  findings: GroupedFinding[];
   eventsPath: string;
 }
 
@@ -41,31 +45,36 @@ export async function runArsonist(options: ArsonistOptions): Promise<ArsonistRep
   const conditions = options.conditions ?? ALL_CONDITIONS;
   const drillDir = join(runDir(options.runsDir, options.date), "drills");
   mkdirSync(drillDir, { recursive: true });
-  const log = openEventLog(eventsPath(options.runsDir, options.date), options.now);
+  const log = options.log ?? openEventLog(eventsPath(options.runsDir, options.date), options.now);
   const line = findLine(targetDir, /async function refundOneTimePayment/);
   const codeEvidence: Evidence = { kind: "code", label: "refundOneTimePayment", ref: line === undefined ? TARGET_FILE : `${TARGET_FILE}:${line}` };
   const location = { file: TARGET_FILE, ...(line === undefined ? {} : { line }) };
 
   log.append({ agent: AGENT, job: JOB, state: "started", message: `Drilling ${REFUND_CALL.name} under ${conditions.length} conditions` });
-  const findings: Finding[] = [];
+  const found: Finding[] = [];
   const saved: Evidence[] = [];
+  const drillEvidenceBy = new Map<string, Evidence>();
 
   for (const condition of conditions) {
     log.append({ agent: AGENT, job: JOB, state: "working", message: `Running condition ${condition}`, ...location });
     const drill = await runDrill({ condition, call: REFUND_CALL, targetDir });
-    const file = join(drillDir, `refund-${condition}.json`);
+    const file = join(drillDir, `${options.phase === undefined ? "" : `${options.phase}-`}refund-${condition}.json`);
     writeFileSync(file, `${JSON.stringify(drill, null, 2)}\n`);
     const drillEvidence: Evidence = { kind: "drill", label: `refund drill, ${condition}`, ref: relative(resolve("."), file) };
     saved.push(drillEvidence);
+    drillEvidenceBy.set(condition, drillEvidence);
 
-    const found = checkRefundDrill(drill);
-    findings.push(...found);
-    if (found.length === 0) {
+    const here = checkRefundDrill(drill);
+    found.push(...here);
+    if (here.length === 0) {
       log.append({ agent: AGENT, job: JOB, state: "done", message: `Condition ${condition}: no findings`, ...location, evidence: [drillEvidence] });
     }
-    for (const finding of found) {
-      log.append({ agent: AGENT, job: JOB, state: "failed", message: `${finding.title}. ${finding.detail}`, ...location, evidence: [drillEvidence, codeEvidence] });
-    }
+  }
+
+  const findings = groupFindings(found);
+  for (const finding of findings) {
+    const proof = finding.conditions.flatMap((c) => drillEvidenceBy.get(c) ?? []);
+    log.append({ agent: AGENT, job: JOB, state: "failed", message: `${finding.title}. Shown under: ${finding.conditions.join(", ")}. ${finding.detail}`, ...location, evidence: [...proof, codeEvidence] });
   }
 
   log.append({ agent: AGENT, job: JOB, state: "done", message: `Finished: ${findings.length} finding(s) in ${conditions.length} drills`, evidence: saved });

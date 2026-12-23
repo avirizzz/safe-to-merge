@@ -60,9 +60,9 @@ The commit that adds this log and later ones carry the trailer too.
 |---|---|---|
 | Lint rejected `require()` in the CommonJS drill harness | `npm run check` | Turned `no-require-imports` off for `*.cjs` only (`fac11c2`) |
 | The phone scrubber rewrote `runs/2026-12-23/...` to `runs/[phone]/...`, breaking evidence links | Reading the first saved Arsonist run | Phone pattern needs 10+ digits, with a test (`18d5faa`) |
-| A kill during a write left a partial last line, and `openEventLog` and `readEvents` crashed | Review by the user | Drop only an unfinished last line and continue the ids; a broken line elsewhere is an error (`77e7335`) |
-| `scrub()` broke long ids in URLs, such as `.../actions/runs/20412345678` | Review by the user | URLs are skipped, evidence refs and the `file` field only lose keys and emails (`77e7335`) |
-| `gsk_` keys, SonarQube tokens and the `file` field were not scrubbed | Review by the user | Added to the scrubber, with tests (`77e7335`) |
+| A kill during a write left a partial last line, and `openEventLog` and `readEvents` crashed | Claude's code review | Drop only an unfinished last line and continue the ids; a broken line elsewhere is an error (`77e7335`) |
+| `scrub()` broke long ids in URLs, such as `.../actions/runs/20412345678` | Claude's code review | URLs are skipped, evidence refs and the `file` field only lose keys and emails (`77e7335`) |
+| `gsk_` keys, SonarQube tokens and the `file` field were not scrubbed | Claude's code review | Added to the scrubber, with tests (`77e7335`) |
 | Refused refund reported as SUCCESS with a made-up id (a real bug in the target, not ours) | The Arsonist | Detected only. The fix is milestone 2 |
 
 Each event-log fix has a test that was run and seen to fail before the fix.
@@ -85,3 +85,46 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
 - Pushes to `main` waited for the user's approval; the setup commit reached `main` after it.
 - The drill tests that run the real target skip themselves where `../payzorray-target` is missing,
   as on GitHub Actions. See `docs/decisions.md`.
+
+## Session 2: milestone 2 (the refund bug end to end)
+
+- **Session ID:** `sess_9f83f60e37e2827c` (the same Tirion session as above, continued after pull
+  request #1 was merged)
+- **Date and time:** 2026-12-23, from about 13:00 (+0530)
+- **Model:** `claude-sonnet-5-5` (Claude, interactive Tirion). The night model on OpenRouter is used
+  only for the one trial call and the one real run, and their tokens and cost are logged below.
+- **Asked:** tag `v0.1.0`; branch for milestone 2; install `@future-agi/omega-core`; run the
+  Arsonist, Medic and Fire Marshal as Omega workflow steps with saved progress; test the night
+  profile with one tiny headless call; fix the refund bug on a branch of `payzorray-target`; and,
+  as small commits, the README, one finding per bug, CI that checks out the target, the
+  SonarQube issue queue in the spec, and this log.
+- **Built so far:** `v0.1.0` tagged on the merge commit `60fb866`; `@future-agi/omega-core` 1.9.0
+  installed with `--ignore-scripts`; one finding per bug that lists its conditions, with
+  `lost_reply` worded as "the refund was issued but the app saved a made-up refund id"; CI that
+  checks out `avirizzz/payzorray-target` beside this repo so the drill tests run.
+- **Commits (branch `feat/medic-job`, all with the trailer):** `9b5bddf` chore: add omega-core
+  1.9.0; `5b8885a` docs: say what works in the readme; `87e30e3` feat: one finding per bug with
+  its conditions; `7aed677` ci: check out payzorray-target so drill tests run; `ccf0e33` docs: add
+  sonarqube issue queue to the spec.
+- **Built since:** `docs/plan-milestone-2.md`; named run folders and a `phase` for drills before
+  and after a fix; the Tirion runner (night settings check, headless call, tokens and cost); the
+  Medic (failing test first, then the fix, two tries each, then "needs a human"); the Fire Marshal
+  (commit order, diff rules, full tests, repeated drills, SonarQube gate on the exact commit); the
+  GitHub and SonarQube publisher (branches only, merge pinned to the checked commit); the refund
+  job as an Omega workflow (`npm run job -- <run name>`) with `FileWorkflowRunStore` and
+  `createWorkflowCheckpointer`. Tests use a fake model. A kill test of the Omega checkpointer showed
+  that steps a and b did not run again after a restart at step c.
+- **Night profile test:** one headless call with `openrouter-night` and
+  `deepseek/deepseek-v4.1-flash-1214` returned "OK": 12,712 input and 18 output tokens, $0.001784.
+- **Commits (more):** `915a8a8` docs: plan milestone 2; `6aad64f` feat: named run folders and drill
+  phases; `47c23d3` feat: add tirion runner with night profile checks; `6dc4499` feat: add medic
+  that writes the failing test first; `e444289` feat: add fire marshal that proves the fix;
+  `7147780` feat: add github publisher and sonar gate waiter; `0059c7f` feat: run the refund job as
+  an omega workflow; `8645a74` ci: pin the target to the commit with the refund bug.
+- **Bugs and issues found:** the Omega workflow needs a writable home for its key file, so the job
+  sets `OMEGA_HOME` to the ignored `state/` folder. My own diff-rule test caught a timeout pattern
+  that missed `setTimeout(fn, 5000)`. The end-to-end test showed the Fire Marshal wrongly counted
+  the symlinked `node_modules` as an uncommitted change. Both were fixed. The first night-profile call failed because Tirion had no profile
+  named `openrouter-night`; it was set up by the user, and the call cost nothing. The corrections
+  above ("Review by the user" became "Claude's code review") were made in this session.
+- **SonarQube:** nothing recorded yet for this branch.
