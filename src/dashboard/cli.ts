@@ -17,7 +17,7 @@ if (values.chat && existsSync(".env")) process.loadEnvFile(".env");
 const key = process.env["OPENROUTER_API_KEY"]?.trim();
 const model = (process.env["DASHBOARD_CHAT_MODEL"] ?? process.env["OMEGA_MODEL"] ?? process.env["TIRION_NIGHT_MODEL"])?.trim().replace(/^openrouter:/, "");
 const chat = values.chat && key && model ? createOpenRouterChat(key, model) : undefined;
-if (chat !== undefined) assets.set("/chat.js", asset("chat.js", "text/javascript"));
+if (values.chat) assets.set("/chat.js", asset("chat.js", "text/javascript"));
 const chatStatus = chat !== undefined ? "enabled" : values.chat ? "not configured" : "off";
 const server = createDashboard({ run, mode, runsDir: "runs", render: (view) => dashboardHtml(view, chatStatus), assets, chat });
 server.listen(port, HOST, () => console.log(`Safe to Merge (${mode}: ${run}): http://${HOST}:${port}/`));

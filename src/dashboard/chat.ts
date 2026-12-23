@@ -2,13 +2,15 @@ import { scrub } from "../workflow/event-log.ts";
 import { findingBrief, runBrief } from "./brief.ts";
 import type { snapshot } from "./recording.ts";
 
+import { displayText } from "./display.ts";
+
 type View = ReturnType<typeof snapshot>;
 export type Turn = { role: "user" | "assistant"; content: string };
 export type Ask = { question: string; history: Turn[] };
 export type Answer = { text: string; citations: number[] };
 export type RunChat = (view: View, ask: Ask) => Promise<Answer>;
 
-const SYSTEM = `Explain this recorded run using only the supplied evidence. Use short, plain sentences.
+const SYSTEM = `Explain this run using only the supplied evidence. Use short sentences and precise developer terms: include files, symbols, test outcomes, or commit references when supplied. Use neutral labels such as provider, drill, and run.
 Return a JSON object with two keys: "answer" (a string) and "eventIds" (an array of integer IDs that support the answer).
 Cite only supplied events. For example: {"answer":"The second run passed.","eventIds":[12]}.
 If the evidence does not answer the question, say so and return an empty eventIds array.
@@ -68,7 +70,7 @@ function answerFrom(value: unknown, allowed: Set<number>): Answer {
     citations.add(Number(id));
     return marker;
   });
-  return { text: clean.trim(), citations: [...citations] };
+  return { text: displayText(clean).trim(), citations: [...citations] };
 }
 
 export function createOpenRouterChat(apiKey: string, model: string, send: typeof fetch = fetch): RunChat {

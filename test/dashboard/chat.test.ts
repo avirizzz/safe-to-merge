@@ -16,7 +16,7 @@ test("sends selected events and follow-up context; only cites supplied IDs", asy
     const body = String(request?.body);
     assert.match(body, /What did it fix\?/);
     assert.match(body, /Why did it stay open\?/);
-    assert.match(body, /Payment call exceeded five seconds/);
+    assert.match(body, /Payment call exceeded 5 s/);
     assert.match(body, /68 tests, 0 failing/);
     assert.doesNotMatch(body, /github\.com|sonarcloud\.io|fake-unit-key/);
     assert.match(body, /"type":"json_object"/);
