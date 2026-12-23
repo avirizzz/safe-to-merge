@@ -21,7 +21,7 @@ const runGh: GhRunner = (args) =>
     });
   });
 
-// Branches only. The crew never pushes to the branch that holds the released code.
+// The crew never pushes to main.
 const PROTECTED = new Set(["main", "master"]);
 const BRANCH = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 
@@ -43,7 +43,7 @@ export function createPublisher(config: GithubConfig, gh: GhRunner = runGh): Pub
 
     async openPr({ branch, title, body }) {
       assertPushable(branch);
-      // A step that was killed and run again must not open a second pull request.
+      // A re-run step must not open a second PR.
       const open = JSON.parse(await gh(["pr", "list", ...repo, "--head", branch, "--state", "open", "--json", "number,url"])) as Array<{ number: number; url: string }>;
       const existing = open[0];
       if (existing !== undefined) return existing;
@@ -63,7 +63,7 @@ export function createPublisher(config: GithubConfig, gh: GhRunner = runGh): Pub
       await gh(["pr", "close", String(prNumber), ...repo, "--comment", scrub(comment)]);
     },
 
-    // Pinned to the checked commit, so a later push cannot slip in between the check and the merge.
+    // Merge only the checked commit.
     async merge(prNumber, sha) {
       await gh(["pr", "merge", String(prNumber), ...repo, "--merge", "--delete-branch", "--match-head-commit", sha]);
     },

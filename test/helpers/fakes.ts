@@ -29,7 +29,7 @@ test("a refused refund is reported as FAILED", async () => {
 });
 `;
 
-// A tiny stand-in for the target: one buggy source file and one passing test.
+// A tiny target: one source file, one passing test.
 export async function makeTarget(): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), "target-"));
   write(dir, "src/pay.js", BUGGY);
@@ -47,7 +47,7 @@ export function linkModules(from: string, to: string): void {
 
 export const usage = { inputTokens: 100, outputTokens: 10, costUsd: 0.001 };
 
-// A fake model: each script entry edits the worktree the way a model would, or fails to finish.
+// A fake model driven by a script.
 export type Edit = (worktree: string) => void;
 export function fakeRunner(script: Array<Edit | "fail" | { incomplete: Edit }>): TirionRunner & { requests: TirionRequest[] } {
   const requests: TirionRequest[] = [];
@@ -55,7 +55,7 @@ export function fakeRunner(script: Array<Edit | "fail" | { incomplete: Edit }>):
     requests.push(request);
     const step = script[requests.length - 1];
     if (step === undefined || step === "fail") return { ok: false, usable: false, exitCode: 143, finalText: "", usage, error: "timed out" };
-    // Tirion's own completion check failed after the work was done.
+    // Work done, completion check failed.
     if (typeof step === "object") {
       step.incomplete(request.worktree);
       return { ok: false, usable: true, exitCode: 1, finalText: "", usage };

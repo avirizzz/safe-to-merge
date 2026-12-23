@@ -191,7 +191,7 @@ tr:target, .finding:target, .restart { background: #e1edff; }
 #chat-note { margin-top: .5rem; font-size: .73rem; line-height: 1.4; color: var(--muted); }
 .chat input { flex: 1; min-width: 0; color: var(--ink); background: transparent; border: 0; outline: 0; padding: .4rem .6rem; caret-color: var(--blue); }
 .chat input::placeholder { color: var(--muted); }
-/* On wide screens the open chat docks beside the page instead of covering it. */
+/* Wide screens: dock the chat. */
 @media (min-width: 70.01rem) {
   body:has(#chat:not([hidden])) main, body:has(#chat:not([hidden])) > footer { margin-right: var(--chat); }
   body:has(#chat:not([hidden])) .chat { box-shadow: none; }

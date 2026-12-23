@@ -2,12 +2,11 @@ import { accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 
-// Tools are looked up in these fixed folders only, never through PATH, which a job could change.
+// Fixed folders, not PATH: a job could change PATH.
 export const FIXED_DIRS = ["/usr/bin", "/opt/homebrew/bin", "/usr/local/bin", join(homedir(), ".local", "bin")];
 
 export interface FindOptions {
   dirs?: string[];
-  // An absolute path chosen by the person, such as TIRION_BIN.
   override?: string;
 }
 

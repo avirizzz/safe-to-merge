@@ -8,7 +8,6 @@ import { eventsPath, readEvents } from "../../src/workflow/event-log.ts";
 import { runRefundJob } from "../../src/workflow/refund-job.ts";
 import { fakePublisher, fakeRunner, write } from "../helpers/fakes.ts";
 
-// Runs the real target in a clone, which CI has since it checks the target out.
 const skip = existsSync(defaultTargetDir) ? false : "../payzorray-target is not present";
 const scratch = mkdtempSync(join(tmpdir(), "refund-job-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -16,7 +15,7 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 const SOURCE = "src/services/payments/razorpay.js";
 const TEST_FILE = "src/services/payments/__tests__/razorpay.refund.test.js";
 
-// What a model would write: a test that fails on the bug, using a fake SDK.
+// The test a model would write.
 const refundTest = (wt: string) =>
   write(wt, TEST_FILE, `const test = require('node:test');
 const assert = require('node:assert');
@@ -46,7 +45,7 @@ test('a reply without a refund id is reported as FAILED', async () => {
 });
 `);
 
-// What a model would change in the source: report the failure instead of inventing an id.
+// The fix a model would make.
 function refundFix(wt: string): void {
   const file = join(wt, SOURCE);
   const lines = readFileSync(file, "utf8").split("\n");
@@ -81,7 +80,7 @@ test("the refund job runs from Arsonist to merge with a fake model", { skip, tim
 });
 
 test("nothing is fixed when the Arsonist finds no refund bug", { skip, timeout: 120_000 }, async () => {
-  // A clone that already has the fix: the target as the first job leaves it.
+  // The target with the fix already in.
   const publisher = fakePublisher();
   const fixedTarget = join(scratch, "fixed-target");
   const first = fakeRunner([refundTest, refundFix]);

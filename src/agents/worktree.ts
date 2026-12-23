@@ -3,10 +3,8 @@ import { existsSync, rmSync, symlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gitOk } from "./git.ts";
 
-// A fresh clone of the target on its own branch. Every attempt starts from one, because a step
-// interrupted by a kill runs again. The target's node_modules is linked, not copied.
-// linkModules:false gives the clone its own node_modules, which an update job needs because it
-// installs other versions and must never change the linked one.
+// A fresh clone per attempt, since a killed step runs again.
+// linkModules:false gives update jobs their own node_modules.
 export async function prepareWorktree(sourceDir: string, worktree: string, branch: string, options: { linkModules?: boolean } = {}): Promise<string> {
   rmSync(worktree, { recursive: true, force: true });
   await gitOk(".", ["clone", "--quiet", "--no-hardlinks", sourceDir, worktree]);
@@ -55,7 +53,6 @@ export function parseTap(output: string): Pick<TestRun, "tests" | "pass" | "fail
   return { tests: count("tests"), pass: count("pass"), fail: count("fail") };
 }
 
-// Runs the target's own tests, all of them or the named files.
 export function runTests(worktree: string, files: string[] = []): Promise<TestRun> {
   const env = { PATH: process.env["PATH"] ?? "", HOME: process.env["HOME"] ?? "", NODE_ENV: "test" };
   return new Promise((done) => {

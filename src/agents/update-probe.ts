@@ -8,9 +8,9 @@ import type { UpdateProbe, VersionCheck } from "./updates.ts";
 import { runDrill } from "../drills/run-drill.ts";
 import { prepareWorktree, runTests } from "./worktree.ts";
 
-// The ten libraries of the update queue, backend first. The frontends have no tests, so they are not here.
+// Backend only: the frontends have no tests.
 export const UPDATE_LIBS = ["@ai-sdk/anthropic", "@ai-sdk/google", "@supabase/supabase-js", "ai", "csv-parse", "dotenv", "express", "pdfkit", "razorpay", "zod"];
-// Only the payment SDK has a drill. Everything else is tests only, and says so.
+// Only the payment SDK has a drill.
 export const DRILL_LIBS: ReadonlySet<string> = new Set(["razorpay"]);
 
 export type Npm = (args: string[], cwd: string) => Promise<{ code: number; stdout: string; stderr: string }>;
@@ -28,7 +28,7 @@ const slug = (lib: string): string => lib.replace(/^@/, "").replace(/[^A-Za-z0-9
 
 export interface ProbeOptions {
   targetDir: string;
-  // Where the update clones live, such as .worktrees.
+  // Parent of the update clones.
   root: string;
   npm?: Npm;
   covered?: ReadonlySet<string>;
@@ -42,7 +42,7 @@ export function createUpdateProbe(options: ProbeOptions): UpdateProbe & { cleanu
   const current = new Map<string, string>();
   const installedIn = (lib: string) => (JSON.parse(readFileSync(join(dirOf(lib), "node_modules", lib, "package.json"), "utf8")) as { version: string }).version;
 
-  // A clone of its own with its own `npm ci`, never the linked node_modules of the Medic's worktrees.
+  // Never install into a linked node_modules.
   const ensure = (lib: string): Promise<void> => {
     const found = ready.get(lib);
     if (found !== undefined) return found;

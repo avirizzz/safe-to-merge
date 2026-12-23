@@ -11,6 +11,7 @@ import { writeReport } from "../report/report.ts";
 import { createReporterHook } from "../report/reporter.ts";
 import { startGuard } from "./guard.ts";
 import { runNight } from "./night.ts";
+import { internetUp } from "./online.ts";
 import { buildQueue, createRunItem } from "./night-items.ts";
 
 const TARGET_REPO = "avirizzz/payzorray-target";
@@ -21,14 +22,13 @@ function flag(name: string): string | undefined {
   return at < 0 ? undefined : process.argv[at + 1];
 }
 
-// npm run night -- --run 2026-12-23-shift1 --hours 6
-// The same command again resumes the same run, with the deadline it started with.
+// The same command resumes a run, keeping its deadline.
 const run = flag("--run");
 const hours = Number(flag("--hours") ?? 6);
 if (run === undefined || !(hours > 0)) throw new Error("Usage: npm run night -- --run <date-name, such as 2026-12-23-shift1> --hours <hours>");
 const folder = runDir("runs", run);
 
-// The settings come from .env. Their values are never printed; empty ones stop the run by name.
+// Never print .env values.
 process.loadEnvFile(".env");
 const env = process.env;
 const empty = SONAR_NAMES.filter((name) => (env[name] ?? "").trim() === "");
@@ -42,7 +42,6 @@ const runsDir = "runs";
 const stateDir = "state";
 const targetDir = defaultTargetDir;
 const eventLog = openEventLog(eventsPath(runsDir, run));
-// The Investigator and the Reporter are Omega agents on OMEGA_MODEL. If the model fails they are skipped.
 const ask = createOmegaAsk(env["OMEGA_MODEL"] as string, { stateDir });
 const reporter = createReporterHook({ ask, runsDir, log: eventLog });
 const runItem = createRunItem({
@@ -54,7 +53,6 @@ const runItem = createRunItem({
   probe: createUpdateProbe({ targetDir, root: resolve(".worktrees") }),
 });
 
-// The Guard only logs disk, memory and battery every 30 seconds.
 startGuard(join(folder, "guard.log"), { dir: "." });
 const pullTarget = async () => void (await gitOk(targetDir, ["pull", "--ff-only"]));
 let report: string | undefined;
@@ -62,7 +60,10 @@ const state = await runNight(
   { run, hours, budgetUsd, runsDir, stateDir },
   {
     pullTarget, runItem,
-    // Code only, so a shift that dies midway still leaves a report built from the results saved so far.
+    online: () => internetUp(),
+    // Look for new issues until the deadline.
+    refreshQueue: async () => (await pullTarget(), buildQueue({ sonarProjectKey: env["SONAR_PROJECT_KEY"] as string, targetDir })),
+    // A shift that dies midway still has a report.
     afterJob: (s) => {
       try {
         report = writeReport(runsDir, s);
@@ -87,5 +88,5 @@ const state = await runNight(
 );
 
 const results = Object.values(state.jobs).filter((j) => j.result !== undefined);
-console.log(`${run}: ${state.ended ?? "stopped"}. ${results.length} of ${state.queue?.length ?? 0} jobs finished, spent $${state.spentUsd.toFixed(6)} of $${state.budgetUsd}.`);
+console.log(`${run}: ${state.ended ?? "stopped"}. ${results.length} jobs finished, spent $${state.spentUsd.toFixed(6)} of $${state.budgetUsd}.`);
 console.log(`Log: ${join(folder, "shift.log")}. ${report === undefined ? "Use the dashboard for the morning brief." : `Report: ${report}`}`);

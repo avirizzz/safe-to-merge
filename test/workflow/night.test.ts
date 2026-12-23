@@ -67,6 +67,78 @@ test("three model failures in a row switch to code-only work, and a good run res
   assert.equal((await runNight(mixed.options, mixed.deps)).ended, "every job is finished");
 });
 
+test("an empty queue waits for new issues until the deadline instead of ending the shift", async () => {
+  const startAt = Date.parse("2026-12-23T00:00:00.000Z");
+  let clock = startAt;
+  const waits: number[] = [];
+  let polls = 0;
+  const refreshQueue = async () => {
+    polls += 1;
+    if (polls === 2) throw new Error("sonarcloud unreachable");
+    // One new issue appears on the fourth look.
+    return polls >= 4 ? [item("f1", "fix"), item("u1", "update"), item("f2", "fix")] : [item("f1", "fix"), item("u1", "update")];
+  };
+  const t = setup([item("f1", "fix"), item("u1", "update")], async () => ok(), { now: () => clock, sleep: async (ms) => { waits.push(ms); clock += ms; }, refreshQueue });
+  const state = await runNight({ ...t.options, idleMs: 600_000 }, t.deps);
+  assert.deepEqual(t.started, ["f1", "u1", "f2"]);
+  assert.equal(state.ended, "the deadline passed");
+  assert.equal(clock, startAt + 6 * 3_600_000, "it waited out the whole shift, no more");
+  assert.ok(waits.every((ms) => ms > 0 && ms <= 600_000));
+  const log = readFileSync(t.logFile, "utf8");
+  assert.match(log, /queue refresh failed: sonarcloud unreachable/);
+  assert.match(log, /queue refreshed with new work/);
+  assert.match(log, /shift ends: the deadline passed/);
+
+  // A spent budget does not end the shift.
+  const spent = setup([item("f1", "fix"), item("f2", "fix")], async () => ok(1.5), { now: () => clock, sleep: async (ms) => { clock += ms; }, refreshQueue: async () => [] }, 1);
+  clock = startAt;
+  const broke = await runNight({ ...spent.options, idleMs: 600_000 }, spent.deps);
+  assert.deepEqual(spent.started, ["f1"]);
+  assert.equal(broke.ended, "the deadline passed");
+
+  // Without refreshQueue the shift still ends when every job is finished.
+  const plain = setup([item("f1", "fix")], async () => ok());
+  assert.equal((await runNight(plain.options, plain.deps)).ended, "every job is finished");
+});
+
+test("while the internet is down no job starts, and a job cut off by it is not counted as a failed try", async () => {
+  const startAt = Date.parse("2026-12-23T00:00:00.000Z");
+  let clock = startAt;
+  let up = false;
+  const comesBack = startAt + 10 * 60_000;
+  const wait = async (ms: number) => {
+    clock += ms;
+    if (clock >= comesBack) up = true;
+  };
+  let cut = false;
+  const t = setup([item("f1", "fix"), item("u1", "update")], async (i) => {
+    if (i.id === "f1" && !cut) {
+      cut = true;
+      up = false;
+      throw new Error("fetch failed");
+    }
+    return ok();
+  }, { now: () => clock, sleep: wait, online: async () => up });
+  const state = await runNight({ ...t.options, offlineMs: 60_000 }, t.deps);
+  // f1 was cut off, u1 took its turn, then f1 reran.
+  assert.deepEqual(t.started, ["f1", "u1", "f1"]);
+  assert.equal(state.jobs["f1"]?.attempts, 0);
+  assert.equal(state.jobs["f1"]?.result?.status, "done");
+  assert.equal(state.ended, "every job is finished");
+  const log = readFileSync(t.logFile, "utf8");
+  assert.match(log, /no internet connection/);
+  assert.match(log, /job f1 was interrupted: fetch failed/);
+  assert.match(log, /the internet is back after/);
+
+  // A long outage burns no job.
+  clock = startAt;
+  const down = setup([item("f1", "fix")], async () => ok(), { now: () => clock, sleep: async (ms) => { clock += ms; }, online: async () => false });
+  const gone = await runNight({ ...down.options, offlineMs: 600_000 }, down.deps);
+  assert.equal(gone.ended, "the deadline passed");
+  assert.deepEqual(down.started, []);
+  assert.equal(gone.jobs["f1"]?.result, undefined);
+});
+
 test("a job that throws is tried again once, then needs a human", async () => {
   const t = setup([item("f1", "fix"), item("u1", "update")], async (i) => {
     if (i.id === "f1") throw new Error("push failed for jo@example.com");
@@ -84,7 +156,7 @@ test("the same command resumes the same run: same deadline, same queue, nothing 
   let clock = Date.parse("2026-12-23T00:00:00Z");
   const tick = async () => ok((clock += 600_000, 0.001));
   const first = setup([item("f1", "fix"), item("u1", "update"), item("u2", "update"), item("u3", "update")], tick, { now: () => clock });
-  // The process is cut off right after its second job is saved, as a kill would do.
+  // Cut off after the second save.
   let finishedJobs = 0;
   await assert.rejects(runNight(first.options, { ...first.deps, afterJob: () => { if ((finishedJobs += 1) === 2) throw new Error("killed"); } }), /killed/);
   const saved = JSON.parse(readFileSync(join(first.options.stateDir, first.options.run, "shift.json"), "utf8")) as ShiftState;

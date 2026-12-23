@@ -4,13 +4,13 @@ import { createDashboard, HOST } from "./server.ts";
 import { dashboardHtml } from "./view.ts";
 import { createOpenRouterChat } from "./chat.ts";
 
-// --live is still accepted so older commands keep working; every view now follows the logs.
+// --live is accepted for older commands.
 const { values } = parseArgs({ options: { run: { type: "string" }, live: { type: "boolean" }, chat: { type: "boolean" }, "no-chat": { type: "boolean" }, port: { type: "string", default: "4173" } } });
 const port = Number(values.port);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("Usage: npm run dashboard -- [--run YYYY-MM-DD-name] [--no-chat] [--port 4173]");
 }
-// Chat is on by default; --no-chat keeps the dashboard fully offline.
+// --no-chat keeps the dashboard offline.
 const wantChat = values["no-chat"] !== true;
 const { run } = values;
 const asset = (name: string, type: string) => ({ type, body: readFileSync(new URL(name, import.meta.url), "utf8") });

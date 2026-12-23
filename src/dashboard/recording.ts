@@ -22,7 +22,6 @@ export function shiftMetadata(log: string, run: string) {
   let cost: number | null = null;
   let current: CurrentJob | undefined;
   let endReason: string | undefined;
-  let total: number | null = null;
   for (const line of log.split("\n")) {
     const at = line.slice(0, 24);
     if (time(at) === null || line[24] !== " ") continue;
@@ -41,13 +40,7 @@ export function shiftMetadata(log: string, run: string) {
       current = undefined;
       heartbeat = at;
     }
-    if (message.startsWith("heartbeat:")) {
-      heartbeat = at;
-      const queueSize = /^heartbeat: \d+ of (\d+) jobs finished/.exec(message)?.[1];
-      if (queueSize !== undefined) total = Number(queueSize);
-    }
-    const queue = /^queue built: (\d+) fix jobs, (\d+) update checks$/.exec(message);
-    if (queue !== null) total = Number(queue[1]) + Number(queue[2]);
+    if (message.startsWith("heartbeat:")) heartbeat = at;
     if (message.startsWith("shift ends:")) {
       end = at;
       endReason = message.slice("shift ends: ".length);
@@ -68,7 +61,7 @@ export function shiftMetadata(log: string, run: string) {
     const stuck = /^job (\S+) needs a human after two failures$/.exec(message)?.[1];
     if (stuck !== undefined) jobs.set(stuck, "needs_human");
   }
-  return { start, end, deadline, heartbeat, restarts, jobs, cost, current, endReason, total };
+  return { start, end, deadline, heartbeat, restarts, jobs, cost, current, endReason };
 }
 
 export function machineSample(log: string) {
@@ -132,11 +125,11 @@ export function snapshot(run: string, events: LoggedEvent[], shiftLog: string, g
   const lastSeen = time(shift.end) ?? (Number.isFinite(observed) ? observed : null);
   const deadline = time(shift.deadline);
   const heard = time(shift.heartbeat) ?? lastSeen ?? -Infinity;
-  // Stamps far in the future are copied or made-up logs, not a crew that is running now.
+  // Future time stamps do not count as live.
   const fresh = heard > now - QUIET_MS && heard < now + QUIET_MS;
   const ended = shift.end !== undefined || (shiftLog === "" && jobComplete);
   const live = fresh && !ended;
-  // A silent shift can still resume until its deadline, so its clocks keep running until then.
+  // A silent shift can resume until its deadline.
   const ticking = !ended && (fresh || (deadline !== null && now < deadline));
   const clock = ticking ? now : lastSeen;
   const machine = machineSample(guardLog);
@@ -160,7 +153,7 @@ export function snapshot(run: string, events: LoggedEvent[], shiftLog: string, g
   }, null as number | null);
   return {
     run, live, ticking, lastSeen, events, start, clock, findings, restarts: shift.restarts, machine,
-    shift: { deadline, heartbeat: shift.heartbeat, ended, endReason: shift.endReason, current: shift.current, total: shift.total, log: shiftLog, guardLog },
+    shift: { deadline, heartbeat: shift.heartbeat, ended, endReason: shift.endReason, current: shift.current, log: shiftLog, guardLog },
     guardActive: live && (time(machine?.at) ?? -Infinity) > now - QUIET_MS,
     health: ended ? "Run finished" : live ? "Following shift logs" : lastSeen === null ? "Waiting for shift activity" : shiftLog === "" ? "Not finished" : "No recent heartbeat",
     elapsed: start === null || clock === null ? null : Math.max(0, clock - start),
@@ -173,7 +166,7 @@ export function snapshot(run: string, events: LoggedEvent[], shiftLog: string, g
       const age = at === null || clock === null ? null : Math.max(0, clock - at);
       const running = event?.state === "started" || event?.state === "working";
       const current = shift.current;
-      // A single job writes no shift log, so only its newest event can show who is working.
+      // No shift log: only the newest event shows who is working.
       const onCurrent = shiftLog === "" ? event !== undefined && event.id === events.at(-1)?.id
         : current !== undefined && event !== undefined && event.at >= current.at && (event.job === current.id || (current.id === "refund" && event.job === "refunds"));
       const active = live && running && onCurrent && age !== null && age < QUIET_MS;

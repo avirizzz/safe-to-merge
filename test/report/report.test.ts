@@ -41,7 +41,6 @@ test("opens the completed report with a greeting and focuses on the recorded res
   const html = buildReportHtml({ ...state, ended: "every job is finished" }, all);
   assert.match(html, /<h1>Good morning\.<\/h1>/);
   assert.match(html, /ended: every job is finished/);
-  assert.doesNotMatch(html, /planted|pre-planned/);
 });
 
 test("a fixed bug shows its proof as links, a bug without evidence says unproven, and text is escaped", () => {

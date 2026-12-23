@@ -16,13 +16,13 @@ async function refresh() {
     const response = await fetch(location.pathname, { cache: "no-store" });
     if (!response.ok) throw new Error("Run view unavailable");
     const next = new DOMParser().parseFromString(await response.text(), "text/html");
-    // Another run took over, or one started or stopped: the page has different panels, so load it afresh.
+    // The run changed, so the panels differ: reload.
     const { run, state } = next.body.dataset;
     if (run !== document.body.dataset.run || state !== document.body.dataset.state) return location.reload();
     for (const panel of document.querySelectorAll("[data-refresh]")) {
       const replacement = next.getElementById(panel.id);
       const focused = panel.contains(document.activeElement);
-      // The nav must still update after a click on it, or the brief would stay locked.
+      // Update the nav even when focused, so the brief unlocks.
       if (replacement === null || (focused && panel.id !== "page-nav")) continue;
       for (const detail of panel.querySelectorAll("details[open]")) {
         next.getElementById(detail.id)?.setAttribute("open", "");

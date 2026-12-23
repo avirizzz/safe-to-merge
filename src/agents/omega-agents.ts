@@ -14,10 +14,10 @@ export interface ModelAnswer {
   usage: TirionUsage;
 }
 
-// One call to a real Omega agent that has no tools. Tests hand it a provider that answers from a script.
+// An Omega agent with no tools.
 export type AskModel = (agent: AgentDefinition, input: string) => Promise<ModelAnswer>;
 
-// Omega keeps a key file in its home; a private one inside the ignored state folder keeps it off the user's home.
+// Keeps Omega's key file in state/, not the user's home.
 export function ensureOmegaHome(stateDir: string): void {
   process.env["OMEGA_HOME"] ??= resolve(stateDir, "omega-home");
   mkdirSync(process.env["OMEGA_HOME"], { recursive: true });
@@ -32,7 +32,7 @@ export interface OmegaAskOptions {
 export function createOmegaAsk(model: string, options: OmegaAskOptions): AskModel {
   return async (agent, input) => {
     ensureOmegaHome(options.stateDir);
-    // The run's own usage total leaves out the cost OpenRouter reports, so each response is read as it arrives.
+    // The run total omits OpenRouter's reported cost.
     let reportedCost = 0;
     const result = await runAgent({ name: agent.name, instructions: agent.instructions, model }, input, {
       ...(options.providers === undefined ? {} : { providers: options.providers }),
@@ -55,7 +55,7 @@ export function createOmegaAsk(model: string, options: OmegaAskOptions): AskMode
   };
 }
 
-// Models wrap JSON in prose or code fences. Take the outermost braces.
+// Models wrap JSON in prose or fences.
 export function parseJsonObject(text: string): Record<string, unknown> | undefined {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");

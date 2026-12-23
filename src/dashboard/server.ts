@@ -12,7 +12,7 @@ import type { Site } from "./view.ts";
 export const HOST = "127.0.0.1";
 
 interface DashboardOptions {
-  // Left out, the dashboard follows whichever run is current.
+  // Unset: follow the current run.
   run?: string;
   runsDir: string;
   render: (view: ReturnType<typeof snapshot>, site: Site) => string;
@@ -33,7 +33,7 @@ function reply(res: ServerResponse, status: number, body: string | Buffer, type 
 
 export function createDashboard({ run, runsDir, render, assets, chat }: DashboardOptions) {
   if (run !== undefined) runDir(runsDir, run);
-  // A link names the run it was made from, because the two pages can show different runs.
+  // The two pages can show different runs.
   const named = (query: string) => run ?? new URLSearchParams(query).get("run") ?? survey(runsDir).current;
   const ask = chat === undefined ? undefined : chatRoute(chat, (url) => readRun(runsDir, named(url.split("?")[1] ?? "") || undefined));
   const server = createServer({ requestTimeout: 35_000 }, (req, res) => {

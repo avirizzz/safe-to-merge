@@ -20,7 +20,7 @@ const issue = { key: "AaRetry0001", rule: "typescript:S2871", kind: "bug", sever
 const probe: ItemEnv["probe"] = { covered: () => false, versions: async () => ({ installed: "1", latest: "1", between: [] }), check: async () => ({ tests: { ok: true, tests: 1, fail: 0 } }), cleanup: () => undefined };
 const fix = (wt: string) => write(wt, "src/pay.js", FIXED);
 
-// Each test gets its own run name, because the saved progress is keyed by it.
+// Saved progress is keyed by run name.
 async function setup(run: string, gates: GateResult[], attempts = 2, ask?: AskModel) {
   const base = fakePublisher();
   let prs = 0;

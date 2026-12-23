@@ -20,7 +20,7 @@ interface PullRequestRow {
 
 export type GateState = { state: "pending" } | { state: "done"; status: "OK" | "ERROR" };
 
-// The gate counts only when its analysis is of exactly this commit, not an older push.
+// Only an analysis of this exact commit counts.
 export function pickGate(list: unknown, prNumber: number, sha: string): GateState {
   const rows = ((list as { pullRequests?: PullRequestRow[] } | undefined)?.pullRequests ?? []) as PullRequestRow[];
   const row = rows.find((r) => r.key === String(prNumber));
@@ -41,7 +41,7 @@ interface IssueRow {
   line?: number;
 }
 
-// The open issues of the pull request, best effort: the failed conditions alone already explain the gate.
+// Best effort.
 async function openIssues(fetchJson: FetchJson, projectKey: string, prNumber: number): Promise<string[]> {
   try {
     const found = (await fetchJson(`${API}/issues/search?componentKeys=${encodeURIComponent(projectKey)}&pullRequest=${prNumber}&resolved=false&ps=10`)) as { issues?: IssueRow[] } | undefined;
@@ -77,7 +77,7 @@ export function createGateWaiter(options: GateOptions) {
           return { status: gate.status, detail, url: url(prNumber), ...(issues.length > 0 ? { issues } : {}) };
         }
       } catch {
-        // A failed poll is tried again until the time is up.
+        // Retry until the timeout.
       }
       await sleep(pollMs);
     }

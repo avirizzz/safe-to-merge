@@ -1,5 +1,4 @@
-// Preloaded into the child that runs one target call. It points the Razorpay SDK at the fake
-// server and refuses every other connection, so the target itself never needs editing.
+// Points the Razorpay SDK at the local server and blocks other connections.
 const path = require("node:path");
 const net = require("node:net");
 

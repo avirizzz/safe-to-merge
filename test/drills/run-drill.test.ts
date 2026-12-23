@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { defaultTargetDir, runDrill } from "../../src/drills/run-drill.ts";
 
-// The target is a sibling repo that CI does not have, so these tests run only where it exists.
+// Skipped when the target repo is absent.
 const skip = existsSync(defaultTargetDir) ? false : "../payzorray-target is not present";
 const refundCall = { name: "refundOneTimePayment", args: ["pay_abc123", 200, "order_1"] };
 

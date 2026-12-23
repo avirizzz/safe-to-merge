@@ -18,7 +18,6 @@ import { eventsPath, openEventLog, runDir } from "./event-log.ts";
 import type { EventLog } from "./event-log.ts";
 
 export interface FixJobDeps {
-  // The run folder is runs/<runId>. A trial or shift names its own, apart from test runs.
   runId: string;
   runsDir: string;
   stateDir: string;
@@ -26,27 +25,25 @@ export interface FixJobDeps {
   worktree: string;
   runner: TirionRunner;
   publisher: Publisher;
-  // The Omega model agent that explains each finding before the Medic starts. Without it the step is left out.
+  // Omega Investigator. Absent: the step is skipped.
   ask?: AskModel;
-  // Fixed per job, so a restart resumes this job's saved progress.
+  // Fixed per job, so a restart resumes it.
   threadId?: string;
-  // One log per run, shared by every job so ids stay in order.
   log?: EventLog;
 }
 
-// What each step hands to the next one.
 export interface JobState {
   arsonist?: { findings: GroupedFinding[] };
   investigator?: Investigation;
   medic?: MedicOutcome | { status: "nothing_to_fix" };
   marshal?: Verdict | { pass: false; skipped: true };
-  // Set when the SonarQube gate failed once: the closed first pull request, and why. `medic` and `marshal` then hold the one new attempt.
+  // Set after a failed gate; medic and marshal then hold the retry.
   retry?: { branch: string; reason: string; firstPr: PullRequest; firstSha: string; firstUsage: TirionUsage };
   merged?: boolean;
 }
 
 const asJson = (value: unknown): JsonObject => JSON.parse(JSON.stringify(value)) as JsonObject;
-// A tool step receives the previous tool's result wrapped; its own result is in `content`.
+// A tool step gets the previous result in `content`.
 export const stateOf = (input: JsonObject): JobState => (input["content"] ?? {}) as JobState;
 
 type Fixed = MedicOutcome & { pr: PullRequest };
@@ -75,7 +72,6 @@ function buildTools(spec: FixJobSpec, deps: FixJobDeps, log: EventLog) {
     return { ...state, investigator: await investigate({ ask, log, job: spec.job, sourceFile: spec.sourceFile, targetDir: deps.targetDir, ...(spec.focus === undefined ? {} : { focus: spec.focus }), findings }) };
   });
 
-  // One Medic attempt on its own branch. A retry adds what SonarQube said about the first one.
   const attemptFix = (state: JobState, found: GroupedFinding[], attempt: { branch: string; feedback?: string }): Promise<MedicOutcome> => {
     const notes = notesFor(state);
     const feedback = attempt.feedback === undefined ? "" : `\n\n${attempt.feedback}`;
@@ -117,11 +113,11 @@ function buildTools(spec: FixJobSpec, deps: FixJobDeps, log: EventLog) {
     return { ...state, marshal: m === undefined ? { pass: false, skipped: true } : await checkFix(state, m) };
   });
 
-  // The Fire Marshal has already closed the failed pull request. One more attempt, on a new branch, with the failed conditions.
+  // One more attempt, with the failed conditions.
   const gateRetry = define(`${spec.job}_gate_retry`, "After a failed SonarQube gate, give Tirion the failed conditions for one more attempt", async (state) => {
     const first = state.marshal;
     const m = fixedOutcome(state.medic);
-    // A timeout says nothing about the code, so only a gate that ran and failed earns a second attempt.
+    // Retry a failed gate, not a timeout.
     if (m === undefined || first === undefined || !("headSha" in first) || first.gate?.status !== "ERROR") return state;
     const issues = first.gate.issues === undefined ? "" : `\nOpen SonarQube issues on that pull request:\n${first.gate.issues.map((i) => `- ${i}`).join("\n")}`;
     const feedback = `The first attempt at this job was closed because the SonarQube quality gate failed on commit ${first.headSha.slice(0, 7)}.\nFailed conditions: ${first.gate.detail}.${issues}\nMake the change again from the current code so the gate passes, and keep every other rule above.`;
@@ -163,7 +159,7 @@ export async function runFixJob(spec: FixJobSpec, deps: FixJobDeps): Promise<Job
   ];
   const workflow = defineWorkflow({ name: `${spec.job} job`, steps });
   const app = createOmega({ tools: Object.values(tools) });
-  // The checkpointer is what skips finished steps on a restart; onCheckpoint alone does not.
+  // Needed to skip finished steps on restart.
   const checkpointer = createWorkflowCheckpointer({ store: new FileWorkflowRunStore(join(runDir(deps.stateDir, deps.runId), `${spec.job}.progress.json`)) });
   const run = await app.runWorkflow(workflow, { job: spec.job, runId: deps.runId }, { threadId: deps.threadId ?? `${deps.runId}-${spec.job}`, checkpointer });
   const failed = run.steps.find((s) => s.status === "failed");

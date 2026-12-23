@@ -6,7 +6,7 @@ import { findBinary } from "../agents/binaries.ts";
 
 export interface MachineSample {
   diskFreeGb: number | null;
-  // Percent of memory that is free, from memory_pressure on macOS (os.freemem() is misleading there).
+  // From memory_pressure; os.freemem() misleads on macOS.
   memoryFreePercent: number | null;
   load1m?: number;
   batteryPercent: number | null;
@@ -39,7 +39,7 @@ export async function sampleMachine(dir: string): Promise<MachineSample> {
     const fs = statfsSync(dir);
     diskFreeGb = Math.round((fs.bavail * fs.bsize) / 1e8) / 10;
   } catch {
-    // A failed read is logged as unknown.
+    // Logged as unknown.
   }
   const battery = parseBattery(await tool("pmset", ["-g", "batt"]));
   return { diskFreeGb, memoryFreePercent: parseMemory(await tool("memory_pressure", ["-Q"])), load1m: loadavg()[0], batteryPercent: battery.percent, onBattery: battery.onBattery };
@@ -48,7 +48,7 @@ export async function sampleMachine(dir: string): Promise<MachineSample> {
 export const guardLine = (at: Date, s: MachineSample): string =>
   `${at.toISOString()} disk_free_gb=${s.diskFreeGb ?? "unknown"} memory_free_percent=${s.memoryFreePercent ?? "unknown"} load_1m=${s.load1m?.toFixed(2) ?? "unknown"} battery_percent=${s.batteryPercent ?? "unknown"} on_battery=${s.onBattery ?? "unknown"}`;
 
-// The Guard only logs. It never pauses or stops anything.
+// Logs only.
 export function startGuard(file: string, options: { dir?: string; intervalMs?: number; sample?: () => Promise<MachineSample>; now?: () => Date } = {}): () => void {
   mkdirSync(dirname(file), { recursive: true });
   const sample = options.sample ?? (() => sampleMachine(options.dir ?? "."));

@@ -40,7 +40,7 @@ function show(role, text, ids = []) {
     for (const id of ids) {
       if (!Number.isSafeInteger(id)) continue;
       const link = document.createElement("a");
-      // The idle live page has no run log, so the citation opens it on the brief.
+      // No log on this page: open the entry on the brief.
       link.href = document.getElementById(`event-${id}`) ? `#event-${id}` : `/brief#event-${id}`;
       link.textContent = `Log #${id}`;
       link.addEventListener("click", () => {

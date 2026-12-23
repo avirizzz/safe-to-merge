@@ -5,12 +5,12 @@ export type UpdateVerdict = "current" | "safe_checked" | "unchecked" | "behaviou
 export interface VersionCheck {
   installError?: string;
   tests: { ok: boolean; tests: number; fail: number };
-  // What each condition's drill did, as a sentence. Present only when a drill covers the library.
+  // Only when a drill covers the library.
   drill?: Record<string, string>;
 }
 
 export interface UpdateProbe {
-  // `between`: the stable releases after the installed one, up to the latest, oldest first.
+  // `between` is oldest first.
   versions(lib: string): Promise<{ installed: string; latest: string; between: string[] }>;
   check(lib: string, version: string): Promise<VersionCheck>;
   covered(lib: string): boolean;
@@ -44,7 +44,6 @@ export function releasesBetween(all: string[], installed: string, latest: string
   return [...new Set([...between, latest])].sort(compareVersions);
 }
 
-// Same drill, same sentence: the behaviour did not change.
 export function drillSentence(drill: DrillResult): string {
   const r = drill.outcome?.result as { status?: unknown; refundId?: unknown } | undefined;
   const state = drill.timedOut ? "timed out" : drill.outcome === undefined ? "gave no outcome" : drill.outcome.ok ? `returned ${String(r?.status)}` : "threw";
@@ -77,7 +76,7 @@ export async function runUpdateCheck(lib: string, probe: UpdateProbe): Promise<U
       : result("unchecked", "tests pass, behaviour not checked", { releasesChecked: [latest] });
   }
 
-  // Something changed. Step through the releases in between, halving the range, to find the first one.
+  // Binary search for the first release that differs.
   const releases = [...between.filter((v) => v !== latest), latest];
   const checked = [latest];
   const isBad = (c: VersionCheck) => c.installError === undefined && (!c.tests.ok || (covered && differences(before, c).length > 0));

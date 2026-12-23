@@ -1,12 +1,10 @@
 import { isTestFile } from "./worktree.ts";
 
 export interface DiffInput {
-  // `git diff --name-status` lines such as "M\tsrc/a.js".
   nameStatus: string;
-  // `git diff -U0`.
   patch: string;
   sourceFile: string;
-  // false when the job may not add tests either, such as a one-commit SonarQube fix.
+  // false: no new tests either.
   allowNewTests?: boolean;
 }
 
@@ -33,7 +31,7 @@ function splitPatch(patch: string): Lines {
 
 const waitTotal = (text: string[]): number => [...text.join("\n").matchAll(WAIT)].reduce((sum, m) => sum + Number(m[1]), 0);
 
-// What the fix is not allowed to do. Returns one sentence per broken rule; empty means clean.
+// One sentence per broken rule.
 export function judgeDiff(input: DiffInput): string[] {
   const reasons: string[] = [];
   const changes = input.nameStatus.split("\n").filter(Boolean).map((line) => {

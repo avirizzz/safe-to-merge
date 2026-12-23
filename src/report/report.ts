@@ -8,7 +8,7 @@ import { loadSummary } from "./summary.ts";
 import type { ReporterSummary } from "./summary.ts";
 
 export const esc = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-// Only web links become links; everything else is shown as text.
+// Link web URLs only.
 const link = (label: string, url: string | undefined): string => (url !== undefined && /^https?:\/\//.test(url) ? `<a href="${esc(url)}">${esc(label)}</a>` : esc(label));
 const money = (usd: number): string => `$${usd.toFixed(4)}`;
 
@@ -53,7 +53,6 @@ function updateRows(results: SavedResult[]): string {
   return rows.length === 0 ? "<p>No update checked yet.</p>" : `<table><tr><th>Library</th><th>Version</th><th>Verdict</th><th>What changed</th><th>Proof</th></tr>${rows.join("")}</table>`;
 }
 
-// A claim with no evidence is shown as unproven.
 function proofOf(fix: NonNullable<SavedResult["fix"]>): string {
   const parts: string[] = [];
   if (fix.pr !== undefined) parts.push(link(`pull request #${fix.pr.number}`, fix.pr.url));
@@ -115,7 +114,6 @@ ${needs.some((r) => r.kind === "update") ? list(needs.filter((r) => r.kind === "
 `;
 }
 
-// Rebuilt from the saved results only, after every job.
 export function writeReport(runsDir: string, state: ShiftState): string {
   const file = join(runDir(runsDir, state.run), "report.html");
   mkdirSync(dirname(file), { recursive: true });

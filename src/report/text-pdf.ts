@@ -1,5 +1,4 @@
-// PDF's built-in Courier needs no font files. Represent unsupported characters
-// as escapes so every log character can still be recovered from the export.
+// Built-in Courier. Other characters are escaped, not lost.
 function printable(line: string): string {
   return line.replace(/[^ -~]/gu, (ch) => ch === "\t" ? "    " : `\\u{${ch.codePointAt(0)?.toString(16)}}`);
 }

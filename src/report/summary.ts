@@ -3,12 +3,12 @@ import { join } from "node:path";
 import type { TirionUsage } from "../agents/tirion-runner.ts";
 import { runDir } from "../workflow/event-log.ts";
 
-// What the Reporter model wrote, with what it has cost so far. Saved so a restart keeps both.
+// Saved so a restart keeps the text and its cost.
 export interface ReporterSummary {
   text: string;
   usage: TirionUsage;
   calls: number;
-  // How many saved results the text was written from.
+  // Results covered.
   results: number;
   fixResults: number;
   at: string;

@@ -2,7 +2,6 @@ import type { CheckName, GroupedFinding } from "../drills/checks.ts";
 import type { Condition } from "../drills/fake-razorpay.ts";
 import type { FixJobSpec } from "./fix-spec.ts";
 
-// The first job: the refund bug in the target. The Mapper will produce jobs like this later.
 export const REFUND_JOB = {
   job: "refund",
   branch: "fix/refused-refund",
@@ -17,7 +16,7 @@ export const REFUND_JOB = {
 
 export const jobFindings = (findings: GroupedFinding[]): GroupedFinding[] => findings.filter((f) => REFUND_JOB.checks.includes(f.check));
 
-// The conditions that showed the bug, plus "ok" to prove a real refund still works.
+// "ok" proves a real refund still works.
 export function jobConditions(findings: GroupedFinding[]): Condition[] {
   return [...new Set<Condition>([...jobFindings(findings).flatMap((f) => f.conditions), "ok"])];
 }
