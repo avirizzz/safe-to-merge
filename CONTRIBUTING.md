@@ -40,6 +40,14 @@ Once per clone, turn on the checks that block secrets, for both repos:
 `.env`, `node_modules`, `dist` and `state` are never committed. Finished run logs in `runs/`
 are, because they are the evidence.
 
+## Showing how it was built
+
+- End the body of every commit with the line `Built-with: Tirion`. Commits that are already
+  pushed are not rewritten; list them in the build log instead.
+- Keep `docs/build-log.md` up to date: for each Tirion session record the session ID, date and
+  time, model, what was asked, what was built, the commits, and any bug or SonarQube issue found
+  and how it was fixed. No keys or personal data.
+
 ## Pull requests
 
 1. Push the branch and open a pull request with `gh pr create`. Fill in the template.
