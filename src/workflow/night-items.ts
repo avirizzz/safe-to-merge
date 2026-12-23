@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import type { AskModel } from "../agents/omega-agents.ts";
 import { refundSpec } from "../agents/refund-job.ts";
 import type { Publisher } from "../agents/publisher.ts";
 import { listSonarIssues, sonarJobId, sonarSpec } from "../agents/sonar-jobs.ts";
@@ -17,14 +18,13 @@ import type { ItemResult } from "./results.ts";
 
 export const updateId = (lib: string): string => `update-${lib.replace(/^@/, "").replace(/[^A-Za-z0-9]+/g, "-")}`;
 
-// The order of the shift: the refund bug, then the SonarQube issues (security first), then the library updates.
+// New shifts queue only issues returned by SonarQube and library checks; the stand-alone refund drill is not a shift job.
 export async function buildQueue(options: { sonarProjectKey: string; targetDir: string; fetchJson?: FetchJson; libs?: string[] }): Promise<QueueItem[]> {
   const issues = await listSonarIssues(options.sonarProjectKey, {
     ...(options.fetchJson === undefined ? {} : { fetchJson: options.fetchJson }),
     exists: (file) => existsSync(join(options.targetDir, file)),
   });
   return [
-    { id: "refund", kind: "fix", data: { source: "refund" } },
     ...issues.map((issue): QueueItem => ({ id: sonarJobId(issue), kind: "fix", data: { source: "sonar", issue } })),
     ...(options.libs ?? UPDATE_LIBS).map((lib): QueueItem => ({ id: updateId(lib), kind: "update", data: { lib } })),
   ];
@@ -38,6 +38,8 @@ export interface ItemEnv {
   worktreeRoot: string;
   runner: TirionRunner;
   publisher: Publisher;
+  // The Omega agent that explains findings before the Medic. Absent: no Investigator.
+  ask?: AskModel;
   log: EventLog;
   probe: UpdateProbe & { cleanup(lib: string): void };
   now?: () => Date;
@@ -53,9 +55,11 @@ export function createRunItem(env: ItemEnv): (item: QueueItem) => Promise<ItemRe
       runId: env.run, runsDir: env.runsDir, stateDir: env.stateDir, targetDir: env.targetDir,
       worktree: join(env.worktreeRoot, spec.job), runner: env.runner, publisher: env.publisher, log: env.log,
       threadId: `${env.run}-${spec.job}`,
+      ...(env.ask === undefined ? {} : { ask: env.ask }),
     });
     const { item: result, saved } = fixOutcome(spec, title, issue, state, stamp());
-    saveResult(env.runsDir, env.run, saved);
+    const file = relative(resolve("."), saveResult(env.runsDir, env.run, saved));
+    env.log.append({ agent: "shift", job: item.id, state: "done", message: `Saved job result: ${result.status}`, evidence: [{ kind: "test", label: "job result", ref: file }] });
     return result;
   };
 

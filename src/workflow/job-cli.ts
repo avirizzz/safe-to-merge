@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createPublisher } from "../agents/github.ts";
+import { createOmegaAsk } from "../agents/omega-agents.ts";
 import { createTirionRunner, readNightConfig } from "../agents/tirion-runner.ts";
 import { assertNoRealRazorpayKeys } from "../drills/safety.ts";
 import { defaultTargetDir } from "../drills/run-drill.ts";
@@ -31,6 +32,7 @@ const state = await runRefundJob({
   targetDir: defaultTargetDir,
   worktree: resolve(".worktrees", "refund"),
   runner: createTirionRunner(night, { resultDir: join(folder, "tirion"), env }),
+  ask: createOmegaAsk(env["OMEGA_MODEL"] as string, { stateDir }),
   publisher: createPublisher({ repo: TARGET_REPO, sonar: { projectKey: env["SONAR_PROJECT_KEY"] as string } }),
 });
 

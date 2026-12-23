@@ -17,13 +17,19 @@ Works and tested:
 - One full job, run as an Omega workflow with saved progress: Arsonist, Medic, Fire Marshal, merge.
   A real run with the night model fixed the refund bug and merged it after the SonarQube gate
   (about $0.005).
+- Two Omega model agents on `OMEGA_MODEL`: the Investigator explains each finding and names the line before the Medic
+  starts, and the Reporter writes the report summary from the saved results only. Both log their tokens and cost, count
+  against the budget, and are skipped if the model fails.
+- A failed SonarQube gate closes that pull request and earns one more attempt on a new branch, with the failed
+  conditions and open issues given to Tirion. A second failure is marked "needs a human". Nothing merges unless the gate
+  passes on the exact commit.
 - `npm run night`: the whole shift loop with a saved deadline, three queues, a heartbeat and a budget.
 - `npm run plug-test`: kills the night run midway and checks that no finished step runs twice.
 - A morning report rebuilt after every job, and a Guard that logs disk, memory, load and battery.
 - A read-only dashboard for live shifts and saved runs.
 
-Not built yet: the Mapper, Investigator, Decider (`rules.json`), the broad bug-hunt queue, and
-Shift Lead. The Reporter is code, and the Guard only logs. Only the payment SDK has a drill,
+Not built yet: the Mapper, Decider (`rules.json`), the broad bug-hunt queue, and
+Shift Lead. The Guard only logs. Only the payment SDK has a drill,
 so every other library says "tests pass, behaviour not checked".
 
 ## What each agent does
@@ -31,16 +37,19 @@ so every other library says "tests pass, behaviour not checked".
 | Agent | Kind | Job |
 |---|---|---|
 | Arsonist | Code | Runs the target's refund call under ok, dead, error, hang, lost_reply and garbage, against a fake server, and records requests, status, output and wait time. Code decides pass or fail. |
+| Investigator | Omega agent on `OMEGA_MODEL` | Before the Medic: reads the findings and the numbered source lines, explains each one and names the line. Lines the source does not show are dropped. The notes go into the Medic's prompt. No tools, and it cannot edit or merge. |
 | Medic | Tirion on the night model | In a clean clone on its own branch: writes a failing test first, then the fix. Two tries each, then "needs a human". SonarQube issues are one-commit jobs with no test. Opens the pull request. |
-| Fire Marshal | Code | Checks commit order, that no test was deleted, skipped or weakened, no longer sleeps, no edit outside the job, all tests, the drills again, and the SonarQube gate on the exact commit. Merges only on a pass. |
+| Fire Marshal | Code | Checks commit order, that no test was deleted, skipped or weakened, no longer sleeps, no edit outside the job, all tests, the drills again, and the SonarQube gate on the exact commit. Merges only on a pass. If the gate fails, it closes the pull request and the job gets one more attempt on a new branch, with the failed conditions given to the Medic. A gate that times out is not retried. |
 | Update checks | Code | Runs the tests (and the drills where one exists) on the old and the new release in a clone with its own `npm ci`, then names the first release that changes anything. Costs nothing. |
 | Guard | Code | Every 30 seconds logs disk, memory, load and battery to `runs/<run>/guard.log`. It only logs. |
+| Reporter | Omega agent on `OMEGA_MODEL` | Writes the summary at the top of the report from the saved results only, after each new fix and at the end of the shift. Counts, verdicts and proof links stay code. |
 | Report | Code | Writes `runs/<run>/report.html` from the saved results after every job. |
 
-Queues, in order: the refund bug; the SonarQube issues of the target, security first, one job each;
-the ten library updates. Model jobs and update checks take turns. Model jobs stop at
+New shifts use current SonarQube issues, security first, and the ten library update checks. The
+stand-alone refund drill is not queued. Model jobs and update checks take turns. Model jobs stop at
 `SHIFT_BUDGET_USD`. After three model failures in a row only code-only work carries on. A job that
-fails twice is marked "needs a human".
+fails twice is marked "needs a human". The Investigator and the Reporter are model jobs too: their cost is
+logged in `events.jsonl` and counted in the shift's spend.
 
 ## Demo from a saved run (no keys)
 
@@ -57,9 +66,11 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173/). The page is labeled **Recording**
    One PR fixed both refund-ID findings. The five-second timeout was not fixed by that job.
 2. In **Findings**, open the refused-refund drill and its passing rerun. The brief links to the
    checked commit, SonarQube gate and merged target PR.
-3. In **Run log**, read the technical summaries oldest first. Choose **look at the more boring ahh stuff**
-   for the full log entries. The dashboard normalizes display wording without changing the saved logs.
-   Trial 2 cost **$0.005252** and did not record Guard data or a shift deadline.
+3. In **Run log**, choose **Technical logs** for the full entries. The dashboard normalizes display
+   wording without changing the saved logs. Trial 2 cost **$0.005252** and did not record Guard data
+   or a shift deadline.
+4. In the **Morning brief**, choose **Download technical report (PDF)** for the full saved logs,
+   source references, and linked local evidence.
 
 ### Ask about the run (optional)
 
@@ -88,8 +99,9 @@ current job and attempt, agent activity, recent actions, and Guard telemetry. So
 use the logged commit when available; otherwise they are labeled current source. **Code changes**
 links to recorded commits and PR diffs, not uncommitted edits in worktrees.
 
-The console refreshes every two seconds. It does not start the shift, and stopping it does not
-stop the crew. Leave out `--chat` to run without OpenRouter.
+The console refreshes every two seconds. The morning brief and technical PDF appear only after
+run finalization, not just when the timer reaches zero. The console does not start the shift, and
+stopping it does not stop the crew. Leave out `--chat` to run without OpenRouter.
 
 ## Run the crew
 

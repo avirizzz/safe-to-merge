@@ -2,7 +2,7 @@ import { isProven } from "../workflow/event-log.ts";
 import type { Evidence, LoggedEvent } from "../workflow/event-log.ts";
 
 const QUIET_MS = 5 * 60_000;
-const crew = ["arsonist", "medic", "fire-marshal"];
+const crew = ["arsonist", "investigator", "medic", "fire-marshal", "reporter"];
 type CurrentJob = { id: string; kind: string; attempt: number; at: string };
 const time = (s: string | undefined): number | null => {
   const ms = Date.parse(s ?? "");
@@ -51,6 +51,8 @@ export function shiftMetadata(log: string, run: string) {
     if (message.startsWith("shift ends:")) {
       end = at;
       endReason = message.slice("shift ends: ".length);
+      const spent = / spent \$([\d.]+)$/.exec(endReason)?.[1];
+      if (spent !== undefined) cost = Number(spent);
       current = undefined;
     }
     const job = /^job (\S+) \((fix|update)\) starts, attempt (\d+)$/.exec(message);
@@ -123,7 +125,7 @@ export function findingsOf(events: LoggedEvent[]) {
   return [...findings.values()];
 }
 
-export function snapshot(run: string, mode: "live" | "recording", events: LoggedEvent[], shiftLog: string, guardLog: string, now = Date.now()) {
+export function snapshot(run: string, mode: "live" | "recording", events: LoggedEvent[], shiftLog: string, guardLog: string, now = Date.now(), legacyJobComplete = false) {
   const shift = shiftMetadata(shiftLog, run);
   const start = time(shift.start ?? events[0]?.at);
   const observed = Math.max(time(events.at(-1)?.at) ?? -Infinity, time(shift.heartbeat) ?? -Infinity);
@@ -131,7 +133,7 @@ export function snapshot(run: string, mode: "live" | "recording", events: Logged
   const clock = mode === "live" && shift.end === undefined ? now : lastSeen;
   const deadline = time(shift.deadline);
   const fresh = (time(shift.heartbeat) ?? lastSeen ?? -Infinity) > now - QUIET_MS;
-  const ended = shift.end !== undefined;
+  const ended = shift.end !== undefined || (mode === "recording" && shiftLog === "" && legacyJobComplete);
   const machine = machineSample(guardLog);
   const latest = new Map<string, LoggedEvent>();
   const jobStarts = new Map<string, string>();

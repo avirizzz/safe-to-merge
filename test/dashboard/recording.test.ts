@@ -38,7 +38,8 @@ test("live uses the saved deadline, restart, quiet agent rule and final job outc
   assert.equal(view.remaining, 290 * 60_000);
   assert.equal(view.elapsed, 70 * 60_000);
   assert.deepEqual(view.restarts, ["2026-12-23T10:00:00.000Z"]);
-  assert.ok(view.agents.every((a) => a.state === "quiet"));
+  assert.ok(view.agents.some((a) => a.state === "quiet"));
+  assert.ok(view.agents.every((a) => a.state === (a.event === undefined ? "not seen" : "quiet")));
   assert.equal(view.counts.jobs, 2);
   assert.equal(view.counts.parked, 1);
   assert.equal(view.health, "No recent heartbeat");

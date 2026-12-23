@@ -110,9 +110,24 @@ test("no job starts after the deadline", async () => {
   assert.ok(existsSync(join(t.options.stateDir, t.options.run, "shift.json")));
 });
 
-test("afterJob runs after every job and at the end", async () => {
+test("the completion marker is written only after finalization", async () => {
   let calls = 0;
   const t = setup([item("u1", "update"), item("u2", "update")], async () => ok(), { afterJob: () => void (calls += 1) });
+  const state = await runNight(t.options, { ...t.deps, afterShift: async (state) => {
+    assert.equal(calls, 2);
+    assert.equal(state.ended, "every job is finished");
+    assert.doesNotMatch(readFileSync(t.logFile, "utf8"), /shift ends:/);
+    state.spentUsd += 0.01;
+  } });
+  assert.equal(state.spentUsd, 0.02);
+  assert.match(readFileSync(t.logFile, "utf8"), /shift ends: every job is finished\. 2 jobs finished, spent \$0\.020000/);
+});
+
+test("an interruption during finalization does not unlock the brief and can resume", async () => {
+  const t = setup([item("u1", "update")], async () => ok());
+  await assert.rejects(runNight(t.options, { ...t.deps, afterShift: () => { throw new Error("interrupted"); } }), /interrupted/);
+  assert.doesNotMatch(readFileSync(t.logFile, "utf8"), /shift ends:/);
   await runNight(t.options, t.deps);
-  assert.equal(calls, 3);
+  assert.deepEqual(t.started, ["u1"]);
+  assert.match(readFileSync(t.logFile, "utf8"), /shift ends: every job is finished/);
 });

@@ -230,3 +230,17 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   verified the ticking clock, phone layout, chat citation jump, and full log disclosure.
 - **SonarCloud:** PR #8 flagged implicit string sorting (`typescript:S2871`). The console now
   compares parsed timestamps to find the last activity.
+
+## Session 6: Omega agents and the SonarQube gate retry
+
+- **Session ID:** `sess_9f83f60e37e2827c` (continued).
+- **Date and time:** 2026-12-23, about 10:41 UTC.
+- **Model:** `claude-sonnet-5-5` in Tirion. OpenRouter is used only by the Omega agents during a trial or
+  shift. No night shift was started.
+- **Asked:** two real Omega model agents, and one more attempt on a new branch when the SonarQube gate fails.
+- **Built:** the Investigator reads each finding and numbered source lines before the Medic, names a line, and
+  passes notes to Tirion's prompt. The Reporter writes the report summary from saved results only. Both log
+  tokens and cost, count against the shift budget, and are skipped if the model fails. A failed gate closes
+  the pull request and gives Tirion the failed conditions and open issues on a `-retry` branch. A second failure
+  is marked "needs a human". A gate timeout is not retried.
+- **Checked:** see the commits of this branch for the test run.

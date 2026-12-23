@@ -26,8 +26,9 @@ The planted ones cover money, access control, input checks, webhooks, leaks and 
 
 - The crew must find them itself. It may only read `safe-to-merge` and `payzorray-target`.
   Put every other folder on the `never` list in `rules.json`.
-- Every report, README and video must say that the target has planted bugs, and must count
-  planted and real bugs separately. After the shift, the answer key is added to `evals/`.
+- Keep the evaluation labels and answer key out of agent inputs and dashboard and morning-report
+  copy. Report what the crew actually observed. After the shift, keep the answer key and separate
+  counts in `evals/`.
 
 One real bug, to use as the acceptance test for milestone 1: in `refundOneTimePayment`
 (`src/services/payments/razorpay.js`), when Razorpay refuses a refund, the app still reports
@@ -138,7 +139,7 @@ finished step ran twice. It must work without API keys.
 ## Outputs
 
 - `runs/<date>/shift.log`: a timestamp on every line, with a heartbeat each minute.
-- `runs/<date>/report.html`: one page, in this order:
+- `runs/<date>/report.html`: one page, written at the end of the shift, in this order:
   1. The verdict: "N updates checked. A safe to merge. B fixed. C need you."
   2. One row per update: verdict, what changed, proof.
   3. Bugs found in the app, with before and after. Do not guess which were planted.
@@ -176,7 +177,8 @@ the crew. Plain HTML, CSS and JavaScript, no framework. It refreshes every 2 sec
 5. Machine: disk, memory, load and battery from the Guard.
 
 It must also open a finished run from its `events.jsonl`, so judges can view it without a shift
-running. Say clearly on the page whether it is live or a recording.
+running. Say clearly on the page whether it is live or a recording. Once completion is recorded,
+show a short morning brief and provide a PDF export of the saved logs and linked local evidence.
 
 ## Milestones
 

@@ -51,10 +51,13 @@ function morning(v: View): string {
   const merges = brief.merge === undefined ? "" : links(v.run, brief.merge.evidence.filter((p) => p.kind === "pr"));
   const checks = brief.check === undefined ? "" : links(v.run, brief.check.evidence);
   const tests = brief.tests === undefined || brief.testSummary === undefined ? "" : `<a href="#event-${brief.tests.id}">${esc(brief.testSummary)}</a>`;
+  const updates = new Set(v.events.filter((e) => e.agent === "arsonist" && e.job.startsWith("update-") && (e.state === "done" || e.state === "failed")).map((e) => e.job)).size;
   const title = v.mode === "live" ? "<h2>Morning brief</h2>" : "<h1>Morning brief</h1>";
-  return `${title}<p class="verdict">${esc(brief.headline)}</p>
-    <p class="run-id"><code>${esc(displayText(v.run))}</code> <span class="tag">${v.mode === "live" ? "Run so far" : "Recording"}</span></p>
-    <div class="readout"><div><h2>What changed</h2>${brief.fixed.length > 0 ? titleList(brief.fixed) : `<p>${counts.fixes > 0 ? "A fix merged. See the run log for details." : "No fix merged."}</p>`}${merges}</div>
+  return `${title}<p>Good morning. Here’s what the crew got done.</p><p class="verdict">${esc(brief.headline)}</p>
+    <p class="run-id"><code>${esc(displayText(v.run))}</code> <span class="tag">${v.mode === "live" ? "Shift ended" : "Recording"}</span></p>
+    ${v.mode === "recording" && v.shift.endReason !== undefined ? `<p>${esc(displayText(v.shift.endReason))}</p>` : ""}
+    <p><a href="/technical-report.pdf" download>Download technical report (PDF)</a><br><small>Full run logs, source references, and saved verification evidence.</small></p>
+    <div class="readout"><div><h2>What changed</h2>${brief.fixed.length > 0 ? titleList(brief.fixed) : `<p>${counts.fixes > 0 ? "A fix merged. See the run log for details." : "No fix merged."}</p>`}${merges}${updates === 0 ? "" : `<p>${updates} library update ${updates === 1 ? "check" : "checks"} finished.</p>`}</div>
     <div><h2>What still needs work</h2>${brief.open.length > 0 ? titleList(brief.open) : "<p>No proven open findings recorded.</p>"}${brief.needsReview ? `<p>${counts.rejected} rejected, ${counts.parked} parked.</p>` : ""}</div>
     <div><h2>How it was checked</h2>${tests === "" ? "<p>No test total recorded for a merged fix.</p>" : `<p>${tests}</p>`}${checks}</div></div>
     ${metrics(v)}`;
@@ -80,16 +83,30 @@ function fileLink(file: string, event: LoggedEvent) {
   return href === undefined ? label : `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>${href.includes("/blob/main/") ? " <small>(current source)</small>" : ""}`;
 }
 
+const ICONS: Record<string, string> = {
+  arsonist: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .2 1.3.8 2 1.7 2.2C10 8 10.5 5.5 12 3Z"/>',
+  investigator: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
+  medic: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z"/>',
+  "fire-marshal": '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/>',
+  reporter: '<path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h7M9 8h3"/>',
+  guard: '<path d="M2 12h5l2-6 4 12 2-6h7"/>',
+};
+
+function crewIcon(name: string): string {
+  const known = ICONS[name];
+  return `<span class="crew-icon icon-${known === undefined ? "other" : name}" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${known ?? '<circle cx="12" cy="12" r="6"/>'}</svg></span>`;
+}
+
 function agentCards(v: View): string {
   const agents = v.agents.map((a) => {
     const event = a.event;
     const tag = a.active ? "Active" : a.state === "not seen" ? "Waiting" : a.state;
-    return `<article class="agent"><header><h3>${esc(agentLabel(a.name))}</h3><span class="tag${a.active ? " fixed" : ""}">${esc(tag)}</span></header>
+    return `<article class="agent${a.active ? " is-active" : ""}">${crewIcon(a.name)}<div class="agent-body"><header><h3>${esc(agentLabel(a.name))}</h3><span class="tag${a.active ? " fixed" : ""}">${esc(tag)}</span></header>
     ${event === undefined ? "<p>No activity recorded.</p>" : `<p><a href="#event-${event.id}">${esc(logAction(event))}</a></p><dl><div><dt>${a.active ? "Current job" : "Last job"}</dt><dd><code>${esc(displayText(event.job))}</code></dd></div>
-    <div><dt>Time on job</dt><dd>${duration(a.jobAge)}</dd></div>${a.location === undefined ? "" : `<div class="agent-source"><dt>Source location</dt><dd>${fileLink(a.location, event)}</dd></div>`}</dl>`}</article>`;
+    <div><dt>Time on job</dt><dd>${duration(a.jobAge)}</dd></div>${a.location === undefined ? "" : `<div class="agent-source"><dt>Source location</dt><dd>${fileLink(a.location, event)}</dd></div>`}</dl>`}</div></article>`;
   });
-  if (v.mode === "live") agents.push(`<article class="agent"><header><h3>Guard</h3><span class="tag${v.guardActive ? " fixed" : ""}">${v.guardActive ? "Monitoring" : v.machine === null ? "Waiting" : "Last sample"}</span></header>
-    <p>${v.machine === null ? "No host sample recorded." : `Sampled host metrics at ${utc(v.machine.at)}.`}</p><a href="#machine">Machine telemetry</a></article>`);
+  if (v.mode === "live") agents.push(`<article class="agent${v.guardActive ? " is-active" : ""}">${crewIcon("guard")}<div class="agent-body"><header><h3>Guard</h3><span class="tag${v.guardActive ? " fixed" : ""}">${v.guardActive ? "Monitoring" : v.machine === null ? "Waiting" : "Last sample"}</span></header>
+    <p>${v.machine === null ? "No host sample recorded." : `Sampled host metrics at ${utc(v.machine.at)}.`}</p><a href="#machine">Machine telemetry</a></div></article>`);
   return agents.join("");
 }
 
@@ -101,7 +118,7 @@ function eventRow(run: string, event: LoggedEvent): string {
 function rawEvents(v: View): string {
   const rows = v.events.map((e) => esc(displayText(JSON.stringify(e))));
   const streams = [["events.jsonl", rows.join("\n")], ["shift.log", esc(displayText(v.shift.log))], ["guard.log", esc(displayText(v.shift.guardLog))]];
-  return `<details class="raw-log" id="raw-log"><summary>look at the more boring ahh stuff</summary>
+  return `<details class="raw-log" id="raw-log"><summary>Technical logs</summary>
     <p>Full log entries, oldest first. The dashboard normalizes display wording; the saved logs are unchanged.</p>
     ${streams.filter(([, text]) => Boolean(text)).map(([name, text]) => `<h3><code>${name}</code></h3><pre id="log-${name}" data-keep-scroll tabindex="0" aria-label="${name}">${text}</pre>`).join("")}</details>`;
 }
@@ -127,18 +144,19 @@ function machine(v: View): string {
 export function dashboardHtml(v: View, chat: ChatStatus = "off"): string {
   const live = v.mode === "live";
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Safe to Merge | Night shift</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MergeSafe | Night shift</title>
 <link rel="stylesheet" href="/dashboard.css">${live ? '<script src="/live.js" defer></script>' : ""}${chat !== "off" ? '<script src="/chat.js" defer></script>' : ""}</head><body>
-<header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true"></span>Safe to Merge</a><nav aria-label="On this page">${live ? '<a href="#live">Shift console</a><a href="#changes">Code changes</a><a href="#brief">Morning brief</a>' : '<a href="#brief">Morning brief</a><a href="#findings">Findings</a>'}<a href="#timeline">Run log</a><a href="#crew">Crew</a></nav>${chatToggle(chat)}</div></header>
+<header class="mast"><div class="wrap mast-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>MergeSafe</a><nav id="page-nav" data-refresh aria-label="On this page">${live ? '<a class="nav-btn" href="#live">Live shift</a><a class="nav-btn" href="#changes">Code changes</a>' : ''}<a class="nav-btn" href="#findings">Findings</a>${v.shift.ended ? '<a class="nav-btn accent" href="#brief">Morning brief</a>' : '<span class="nav-btn locked" aria-disabled="true" title="Available when the run finishes">Morning brief · locked</span>'}<a class="nav-btn" href="#timeline">Run log</a><a class="nav-btn" href="#crew">Crew</a></nav>${chatToggle(chat)}</div></header>
 <main class="wrap"><p id="refresh-error" role="status"></p>
+<div class="layout"><div class="primary">
 ${live ? `<section id="live" data-refresh>${shiftHeader(v)}</section>
-<section id="crew" data-refresh><h2>Crew</h2><div class="crew-grid">${agentCards(v)}</div></section>
 <div class="columns"><section id="activity" data-refresh><h2>Latest activity</h2>${recentActions(v)}</section>
 <section id="changes" data-refresh><h2>Code changes</h2>${codeChanges(v)}</section></div>` : ""}
-<section id="brief" data-refresh>${morning(v)}</section>
+<section id="brief" data-refresh${!live && !v.shift.ended ? ' aria-labelledby="recording-title"' : ''}>${v.shift.ended ? morning(v) : `<div role="status">${live ? "" : `<h1 id="recording-title">Run recording</h1><p class="run-id"><code>${esc(displayText(v.run))}</code></p>`}<p>${live ? "The morning brief and PDF will be available when the run finishes." : "This recording has no completion record. The run log and findings are available below."}</p></div>`}</section>
 <section id="findings" data-refresh><h2>Findings</h2>${findings(v)}</section>
 <section id="timeline" data-refresh><h2>Run log</h2>${timeline(v)}</section>
-<div class="columns">${live ? "" : `<section id="crew"><h2>Crew</h2>${agentCards(v)}</section>`}
-<section id="machine" data-refresh><h2>Machine</h2>${machine(v)}</section></div>
+<section id="machine" data-refresh><h2>Machine</h2>${machine(v)}</section>
+</div>
+<aside id="crew" class="crew-panel" data-refresh aria-label="Crew"><h2>The crew</h2><div class="crew-list">${agentCards(v)}</div></aside></div>
 </main>${chatPanel(chat)}<footer class="wrap foot">This dashboard only reads run data. Closing it does not stop the crew.</footer></body></html>`;
 }

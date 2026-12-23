@@ -7,6 +7,8 @@ export interface GateResult {
   status: "OK" | "ERROR" | "TIMEOUT";
   detail: string;
   url?: string;
+  // Open SonarQube issues on the pull request when the gate failed, so a retry can be told what to fix.
+  issues?: string[];
 }
 
 // Everything the crew does on GitHub and SonarQube Cloud, so tests can use a fake one.

@@ -16,4 +16,8 @@ export interface FixJobSpec {
   prBody: (commits: { testCommit: string | undefined; fixCommit: string }, context: { runId: string; findings: GroupedFinding[] }) => string;
   // Present only for bugs the Arsonist can reproduce. Without it the job runs no drills.
   drill?: { checks: CheckName[]; conditions: (findings: GroupedFinding[]) => Condition[] };
+  // Where the Investigator looks in the source file: a symbol to find, or the line SonarQube names.
+  focus?: { line?: number; symbol?: string };
+  // Findings that come from SonarQube rather than from drills. The Investigator reads these.
+  reported?: Array<{ title: string; detail: string }>;
 }

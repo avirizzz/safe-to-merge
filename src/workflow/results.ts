@@ -1,6 +1,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { FixJobSpec } from "../agents/fix-spec.ts";
+import { addUsage } from "../agents/tirion-runner.ts";
+import type { TirionUsage } from "../agents/tirion-runner.ts";
 import type { SonarIssue } from "../agents/sonar-jobs.ts";
 import type { UpdateResult } from "../agents/updates.ts";
 import type { Condition } from "../drills/fake-razorpay.ts";
@@ -41,6 +43,10 @@ export interface SavedResult {
     gate?: { status: string; url?: string };
     rejected?: string[];
     merged?: boolean;
+    // The SonarQube gate failed once: the closed first pull request, and the second attempt's branch.
+    retry?: { branch: string; reason: string; firstPr: { number: number; url: string } };
+    // What the Investigator said about each finding, with the line it named.
+    investigation?: Array<{ title: string; line?: number; explanation: string }>;
   };
   update?: UpdateResult;
 }
@@ -49,9 +55,13 @@ const NO_USAGE = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
 
 export function fixOutcome(spec: Pick<FixJobSpec, "job" | "sourceFile">, title: string, issue: SonarIssue | undefined, state: JobState, finishedAt: string): { item: ItemResult; saved: SavedResult } {
   const medic = state.medic;
-  const usage = medic !== undefined && "usage" in medic ? medic.usage : NO_USAGE;
+  // Every model call of the job: the Medic's attempts, the first attempt before a retry, and the Investigator.
+  const usage = [medic !== undefined && "usage" in medic ? medic.usage : undefined, state.retry?.firstUsage, state.investigator?.usage].reduce<TirionUsage>((sum, u) => (u === undefined ? sum : addUsage(sum, u)), NO_USAGE);
   const marshal = state.marshal;
+  const retry = state.retry;
   const fix: NonNullable<SavedResult["fix"]> = { sourceFile: spec.sourceFile };
+  if (retry !== undefined) fix.retry = { branch: retry.branch, reason: retry.reason, firstPr: retry.firstPr };
+  if (state.investigator !== undefined && state.investigator.findings.length > 0) fix.investigation = state.investigator.findings;
   if (issue !== undefined) fix.issue = issue;
   if (state.arsonist !== undefined) fix.findings = state.arsonist.findings.map((f) => ({ check: f.check, title: f.title, conditions: f.conditions }));
   let status: ItemStatus;
@@ -67,15 +77,19 @@ export function fixOutcome(spec: Pick<FixJobSpec, "job" | "sourceFile">, title: 
     modelFailed = medic.modelFailed === true;
     if (medic.status === "needs_human") {
       status = "needs_human";
-      message = medic.reason ?? "the Medic gave up";
+      message = retry === undefined ? (medic.reason ?? "the Medic gave up") : `the SonarQube gate failed, and the second attempt gave up: ${medic.reason ?? "no reason given"}`;
     } else if (marshal !== undefined && "headSha" in marshal) {
       fix.headSha = marshal.headSha;
       fix.tests = marshal.tests;
       if (marshal.gate !== undefined) fix.gate = marshal.gate.url === undefined ? { status: marshal.gate.status } : { status: marshal.gate.status, url: marshal.gate.url };
       fix.rejected = marshal.rejected;
       fix.merged = state.merged === true;
-      status = marshal.pass && state.merged === true ? "done" : "rejected";
-      message = status === "done" ? "fixed, proven by the Fire Marshal and merged after the quality gate" : `the Fire Marshal rejected the fix: ${marshal.rejected.join("; ")}`;
+      const merged = marshal.pass && state.merged === true;
+      // A second failure after a failed gate is not rejected quietly: a person looks at it.
+      status = merged ? "done" : retry === undefined ? "rejected" : "needs_human";
+      message = merged
+        ? `fixed, proven by the Fire Marshal and merged after the quality gate${retry === undefined ? "" : " (second attempt, after the first failed the gate)"}`
+        : retry === undefined ? `the Fire Marshal rejected the fix: ${marshal.rejected.join("; ")}` : `the SonarQube gate failed (${retry.reason}) and the second attempt failed too: ${marshal.rejected.join("; ")}`;
     } else {
       status = "needs_human";
       message = "the fix was not checked by the Fire Marshal";
