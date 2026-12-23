@@ -106,8 +106,10 @@ export function snapshot(run: string, mode: "live" | "recording", events: Logged
   const clock = mode === "live" && shift.end === undefined ? now : lastSeen;
   const deadline = time(shift.deadline);
   const latest = new Map<string, LoggedEvent>();
+  const jobStarts = new Map<string, string>();
   const locations = new Map<string, string>();
   for (const event of events) {
+    if (event.state === "started" || latest.get(event.agent)?.job !== event.job) jobStarts.set(event.agent, event.at);
     latest.set(event.agent, event);
     if (event.file !== undefined) locations.set(`${event.agent}/${event.job}`, `${event.file}${event.line === undefined ? "" : `:${event.line}`}`);
   }
@@ -133,7 +135,10 @@ export function snapshot(run: string, mode: "live" | "recording", events: Logged
       const at = time(event?.at);
       const age = at === null || clock === null ? null : Math.max(0, clock - at);
       const state = event === undefined ? "not seen" : mode === "live" && age !== null && age >= QUIET_MS ? "quiet" : event.state;
-      return { name, state, age, event, location: event === undefined ? undefined : locations.get(`${name}/${event.job}`) };
+      const since = time(jobStarts.get(name));
+      const until = event?.state === "started" || event?.state === "working" ? clock : at;
+      const jobAge = since === null || until === null ? null : Math.max(0, until - since);
+      return { name, state, jobAge, event, location: event === undefined ? undefined : locations.get(`${name}/${event.job}`) };
     }),
   };
 }
