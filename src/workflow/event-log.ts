@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export type EventState = "started" | "working" | "done" | "failed" | "parked";
@@ -27,13 +27,23 @@ export interface LoggedEvent extends EventInput {
 }
 
 // Keys, emails and phone numbers must never reach the log, so every free-text field is scrubbed.
-const SECRET = /sk-(?:or|ant|proj)-[\w-]{16,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|rzp_(?:live|test)_\w{10,}|AKIA[0-9A-Z]{16}/g;
+const SECRET =
+  /sk-(?:or|ant|proj)-[\w-]{16,}|gsk_[A-Za-z0-9]{20,}|sq[apu]_[A-Za-z0-9]{20,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|rzp_(?:live|test)_\w{10,}|AKIA[0-9A-Z]{16}/g;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-// At least 10 digits, so dates such as 2026-12-23 in file paths are left alone.
-const PHONE = /(?<!\w)\+?\d(?:[\s-]?\d){9,}(?!\w)/g;
+// 10 to 15 digits, so dates such as 2026-12-23, long all-digit commit SHAs and ids after a slash
+// (runs/20412345678) are left alone.
+const PHONE = String.raw`(?<![\w/.-])\+?\d(?:[\s-]?\d){9,14}(?![\w/-]|\.\w)`;
+const URL_OR_PHONE = new RegExp(String.raw`https?://[^\s)"']+|${PHONE}`, "g");
 
+// For refs and file paths: they hold URLs, paths and SHAs that a phone match would break, so
+// only keys and emails go.
+export function scrubRef(text: string): string {
+  return text.replace(SECRET, "[key]").replace(EMAIL, "[email]");
+}
+
+// For free text: also removes phone numbers, but never inside a URL.
 export function scrub(text: string): string {
-  return text.replace(SECRET, "[key]").replace(EMAIL, "[email]").replace(PHONE, "[phone]");
+  return scrubRef(text).replace(URL_OR_PHONE, (match) => (match.startsWith("http") ? match : "[phone]"));
 }
 
 // A claim without evidence is shown as unproven by the report and dashboard.
@@ -45,11 +55,42 @@ export function eventsPath(runsDir: string, date: string): string {
   return join(runsDir, date, "events.jsonl");
 }
 
-function lastId(path: string): number {
-  if (!existsSync(path)) return 0;
-  const lines = readFileSync(path, "utf8").split("\n").filter(Boolean);
-  const last = lines.at(-1);
-  return last === undefined ? 0 : (JSON.parse(last) as LoggedEvent).id;
+interface ParsedLog {
+  events: LoggedEvent[];
+  // Bytes to keep when the last line is an unfinished write; undefined when nothing is cut.
+  cutAt?: number;
+  // The last event is complete but its newline was lost.
+  missingNewline: boolean;
+}
+
+function parseLine(path: string, line: string, number: number): LoggedEvent {
+  try {
+    return JSON.parse(line) as LoggedEvent;
+  } catch {
+    throw new Error(`${path}: line ${number} is not valid JSON`);
+  }
+}
+
+// A kill -9 mid-write can only leave an unterminated last line, so that is the one line that is
+// dropped. A broken line anywhere else means the log was damaged some other way.
+function parseLog(path: string): ParsedLog {
+  if (!existsSync(path)) return { events: [], missingNewline: false };
+  const lines = readFileSync(path, "utf8").split("\n");
+  const tail = lines.pop() ?? "";
+  const events = lines.flatMap((line, i) => (line === "" ? [] : [parseLine(path, line, i + 1)]));
+  if (tail === "") return { events, missingNewline: false };
+  try {
+    return { events: [...events, JSON.parse(tail) as LoggedEvent], missingNewline: true };
+  } catch {
+    return { events, cutAt: Buffer.byteLength(lines.map((l) => `${l}\n`).join("")), missingNewline: false };
+  }
+}
+
+function repairAndLastId(path: string): number {
+  const parsed = parseLog(path);
+  if (parsed.cutAt !== undefined) truncateSync(path, parsed.cutAt);
+  if (parsed.missingNewline) appendFileSync(path, "\n");
+  return parsed.events.at(-1)?.id ?? 0;
 }
 
 export interface EventLog {
@@ -59,7 +100,7 @@ export interface EventLog {
 
 export function openEventLog(path: string, now: () => Date = () => new Date()): EventLog {
   mkdirSync(dirname(path), { recursive: true });
-  let id = lastId(path);
+  let id = repairAndLastId(path);
   return {
     path,
     append(input) {
@@ -71,9 +112,9 @@ export function openEventLog(path: string, now: () => Date = () => new Date()): 
         job: input.job,
         state: input.state,
         message: scrub(input.message),
-        ...(input.file === undefined ? {} : { file: input.file }),
+        ...(input.file === undefined ? {} : { file: scrubRef(input.file) }),
         ...(input.line === undefined ? {} : { line: input.line }),
-        evidence: (input.evidence ?? []).map((e) => ({ kind: e.kind, label: scrub(e.label), ref: scrub(e.ref) })),
+        evidence: (input.evidence ?? []).map((e) => ({ kind: e.kind, label: scrub(e.label), ref: scrubRef(e.ref) })),
       };
       appendFileSync(path, `${JSON.stringify(event)}\n`);
       return event;
@@ -82,9 +123,5 @@ export function openEventLog(path: string, now: () => Date = () => new Date()): 
 }
 
 export function readEvents(path: string): LoggedEvent[] {
-  if (!existsSync(path)) return [];
-  return readFileSync(path, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as LoggedEvent);
+  return parseLog(path).events;
 }
