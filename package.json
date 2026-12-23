@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --test \"test/**/*.test.ts\"",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "arsonist": "node src/agents/arsonist-cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

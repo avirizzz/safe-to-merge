@@ -30,9 +30,9 @@ reported as SUCCESS with a made-up refund id. `npm run check` passes and a pull 
 ## Conditions
 
 `ok`, `dead` (connection dropped), `error` (HTTP 400, refund refused), `hang` (no reply),
-`lost_reply` (refund made, reply dropped), `garbage` (200 with a body that is not JSON), and
-`twice` (the same refund sent twice at once; the server refuses the second because money out
-may not exceed money in).
+`lost_reply` (refund made, reply dropped), and `garbage` (200 with a body that is not JSON).
+The fake server already refuses a second full refund, but the `twice` drill itself waits for
+milestone 5, when the Mapper supplies the calls.
 
 ## Safety
 
