@@ -29,7 +29,8 @@ export interface LoggedEvent extends EventInput {
 // Keys, emails and phone numbers must never reach the log, so every free-text field is scrubbed.
 const SECRET =
   /sk-(?:or|ant|proj)-[\w-]{16,}|gsk_[A-Za-z0-9]{20,}|sq[apu]_[A-Za-z0-9]{20,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|rzp_(?:live|test)_\w{10,}|AKIA[0-9A-Z]{16}/g;
-const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+// Length limits keep the match linear on long runs of email characters.
+const EMAIL = /[\w.+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,8}/g;
 // 10 to 15 digits, so dates such as 2026-12-23, long all-digit commit SHAs and ids after a slash
 // (runs/20412345678) are left alone.
 const PHONE = String.raw`(?<![\w/.-])\+?\d(?:[\s-]?\d){9,14}(?![\w/-]|\.\w)`;
@@ -51,8 +52,16 @@ export function isProven(event: Pick<LoggedEvent, "evidence">): boolean {
   return event.evidence.length > 0;
 }
 
+const RUN_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// The date comes from the command line, so it is checked before it becomes part of a path.
+export function runDir(runsDir: string, date: string): string {
+  if (!RUN_DATE.test(date)) throw new Error("The run date must look like 2026-12-23");
+  return join(runsDir, date);
+}
+
 export function eventsPath(runsDir: string, date: string): string {
-  return join(runsDir, date, "events.jsonl");
+  return join(runDir(runsDir, date), "events.jsonl");
 }
 
 interface ParsedLog {

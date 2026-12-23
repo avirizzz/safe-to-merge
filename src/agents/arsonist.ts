@@ -5,7 +5,7 @@ import type { Finding } from "../drills/checks.ts";
 import type { Condition } from "../drills/fake-razorpay.ts";
 import { defaultTargetDir, runDrill } from "../drills/run-drill.ts";
 import type { DrillCall } from "../drills/run-drill.ts";
-import { eventsPath, openEventLog } from "../workflow/event-log.ts";
+import { eventsPath, openEventLog, runDir } from "../workflow/event-log.ts";
 import type { Evidence } from "../workflow/event-log.ts";
 
 const AGENT = "arsonist";
@@ -39,7 +39,7 @@ function findLine(targetDir: string, pattern: RegExp): number | undefined {
 export async function runArsonist(options: ArsonistOptions): Promise<ArsonistReport> {
   const targetDir = options.targetDir ?? defaultTargetDir;
   const conditions = options.conditions ?? ALL_CONDITIONS;
-  const drillDir = join(options.runsDir, options.date, "drills");
+  const drillDir = join(runDir(options.runsDir, options.date), "drills");
   mkdirSync(drillDir, { recursive: true });
   const log = openEventLog(eventsPath(options.runsDir, options.date), options.now);
   const line = findLine(targetDir, /async function refundOneTimePayment/);

@@ -3,7 +3,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFile
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
-import { eventsPath, isProven, openEventLog, readEvents, scrub } from "../../src/workflow/event-log.ts";
+import { eventsPath, isProven, openEventLog, readEvents, runDir, scrub } from "../../src/workflow/event-log.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "events-"));
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -167,6 +167,22 @@ test("scrubs keys and emails in the file field", () => {
   });
   assert.equal(event.file, "src/[email]/[key].js");
   assert.equal(event.line, 3);
+});
+
+test("a run date that is not YYYY-MM-DD is refused, so it cannot climb out of runs/", () => {
+  for (const bad of ["../evil", "2026-12-23/../../x", "/etc", "2026-1-2", "", "2026-12-23\n"]) {
+    assert.throws(() => eventsPath(dir, bad), /run date/, bad);
+    assert.throws(() => runDir(dir, bad), /run date/, bad);
+  }
+  assert.equal(runDir("runs", "2026-12-23"), join("runs", "2026-12-23"));
+  assert.equal(eventsPath("runs", "2026-12-23"), join("runs", "2026-12-23", "events.jsonl"));
+});
+
+test("emails are still scrubbed, and a long run of email characters stays fast", () => {
+  assert.equal(scrub("mail jo.k+x@mail.example.co.in now"), "mail [email] now");
+  const started = Date.now();
+  scrub(`${"a.".repeat(20000)}@${"b-".repeat(20000)}`);
+  assert.ok(Date.now() - started < 1000, "scrub took too long");
 });
 
 test("a claim with no evidence is unproven", () => {

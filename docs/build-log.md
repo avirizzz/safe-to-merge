@@ -67,8 +67,16 @@ Each event-log fix has a test that was run and seen to fail before the fix.
 
 ### SonarQube
 
-No SonarQube issues recorded yet. The quality gate had not reported on pull request #1 when this
-entry was written. Record its result here when it does.
+The quality gate on pull request #1 failed on Security Rating on new code (C, needs A). Issues:
+
+| Rule | Where | Fix |
+|---|---|---|
+| `tssecurity:S8707` path traversal (5 findings) | `event-log.ts`, `arsonist.ts`; the run date from `process.argv[2]` became part of a path | `runDir()` accepts only `YYYY-MM-DD`; every run path uses it. Tests for `../evil` and similar |
+| `typescript:S8786` super-linear regex | `EMAIL` in `event-log.ts` | Bounded lengths; test that a long input stays fast |
+| `githubactions:S6505` install scripts | `.github/workflows/check.yml` | `npm ci --ignore-scripts` |
+
+The fix commit is `fix: validate run dates and harden scrubbing` (see `git log`). Re-check the gate on
+the new head and record the result here.
 
 ### Notes
 
