@@ -157,3 +157,31 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
 - The `hang` finding (5 second limit) is a separate bug and was not part of this job.
 - The run folder was scanned for keys, emails, home paths and `.env` values; the only match was the
   non-secret Sonar project key.
+- Pull request #3 (`239a3d0`, the Medic fix and both real runs) passed its checks and the SonarQube
+  gate and was merged. Tag `v0.2.0` was added on that merge.
+
+## Session 3: the night shift (Part A and Part B)
+
+- **Session ID:** `sess_9f83f60e37e2827c` (same Tirion session, continued)
+- **Date and time:** 2026-12-23, from about 15:00 (+0530)
+- **Model:** `claude-sonnet-5-5` (Claude, interactive Tirion). No night-model run in this session.
+- **Asked:** finish the crew for the 6-hour shift: `npm run night` with a saved deadline; three
+  queues (refund bug, SonarQube issues, library updates); `requireTest:false` jobs; code-only update
+  checks; heartbeat, budget stop, failure rules; `npm run plug-test`; the report; the Guard; the README.
+- **Built, Part A (PR #4, merged as `eb9bcf5`, tag `v0.3.0`):** one-commit fix jobs for the Medic
+  and Fire Marshal; `runFixJob(spec)` replacing the refund-only workflow; the SonarQube issue queue
+  (security first, public API); update checks in a clone with its own `node_modules`; the night loop
+  (`shift.json`, deadline kept on resume, heartbeat, budget, three-failure rule, two attempts); and
+  the plug test, which kills the run inside the second fix job and checks that no finished step ran twice.
+- **Built, Part B:** the Guard (`guard.log` every 30 seconds, log only), `report.html` rebuilt from
+  saved results after every job, and the README.
+- **Commits (Part A, with the trailer):** `feat: allow one-commit fixes without a failing test`,
+  `feat: run any fix job as a workflow, add sonar queue`, `feat: check library updates with code
+  only`, `feat: add night shift loop with saved deadline`, `feat: add npm run night and the plug
+  test`, `docs: record night shift decisions`. Part B: `feat: add guard that logs disk, memory and
+  battery`, `feat: rebuild report.html after every job`, and the README and log commit.
+- **Bugs found and fixed:** my first budget test also charged update checks, and my first resume
+  test never stopped the first run, so both were rewritten (the resume test now cuts the process
+  off after the second job). A test counter of two digits broke a run name and was padded.
+- **SonarQube:** see the result of the Part B pull request, recorded below when it is known.
+- **Not run:** no real night job, and no long queue. The trial command is in the README.
