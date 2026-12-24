@@ -1,6 +1,7 @@
 import { getJson } from "./sonar-gate.ts";
 import type { FetchJson } from "./sonar-gate.ts";
 import type { FixJobSpec } from "./fix-spec.ts";
+import { paymentBehavior } from "./order-behavior.ts";
 import { isTestFile } from "./worktree.ts";
 
 const API = "https://sonarcloud.io/api";
@@ -15,6 +16,8 @@ export interface SonarIssue {
   file: string;
   line?: number;
   message: string;
+  // Set when two issue keys would give the same job ID.
+  jobId?: string;
 }
 
 // Security first, then reliability, then maintainability.
@@ -68,7 +71,7 @@ export async function listSonarIssues(projectKey: string, options: { fetchJson?:
   return parseIssues(projectKey, issues, hotspots).filter((i) => exists(i.file));
 }
 
-export const sonarJobId = (issue: SonarIssue): string => `sonar-${issue.key.replace(/[^A-Za-z0-9]/g, "").slice(-10).toLowerCase()}`;
+export const sonarJobId = (issue: SonarIssue): string => issue.jobId ?? `sonar-${issue.key.replace(/[^A-Za-z0-9]/g, "").slice(-10).toLowerCase()}`;
 
 const DESCRIBE: Record<IssueKind, string> = {
   vulnerability: "security vulnerability",
@@ -81,12 +84,14 @@ export function sonarSpec(issue: SonarIssue, runId: string): FixJobSpec {
   const job = sonarJobId(issue);
   const where = `${issue.file}${issue.line === undefined ? "" : `:${issue.line}`}`;
   const title = `fix: resolve sonar ${issue.rule.toLowerCase()}`;
+  const behavior = paymentBehavior(issue.file, issue.rule);
   return {
     job,
     // Unique per run.
     branch: `fix/${job}-${runId.slice(5)}`,
     sourceFile: issue.file,
     requireTest: false,
+    ...(behavior === undefined ? {} : { behavior }),
     focus: issue.line === undefined ? {} : { line: issue.line },
     reported: [{ title: issue.message, detail: `${issue.rule}, severity ${issue.severity}: a ${DESCRIBE[issue.kind]} at ${where}` }],
     testPrompt: "",

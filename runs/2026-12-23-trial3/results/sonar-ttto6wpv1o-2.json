@@ -1,0 +1,53 @@
+{
+  "id": "sonar-ttto6wpv1o-2",
+  "kind": "fix",
+  "title": "javascript:S1751: Invalid loop. Its body allows only one iteration.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57037,
+    "outputTokens": 1413,
+    "costUsd": 0.0013402940000000001
+  },
+  "finishedAt": "2026-12-23T23:51:23.206Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponRules.js",
+    "investigation": [
+      {
+        "title": "Invalid loop. Its body allows only one iteration.",
+        "explanation": "The loop at line 31 should scan every row, but line 33 returns null on the first row that does not match. So only the first row is ever checked.",
+        "line": 31
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqJOATTtO6wPV1O",
+      "rule": "javascript:S1751",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponRules.js",
+      "line": 31,
+      "message": "Invalid loop. Its body allows only one iteration.",
+      "jobId": "sonar-ttto6wpv1o-2"
+    },
+    "pr": {
+      "number": 186,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/186"
+    },
+    "fixCommit": "044647631df4ba749145ff2430f8414923690a23",
+    "headSha": "044647631df4ba749145ff2430f8414923690a23",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=186"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

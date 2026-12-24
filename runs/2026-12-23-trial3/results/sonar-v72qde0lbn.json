@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbn",
+  "kind": "fix",
+  "title": "javascript:S1656: 'total' is assigned to itself.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 106531,
+    "outputTokens": 1097,
+    "costUsd": 0.001448353
+  },
+  "finishedAt": "2026-12-23T22:36:30.604Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingRules.js",
+    "investigation": [
+      {
+        "title": "'total' is assigned to itself.",
+        "explanation": "Line 15 assigns total back to itself, so the statement changes nothing and does not normalize or update the value.",
+        "line": 15
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xF-v72q-de0lBN",
+      "rule": "javascript:S1656",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingRules.js",
+      "line": 18,
+      "message": "'total' is assigned to itself."
+    },
+    "pr": {
+      "number": 161,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/161"
+    },
+    "fixCommit": "58d046f256f39897169b97550cf1fcd3e7f7bc6e",
+    "headSha": "58d046f256f39897169b97550cf1fcd3e7f7bc6e",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=161"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

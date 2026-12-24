@@ -1,0 +1,57 @@
+{
+  "id": "sonar-v72qde0lam",
+  "kind": "fix",
+  "title": "javascript:S2123: Remove this increment or correct the code not to waste it.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 55210,
+    "outputTokens": 525,
+    "costUsd": 0.000888495
+  },
+  "finishedAt": "2026-12-23T23:17:56.411Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartChecks.js",
+    "investigation": [
+      {
+        "title": "Remove this increment or correct the code not to waste it.",
+        "explanation": "count++ returns the old value, so assigning it back to count leaves count unchanged. The increment is thrown away and count stays 0 forever.",
+        "line": 20
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wc-v72q-de0lAm",
+      "rule": "javascript:S2123",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartChecks.js",
+      "line": 20,
+      "message": "Remove this increment or correct the code not to waste it."
+    },
+    "pr": {
+      "number": 177,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/177"
+    },
+    "fixCommit": "d9360f5518e76b7c9be32bdd0dbdf6d96181b32c",
+    "headSha": "d9360f5518e76b7c9be32bdd0dbdf6d96181b32c",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=177"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "cart-count",
+      "status": "pass",
+      "detail": "countCartRows counts every present row and ignores gaps"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

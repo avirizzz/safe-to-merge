@@ -1,0 +1,58 @@
+{
+  "id": "sonar-ttto6wpv1u-2",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42574,
+    "outputTokens": 506,
+    "costUsd": 0.0008594325
+  },
+  "finishedAt": "2026-12-23T23:46:33.518Z",
+  "fix": {
+    "sourceFile": "src/services/shared/orderChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "`total =+ row.amount` assigns the positive of row.amount instead of adding to total. Each loop overwrites the running sum, so the function returns the last row's amount, not the total.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqSOATTtO6wPV1U",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/orderChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?",
+      "jobId": "sonar-ttto6wpv1u-2"
+    },
+    "pr": {
+      "number": 184,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/184"
+    },
+    "fixCommit": "0b30a367fb6d3865d4ca3782b96f40baaabbb6c9",
+    "headSha": "0b30a367fb6d3865d4ca3782b96f40baaabbb6c9",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=184"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "order-total",
+      "status": "pass",
+      "detail": "sumOrderRows sums all amounts, including zero and negative values"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

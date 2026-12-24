@@ -1,0 +1,24 @@
+{
+  "id": "update-csv-parse",
+  "kind": "update",
+  "title": "Update csv-parse",
+  "status": "done",
+  "message": "csv-parse 7.0.2 -> 7.0.3: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T21:09:28.237Z",
+  "update": {
+    "lib": "csv-parse",
+    "installed": "7.0.2",
+    "latest": "7.0.3",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "7.0.3"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import type { EventLog, Evidence, EventState } from "../workflow/event-log.ts";
 import { gitOk } from "./git.ts";
+import { recoverMedicCheckpoint, saveMedicCheckpoint } from "./medic-checkpoint.ts";
 import type { Publisher, PullRequest } from "./publisher.ts";
 import { addUsage, NO_USAGE } from "./tirion-runner.ts";
 import type { TirionRunner, TirionUsage } from "./tirion-runner.ts";
@@ -19,6 +20,7 @@ export interface MedicJob {
   prBody: (commits: { testCommit: string | undefined; fixCommit: string }) => string;
   // false: no failing test first.
   requireTest?: boolean;
+  checkpoint?: string;
 }
 
 export interface MedicDeps {
@@ -51,6 +53,29 @@ export async function runMedic(job: MedicJob, deps: MedicDeps): Promise<MedicOut
   let usage = NO_USAGE;
   let modelFailed = false;
   const note = (state: EventState, message: string, evidence: Evidence[] = []) => log.append({ agent: "medic", job: job.job, state, message, file: job.sourceFile, evidence });
+
+  const publish = async (ready: MedicOutcome): Promise<MedicOutcome> => {
+    await publisher.push(wt, job.branch);
+    const pr = await publisher.openPr({ branch: job.branch, title: job.prTitle, body: job.prBody({ testCommit: ready.testCommit, fixCommit: ready.fixCommit as string }) });
+    note("done", job.requireTest === false ? "The fix passes every test, and the pull request is open" : "The test passes with the fix, and the pull request is open", [
+      { kind: "commit", label: "fix", ref: ready.fixCommit as string },
+      { kind: "pr", label: "fix pull request", ref: pr.url },
+    ]);
+    return { ...ready, pr, status: "fixed" };
+  };
+
+  let saved: MedicOutcome | undefined;
+  try {
+    saved = await recoverMedicCheckpoint(job);
+  } catch {
+    const reason = "Saved Medic commit could not be verified; held without calling Tirion again";
+    note("parked", reason);
+    return { status: "needs_human", reason, worktree: wt, branch: job.branch, baseSha: "", baselineTests: 0, testFiles: [], usage };
+  }
+  if (saved !== undefined) {
+    note("working", "Recovered the checked Medic commit without another Tirion call", [{ kind: "commit", label: "saved fix", ref: saved.fixCommit as string }]);
+    return publish(saved);
+  }
 
   note("started", `Preparing a clean clone on branch ${job.branch}`);
   const baseSha = await prepareWorktree(job.sourceDir, wt, job.branch);
@@ -125,14 +150,7 @@ export async function runMedic(job: MedicJob, deps: MedicDeps): Promise<MedicOut
 
   const fixReason = await phase("fix", job.fixPrompt(outcome.testFiles), verifyFix);
   if (fixReason !== undefined) return giveUp(fixReason);
-  outcome.fixCommit = await commit([job.sourceFile], job.fixCommitMessage);
-
-  await publisher.push(wt, job.branch);
-  outcome.pr = await publisher.openPr({ branch: job.branch, title: job.prTitle, body: job.prBody({ testCommit: outcome.testCommit, fixCommit: outcome.fixCommit }) });
-  outcome.status = "fixed";
-  note("done", job.requireTest === false ? "The fix passes every test, and the pull request is open" : "The test passes with the fix, and the pull request is open", [
-    { kind: "commit", label: "fix", ref: outcome.fixCommit },
-    { kind: "pr", label: "fix pull request", ref: outcome.pr.url },
-  ]);
-  return { ...outcome, usage };
+  const ready = { ...outcome, fixCommit: await commit([job.sourceFile], job.fixCommitMessage), usage };
+  if (job.checkpoint !== undefined) saveMedicCheckpoint(job.checkpoint, job.sourceFile, ready);
+  return publish(ready);
 }

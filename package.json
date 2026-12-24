@@ -16,7 +16,11 @@
     "job": "node src/workflow/job-cli.ts",
     "night": "node src/workflow/night-cli.ts",
     "dashboard": "node src/dashboard/cli.ts",
-    "plug-test": "node test/plug/plug-test.ts"
+    "plug-test": "node test/plug/plug-test.ts",
+    "demo:omega": "node test/demo/omega.ts",
+    "demo:review": "node test/demo/review.ts",
+    "demo:closure": "node test/demo/closure.ts",
+    "demo:audit": "node test/demo/audit-benchmark.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

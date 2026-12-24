@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbm",
+  "kind": "fix",
+  "title": "javascript:S3923: Remove this conditional structure or edit its code blocks so that they're not all the same.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 58769,
+    "outputTokens": 952,
+    "costUsd": 0.00105174
+  },
+  "finishedAt": "2026-12-23T22:34:04.728Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingRules.js",
+    "investigation": [
+      {
+        "title": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+        "explanation": "Both branches of the isMember check assign the same fee, amount * 0.02. The else block on line 11 duplicates the if block's value, so the condition changes nothing.",
+        "line": 11
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xF-v72q-de0lBM",
+      "rule": "javascript:S3923",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingRules.js",
+      "line": 11,
+      "message": "Remove this conditional structure or edit its code blocks so that they're not all the same."
+    },
+    "pr": {
+      "number": 160,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/160"
+    },
+    "fixCommit": "657033e53a67ce60e6f9fba6561416f8aff63e75",
+    "headSha": "657033e53a67ce60e6f9fba6561416f8aff63e75",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=160"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

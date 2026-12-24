@@ -1,0 +1,58 @@
+{
+  "id": "sonar-v72qde0lbh-2",
+  "kind": "fix",
+  "title": "javascript:S2123: Remove this increment or correct the code not to waste it.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 56984,
+    "outputTokens": 782,
+    "costUsd": 0.0014946775
+  },
+  "finishedAt": "2026-12-23T23:44:34.424Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceChecks.js",
+    "investigation": [
+      {
+        "title": "Remove this increment or correct the code not to waste it.",
+        "explanation": "`count = count++` saves the old value and then writes it back, so the increment is thrown away. Count stays 0 for every truthy row, and the function always returns 0.",
+        "line": 20
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w_-v72q-de0lBH",
+      "rule": "javascript:S2123",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/invoiceChecks.js",
+      "line": 20,
+      "message": "Remove this increment or correct the code not to waste it.",
+      "jobId": "sonar-v72qde0lbh-2"
+    },
+    "pr": {
+      "number": 183,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/183"
+    },
+    "fixCommit": "b4b5e58248cc001586feed0de6c9deb8643d785b",
+    "headSha": "b4b5e58248cc001586feed0de6c9deb8643d785b",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=183"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "invoice-count",
+      "status": "pass",
+      "detail": "countInvoiceRows counts every present row and ignores gaps"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

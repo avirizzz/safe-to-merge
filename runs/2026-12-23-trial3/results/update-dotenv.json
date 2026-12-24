@@ -1,0 +1,24 @@
+{
+  "id": "update-dotenv",
+  "kind": "update",
+  "title": "Update dotenv",
+  "status": "done",
+  "message": "dotenv 17.4.2 -> 18.0.10: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T21:13:08.030Z",
+  "update": {
+    "lib": "dotenv",
+    "installed": "17.4.2",
+    "latest": "18.0.10",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "18.0.10"
+    ]
+  }
+}

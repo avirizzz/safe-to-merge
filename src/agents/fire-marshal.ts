@@ -25,6 +25,8 @@ export interface MarshalDeps {
   log: EventLog;
   publisher: Publisher;
   redrill: (conditions: Condition[], worktree: string) => Promise<GroupedFinding[]>;
+  verifyBehavior?: (worktree: string) => Promise<{ pass: boolean; detail: string }>;
+  behaviorId?: string;
 }
 
 export interface Verdict {
@@ -34,6 +36,7 @@ export interface Verdict {
   after: GroupedFinding[];
   tests: { tests: number; fail: number };
   gate?: GateResult;
+  behavior?: { id: string; status: "pass" | "fail" | "unavailable"; detail: string };
 }
 
 const pairs = (findings: GroupedFinding[]): string[] => findings.flatMap((f) => f.conditions.map((c) => `${f.check}:${c}`));
@@ -87,6 +90,22 @@ export async function runFireMarshal(job: MarshalJob, deps: MarshalDeps): Promis
     note("working", "Waiting for the SonarQube quality gate on this exact commit");
     verdict.gate = await publisher.waitForGate({ prNumber: job.prNumber, sha: headSha });
     if (verdict.gate.status !== "OK") rejected.push(`the SonarQube quality gate did not pass: ${verdict.gate.detail}`);
+  }
+
+  if (rejected.length === 0 && (deps.verifyBehavior !== undefined || deps.behaviorId !== undefined)) {
+    const id = deps.behaviorId ?? "custom";
+    try {
+      if ((await gitOk(wt, ["rev-parse", "HEAD"])).trim() !== headSha || (await changedFiles(wt)).length > 0) throw new Error("The checked worktree changed");
+      const behavior = await deps.verifyBehavior?.(wt);
+      if (behavior === undefined) throw new Error("Required behavior check missing");
+      verdict.behavior = { id, status: behavior.pass ? "pass" : "fail", detail: behavior.detail };
+      if (!behavior.pass) rejected.push(`Independent behavior check failed: ${behavior.detail}`);
+      note("working", `Independent behavior check ${behavior.pass ? "passed" : "failed"}: ${behavior.detail}`, [{ kind: "test", label: "independent behavior check", ref: headSha }]);
+    } catch {
+      const detail = "Independent behavior check did not complete";
+      verdict.behavior = { id, status: "unavailable", detail };
+      rejected.push(detail);
+    }
   }
 
   verdict.pass = rejected.length === 0;

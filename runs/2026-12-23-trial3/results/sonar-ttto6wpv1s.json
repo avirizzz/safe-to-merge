@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1s",
+  "kind": "fix",
+  "title": "javascript:S1862: This condition is covered by the one on line 4",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 49936,
+    "outputTokens": 755,
+    "costUsd": 0.001112671
+  },
+  "finishedAt": "2026-12-23T22:04:14.626Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundRules.js",
+    "investigation": [
+      {
+        "title": "This condition is covered by the one on line 4",
+        "explanation": "Line 4 already returns 'gold' when amount is greater than 1000. The same check on line 5 can never be reached, so 'silver' is never returned.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqiOATTtO6wPV1s",
+      "rule": "javascript:S1862",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundRules.js",
+      "line": 5,
+      "message": "This condition is covered by the one on line 4"
+    },
+    "pr": {
+      "number": 147,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/147"
+    },
+    "fixCommit": "ebdbd15d6788fcf840ad596503439c49e60fcfa7",
+    "headSha": "ebdbd15d6788fcf840ad596503439c49e60fcfa7",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=147"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

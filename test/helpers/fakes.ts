@@ -78,5 +78,6 @@ export function fakePublisher(gate?: GateResult): Publisher & { calls: string[] 
     comment: async (_number, body) => void calls.push(`comment ${body.slice(0, 20)}`),
     closePr: async (number) => void calls.push(`close ${number}`),
     merge: async (number, sha) => void calls.push(`merge ${number} ${sha.slice(0, 7)}`),
+    mergedHead: async () => undefined,
   };
 }

@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1p",
+  "kind": "fix",
+  "title": "javascript:S7773: Prefer `Number.parseInt` over `parseInt`.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42354,
+    "outputTokens": 396,
+    "costUsd": 0.00080121875
+  },
+  "finishedAt": "2026-12-23T22:58:22.239Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponFormats.js",
+    "investigation": [
+      {
+        "title": "Prefer `Number.parseInt` over `parseInt`.",
+        "explanation": "Line 37 calls the global parseInt instead of Number.parseInt. Using Number.parseInt makes the intent explicit and avoids problems if the global is shadowed or reassigned.",
+        "line": 37
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqeOATTtO6wPV1p",
+      "rule": "javascript:S7773",
+      "kind": "smell",
+      "severity": "MINOR",
+      "file": "src/services/shared/couponFormats.js",
+      "line": 37,
+      "message": "Prefer `Number.parseInt` over `parseInt`."
+    },
+    "pr": {
+      "number": 169,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/169"
+    },
+    "fixCommit": "173461fe7179ae9b2c5e5218cf1e970cbe069aa8",
+    "headSha": "173461fe7179ae9b2c5e5218cf1e970cbe069aa8",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=169"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

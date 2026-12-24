@@ -1,0 +1,53 @@
+{
+  "id": "sonar-ttto6wpv1b-2",
+  "kind": "fix",
+  "title": "javascript:S3981: Fix this expression; length of \"list\" is always greater or equal to zero.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 58441,
+    "outputTokens": 534,
+    "costUsd": 0.000933468
+  },
+  "finishedAt": "2026-12-23T23:48:36.841Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponChecks.js",
+    "investigation": [
+      {
+        "title": "Fix this expression; length of \"list\" is always greater or equal to zero.",
+        "explanation": "The check on line 16 always returns true because an array's length can never be below zero. So hasCouponItems always reports true, even when the list is empty.",
+        "line": 16
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqWOATTtO6wPV1b",
+      "rule": "javascript:S3981",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponChecks.js",
+      "line": 16,
+      "message": "Fix this expression; length of \"list\" is always greater or equal to zero.",
+      "jobId": "sonar-ttto6wpv1b-2"
+    },
+    "pr": {
+      "number": 185,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/185"
+    },
+    "fixCommit": "3ccab1aa0113b3d6a5d27f7c6b7b19a43021672b",
+    "headSha": "3ccab1aa0113b3d6a5d27f7c6b7b19a43021672b",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=185"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

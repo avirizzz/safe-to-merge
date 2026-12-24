@@ -1,0 +1,77 @@
+{
+  "id": "sonar-v72qde0lbw",
+  "kind": "fix",
+  "title": "javascript:S905: Expected an assignment or function call and instead saw an expression.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate (second attempt)",
+  "usage": {
+    "inputTokens": 116014,
+    "outputTokens": 1521,
+    "costUsd": 0.00213327
+  },
+  "finishedAt": "2026-12-23T22:17:48.444Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingChecks.js",
+    "retry": {
+      "branch": "fix/sonar-v72qde0lbw-12-23-trial3-retry",
+      "reason": "markShippingDone must set entry.status to done and return the same entry",
+      "kind": "behavior",
+      "firstPr": {
+        "number": 152,
+        "url": "https://github.com/avirizzz/payzorray-target/pull/152"
+      },
+      "firstSha": "d2598778a563ba453627964a673e56e7c62bc8f3",
+      "firstGate": {
+        "status": "OK",
+        "detail": "The SonarQube quality gate passed on this commit.",
+        "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=152"
+      },
+      "firstBehavior": {
+        "id": "shipping-completion",
+        "status": "fail",
+        "detail": "markShippingDone must set entry.status to done and return the same entry"
+      }
+    },
+    "investigation": [
+      {
+        "title": "Expected an assignment or function call and instead saw an expression.",
+        "explanation": "Line 10 compares entry.status to 'done' but does not assign or call anything, so it changes nothing. markShippingDone returns entry with its status unchanged.",
+        "line": 10
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xS-v72q-de0lBW",
+      "rule": "javascript:S905",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingChecks.js",
+      "line": 10,
+      "message": "Expected an assignment or function call and instead saw an expression."
+    },
+    "pr": {
+      "number": 153,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/153"
+    },
+    "fixCommit": "ad1cea068cecd31e0a0c5a44ea3d9dac0fdc8db5",
+    "headSha": "ad1cea068cecd31e0a0c5a44ea3d9dac0fdc8db5",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=153"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "shipping-completion",
+      "status": "pass",
+      "detail": "markShippingDone updates the caller's entry in place and returns it"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

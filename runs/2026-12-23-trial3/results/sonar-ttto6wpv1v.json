@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1v",
+  "kind": "fix",
+  "title": "javascript:S2201: The return value of \"trim\" must be used.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 61186,
+    "outputTokens": 788,
+    "costUsd": 0.001096518
+  },
+  "finishedAt": "2026-12-23T22:09:22.054Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundRules.js",
+    "investigation": [
+      {
+        "title": "The return value of \"trim\" must be used.",
+        "explanation": "Line 19 calls text.trim() but throws away the trimmed result. Line 20 returns the original text, so leading and trailing spaces are never removed.",
+        "line": 19
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqiOATTtO6wPV1v",
+      "rule": "javascript:S2201",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundRules.js",
+      "line": 21,
+      "message": "The return value of \"trim\" must be used."
+    },
+    "pr": {
+      "number": 149,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/149"
+    },
+    "fixCommit": "3bba9791280b915479ff779b079a1dc3d5cb2a5d",
+    "headSha": "3bba9791280b915479ff779b079a1dc3d5cb2a5d",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=149"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

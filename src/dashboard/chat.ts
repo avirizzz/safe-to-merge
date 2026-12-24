@@ -10,6 +10,15 @@ export type Ask = { question: string; history: Turn[] };
 export type Answer = { text: string; citations: number[] };
 export type RunChat = (view: View, ask: Ask) => Promise<Answer>;
 
+export class ChatProviderError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`Chat provider returned HTTP ${status}.`);
+    this.status = status;
+  }
+}
+
 const SYSTEM = `Explain this run using only the supplied evidence. Use short sentences and precise developer terms: include files, symbols, test outcomes, or commit references when supplied. Use neutral labels such as provider, drill, and run.
 Return a JSON object with two keys: "answer" (a string) and "eventIds" (an array of integer IDs that support the answer).
 Cite only supplied events. For example: {"answer":"The second run passed.","eventIds":[12]}.
@@ -61,7 +70,7 @@ function answerFrom(value: unknown, allowed: Set<number>): Answer {
   const { choices } = object(value);
   const choice = Array.isArray(choices) ? object(choices[0]) : {};
   const { content } = object(choice["message"]);
-  if (typeof content !== "string" || content.trim() === "") throw new Error("OpenRouter did not return an answer.");
+  if (typeof content !== "string" || content.trim() === "") throw new Error("The chat provider did not return an answer.");
   const answer = content.trim().replace(/^```(?:json)?\s*|\s*```$/gi, "");
   let result: Record<string, unknown>;
   try {
@@ -81,10 +90,18 @@ function answerFrom(value: unknown, allowed: Set<number>): Answer {
 }
 
 export function createOpenRouterChat(apiKey: string, model: string, send: typeof fetch = fetch): RunChat {
+  return createRunChat("https://openrouter.ai/api/v1/chat/completions", apiKey, model, send);
+}
+
+export function createGroqChat(apiKey: string, model: string, send: typeof fetch = fetch): RunChat {
+  return createRunChat("https://api.groq.com/openai/v1/chat/completions", apiKey, model, send);
+}
+
+function createRunChat(endpoint: string, apiKey: string, model: string, send: typeof fetch): RunChat {
   return async (view, ask) => {
     if (view.events.length === 0) return { text: "No events have been recorded for this run yet.", citations: [] };
     const context = contextFor(view, ask);
-    const response = await send("https://openrouter.ai/api/v1/chat/completions", {
+    const response = await send(endpoint, {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(30_000),
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model, max_completion_tokens: 1400, response_format: { type: "json_object" }, messages: [
@@ -94,7 +111,7 @@ export function createOpenRouterChat(apiKey: string, model: string, send: typeof
         { role: "user", content: ask.question },
       ] }),
     });
-    if (!response.ok) throw new Error(`OpenRouter returned HTTP ${response.status}.`);
+    if (!response.ok) throw new ChatProviderError(response.status);
     return answerFrom(await response.json(), new Set(context.events.map((e) => e.id)));
   };
 }

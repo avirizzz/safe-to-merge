@@ -32,8 +32,8 @@
 
 ### Two runs, two kinds of evidence
 
-- **[Six-hour shift Morning Brief](https://mergesafe-dashboard.vercel.app/2026-12-23-shift1/brief.html)** · [recording](https://mergesafe-dashboard.vercel.app/2026-12-23-shift1/recording.html) · [saved log](runs/2026-12-23-shift1/shift.log). This is the long-run evidence. There was one restart; the crew resumed with the original deadline.
-- **[Three-hour follow-up trial Morning Brief](https://mergesafe-dashboard.vercel.app/2026-12-23-trial3/brief.html)** · [recording](https://mergesafe-dashboard.vercel.app/2026-12-23-trial3/recording.html) · [seed PR](https://github.com/avirizzz/payzorray-target/pull/128). [PR #181](https://github.com/avirizzz/payzorray-target/pull/181) had a green gate but failed an independent wallet behavior check. [PR #182](https://github.com/avirizzz/payzorray-target/pull/182) passed that check, the existing tests, and SonarQube before merging. This trial included manual queue repairs, restarts, and a ten-minute extension; it is not a second unattended-run claim.
+- **[Six-hour shift Morning Brief](https://mergesafe-dashboard.vercel.app/2026-12-23-shift1/brief.html)** · [saved log](runs/2026-12-23-shift1/shift.log). This is the long-run evidence. There was one restart; the crew resumed with the original deadline.
+- **[Three-hour follow-up trial Morning Brief](https://mergesafe-dashboard.vercel.app/2026-12-23-trial3/brief.html)** · [seed PR](https://github.com/avirizzz/payzorray-target/pull/128). [PR #181](https://github.com/avirizzz/payzorray-target/pull/181) had a green gate but failed an independent wallet behavior check. [PR #182](https://github.com/avirizzz/payzorray-target/pull/182) passed that check, the existing tests, and SonarQube before merging. This trial included manual queue repairs, restarts, and a ten-minute extension; it is not a second unattended-run claim.
 
 Open **Ask** on either hosted brief to query the saved run logs without signing in.
 

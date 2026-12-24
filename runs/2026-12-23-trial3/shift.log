@@ -1,0 +1,334 @@
+2026-12-23T20:53:26.908Z started run 2026-12-23-trial3: 3 hours, deadline 2026-12-23T23:53:26.908Z, budget $3.5, spent so far $0.000000
+2026-12-23T20:53:28.962Z queue built
+2026-12-23T20:53:29.168Z job sonar-ttto6wpv1b (fix) starts, attempt 1
+2026-12-23T20:54:49.637Z queue refreshed with 4 newly reported issues
+2026-12-23T20:58:31.350Z resumed run 2026-12-23-trial3: 3 hours, deadline 2026-12-23T23:53:26.908Z, budget $3.5, spent so far $0.000000
+2026-12-23T20:58:32.095Z job sonar-ttto6wpv1b (fix) starts, attempt 1
+2026-12-23T20:58:40.465Z job sonar-ttto6wpv1b done in 8s, 57841 input and 1104 output tokens, $0.001575, total $0.001575: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T20:58:40.535Z job update-ai-sdk-anthropic (update) starts, attempt 1
+2026-12-23T20:58:47.110Z job update-ai-sdk-anthropic done in 7s, 0 input and 0 output tokens, $0.000000, total $0.001575: @ai-sdk/anthropic 4.0.41 -> 4.0.128: tests pass, behaviour not checked
+2026-12-23T20:58:47.161Z job sonar-ttto6wpv1r (fix) starts, attempt 1
+2026-12-23T20:59:31.353Z heartbeat: spent $0.001575 of $3.5, 174 minutes left
+2026-12-23T21:00:31.357Z heartbeat: spent $0.001575 of $3.5, 173 minutes left
+2026-12-23T21:01:31.358Z heartbeat: spent $0.001575 of $3.5, 172 minutes left
+2026-12-23T21:02:13.346Z job sonar-ttto6wpv1r done in 206s, 57117 input and 822 output tokens, $0.001540, total $0.003115: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:02:13.512Z job update-ai-sdk-google (update) starts, attempt 1
+2026-12-23T21:02:18.864Z job update-ai-sdk-google done in 5s, 0 input and 0 output tokens, $0.000000, total $0.003115: @ai-sdk/google 4.0.50 -> 4.0.149: tests pass, behaviour not checked
+2026-12-23T21:02:19.002Z job sonar-0v72qde0la (fix) starts, attempt 1
+2026-12-23T21:02:31.359Z heartbeat: spent $0.003115 of $3.5, 171 minutes left
+2026-12-23T21:03:31.362Z heartbeat: spent $0.003115 of $3.5, 170 minutes left
+2026-12-23T21:04:31.363Z heartbeat: spent $0.003115 of $3.5, 169 minutes left
+2026-12-23T21:04:47.528Z job sonar-0v72qde0la done in 149s, 42442 input and 518 output tokens, $0.001203, total $0.004318: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:04:47.689Z job update-supabase-supabase-js (update) starts, attempt 1
+2026-12-23T21:04:54.336Z job update-supabase-supabase-js done in 7s, 0 input and 0 output tokens, $0.000000, total $0.004318: @supabase/supabase-js 2.112.3 -> 2.121.0: tests pass, behaviour not checked
+2026-12-23T21:04:54.401Z job sonar-ttto6wpv1a (fix) starts, attempt 1
+2026-12-23T21:05:31.366Z heartbeat: spent $0.004318 of $3.5, 168 minutes left
+2026-12-23T21:06:31.369Z heartbeat: spent $0.004318 of $3.5, 167 minutes left
+2026-12-23T21:06:54.294Z job sonar-ttto6wpv1a done in 120s, 57467 input and 1052 output tokens, $0.001133, total $0.005452: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:06:54.456Z job update-ai (update) starts, attempt 1
+2026-12-23T21:07:04.342Z job update-ai done in 10s, 0 input and 0 output tokens, $0.000000, total $0.005452: ai 7.0.77 -> 7.1.19: tests pass, behaviour not checked
+2026-12-23T21:07:04.403Z job sonar-ttto6wpv1o (fix) starts, attempt 1
+2026-12-23T21:07:31.368Z heartbeat: spent $0.005452 of $3.5, 166 minutes left
+2026-12-23T21:08:31.372Z heartbeat: spent $0.005452 of $3.5, 165 minutes left
+2026-12-23T21:09:23.622Z job sonar-ttto6wpv1o done in 139s, 42653 input and 561 output tokens, $0.000806, total $0.006258: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:09:23.745Z job update-csv-parse (update) starts, attempt 1
+2026-12-23T21:09:28.766Z job update-csv-parse done in 5s, 0 input and 0 output tokens, $0.000000, total $0.006258: csv-parse 7.0.2 -> 7.0.3: tests pass, behaviour not checked
+2026-12-23T21:09:28.895Z job sonar-ttto6wpv1m (fix) starts, attempt 1
+2026-12-23T21:09:31.375Z heartbeat: spent $0.006258 of $3.5, 164 minutes left
+2026-12-23T21:10:31.378Z heartbeat: spent $0.006258 of $3.5, 163 minutes left
+2026-12-23T21:11:31.378Z heartbeat: spent $0.006258 of $3.5, 162 minutes left
+2026-12-23T21:12:31.379Z heartbeat: spent $0.006258 of $3.5, 161 minutes left
+2026-12-23T21:13:03.457Z job sonar-ttto6wpv1m done in 215s, 58408 input and 712 output tokens, $0.001064, total $0.007322: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:13:03.614Z job update-dotenv (update) starts, attempt 1
+2026-12-23T21:13:08.545Z job update-dotenv done in 5s, 0 input and 0 output tokens, $0.000000, total $0.007322: dotenv 17.4.2 -> 18.0.10: tests pass, behaviour not checked
+2026-12-23T21:13:08.617Z job sonar-ttto6wpv1n (fix) starts, attempt 1
+2026-12-23T21:13:31.379Z heartbeat: spent $0.007322 of $3.5, 160 minutes left
+2026-12-23T21:14:31.380Z heartbeat: spent $0.007322 of $3.5, 159 minutes left
+2026-12-23T21:15:31.379Z heartbeat: spent $0.007322 of $3.5, 158 minutes left
+2026-12-23T21:16:11.249Z job sonar-ttto6wpv1n done in 183s, 56971 input and 793 output tokens, $0.001010, total $0.008332: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:16:11.511Z job update-express (update) starts, attempt 1
+2026-12-23T21:16:17.192Z job update-express done in 6s, 0 input and 0 output tokens, $0.000000, total $0.008332: express 5.2.1 -> 5.3.0: tests pass, behaviour not checked
+2026-12-23T21:16:17.329Z job sonar-v72qde0lbb (fix) starts, attempt 1
+2026-12-23T21:16:31.379Z heartbeat: spent $0.008332 of $3.5, 157 minutes left
+2026-12-23T21:17:31.381Z heartbeat: spent $0.008332 of $3.5, 156 minutes left
+2026-12-23T21:18:09.647Z job sonar-v72qde0lbb done in 112s, 72115 input and 990 output tokens, $0.001210, total $0.009542: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:18:09.820Z job update-pdfkit (update) starts, attempt 1
+2026-12-23T21:18:15.889Z job update-pdfkit done in 6s, 0 input and 0 output tokens, $0.000000, total $0.009542: pdfkit 0.20.1 -> 0.21.0: tests pass, behaviour not checked
+2026-12-23T21:18:15.958Z job sonar-v72qde0lbe (fix) starts, attempt 1
+2026-12-23T21:18:31.382Z heartbeat: spent $0.009542 of $3.5, 155 minutes left
+2026-12-23T21:19:31.383Z heartbeat: spent $0.009542 of $3.5, 154 minutes left
+2026-12-23T21:20:31.384Z heartbeat: spent $0.009542 of $3.5, 153 minutes left
+2026-12-23T21:20:40.567Z job sonar-v72qde0lbe done in 145s, 42499 input and 545 output tokens, $0.000801, total $0.010343: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:20:40.705Z job update-razorpay (update) starts, attempt 1
+2026-12-23T21:20:56.940Z job update-razorpay done in 16s, 0 input and 0 output tokens, $0.000000, total $0.010343: razorpay 2.9.8 -> 2.9.9: tests pass and 6 drills match on 2.9.8 and 2.9.9
+2026-12-23T21:20:57.024Z job sonar-v72qde0lbf (fix) starts, attempt 1
+2026-12-23T21:21:31.384Z heartbeat: spent $0.010343 of $3.5, 152 minutes left
+2026-12-23T21:22:31.386Z heartbeat: spent $0.010343 of $3.5, 151 minutes left
+2026-12-23T21:23:08.395Z job sonar-v72qde0lbf done in 131s, 42531 input and 755 output tokens, $0.000901, total $0.011244: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:23:08.602Z job update-zod (update) starts, attempt 1
+2026-12-23T21:23:13.690Z job update-zod done in 5s, 0 input and 0 output tokens, $0.000000, total $0.011244: zod 4.4.3 -> 4.6.7: tests pass, behaviour not checked
+2026-12-23T21:23:13.753Z job sonar-v72qde0lbg (fix) starts, attempt 1
+2026-12-23T21:23:31.387Z heartbeat: spent $0.011244 of $3.5, 150 minutes left
+2026-12-23T21:24:31.388Z heartbeat: spent $0.011244 of $3.5, 149 minutes left
+2026-12-23T21:25:31.389Z heartbeat: spent $0.011244 of $3.5, 148 minutes left
+2026-12-23T21:25:35.764Z job sonar-v72qde0lbg done in 142s, 56392 input and 555 output tokens, $0.000936, total $0.012180: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:25:36.156Z job sonar-v72qde0lbh (fix) starts, attempt 1
+2026-12-23T21:26:31.390Z heartbeat: spent $0.012180 of $3.5, 147 minutes left
+2026-12-23T21:27:31.390Z heartbeat: spent $0.012180 of $3.5, 146 minutes left
+2026-12-23T21:28:00.800Z job sonar-v72qde0lbh done in 145s, 58282 input and 2508 output tokens, $0.001799, total $0.013979: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:28:01.033Z job sonar-ttto6wpv1c (fix) starts, attempt 1
+2026-12-23T21:28:31.391Z heartbeat: spent $0.013979 of $3.5, 145 minutes left
+2026-12-23T21:29:31.391Z heartbeat: spent $0.013979 of $3.5, 144 minutes left
+2026-12-23T21:30:10.809Z job sonar-ttto6wpv1c done in 130s, 42779 input and 784 output tokens, $0.000875, total $0.014855: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:30:10.992Z job sonar-ttto6wpv1f (fix) starts, attempt 1
+2026-12-23T21:30:31.392Z heartbeat: spent $0.014855 of $3.5, 143 minutes left
+2026-12-23T21:31:31.393Z heartbeat: spent $0.014855 of $3.5, 142 minutes left
+2026-12-23T21:32:31.395Z heartbeat: spent $0.014855 of $3.5, 141 minutes left
+2026-12-23T21:32:36.219Z job sonar-ttto6wpv1f done in 145s, 56798 input and 613 output tokens, $0.001033, total $0.015888: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:32:36.504Z job sonar-ttto6wpv1j (fix) starts, attempt 1
+2026-12-23T21:33:31.395Z heartbeat: spent $0.015888 of $3.5, 140 minutes left
+2026-12-23T21:34:31.396Z heartbeat: spent $0.015888 of $3.5, 139 minutes left
+2026-12-23T21:34:48.959Z job sonar-ttto6wpv1j done in 132s, 56313 input and 747 output tokens, $0.000999, total $0.016887: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:34:49.167Z job sonar-ttto6wpv1k (fix) starts, attempt 1
+2026-12-23T21:35:31.397Z heartbeat: spent $0.016887 of $3.5, 138 minutes left
+2026-12-23T21:36:31.398Z heartbeat: spent $0.016887 of $3.5, 137 minutes left
+2026-12-23T21:37:31.399Z heartbeat: spent $0.016887 of $3.5, 136 minutes left
+2026-12-23T21:38:31.401Z heartbeat: spent $0.016887 of $3.5, 135 minutes left
+2026-12-23T21:39:31.403Z heartbeat: spent $0.016887 of $3.5, 134 minutes left
+2026-12-23T21:40:31.403Z heartbeat: spent $0.016887 of $3.5, 133 minutes left
+2026-12-23T21:41:31.404Z heartbeat: spent $0.016887 of $3.5, 132 minutes left
+2026-12-23T21:42:31.405Z heartbeat: spent $0.016887 of $3.5, 131 minutes left
+2026-12-23T21:43:31.405Z heartbeat: spent $0.016887 of $3.5, 130 minutes left
+2026-12-23T21:44:31.404Z heartbeat: spent $0.016887 of $3.5, 129 minutes left
+2026-12-23T21:45:31.405Z heartbeat: spent $0.016887 of $3.5, 128 minutes left
+2026-12-23T21:46:31.406Z heartbeat: spent $0.016887 of $3.5, 127 minutes left
+2026-12-23T21:47:31.408Z heartbeat: spent $0.016887 of $3.5, 126 minutes left
+2026-12-23T21:48:31.410Z heartbeat: spent $0.016887 of $3.5, 125 minutes left
+2026-12-23T21:49:31.412Z heartbeat: spent $0.016887 of $3.5, 124 minutes left
+2026-12-23T21:50:31.413Z heartbeat: spent $0.016887 of $3.5, 123 minutes left
+2026-12-23T21:51:31.414Z heartbeat: spent $0.016887 of $3.5, 122 minutes left
+2026-12-23T21:52:31.416Z heartbeat: spent $0.016887 of $3.5, 121 minutes left
+2026-12-23T21:53:31.416Z heartbeat: spent $0.016887 of $3.5, 120 minutes left
+2026-12-23T21:54:31.417Z heartbeat: spent $0.016887 of $3.5, 119 minutes left
+2026-12-23T21:55:31.419Z heartbeat: spent $0.016887 of $3.5, 118 minutes left
+2026-12-23T21:56:31.420Z heartbeat: spent $0.016887 of $3.5, 117 minutes left
+2026-12-23T21:57:05.220Z job sonar-ttto6wpv1k done in 1336s, 211816 input and 2900 output tokens, $0.002937, total $0.019824: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:57:05.323Z job sonar-ttto6wpv1l (fix) starts, attempt 1
+2026-12-23T21:57:31.421Z heartbeat: spent $0.019824 of $3.5, 116 minutes left
+2026-12-23T21:58:31.423Z heartbeat: spent $0.019824 of $3.5, 115 minutes left
+2026-12-23T21:59:17.858Z job sonar-ttto6wpv1l done in 133s, 42399 input and 1299 output tokens, $0.000909, total $0.020733: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T21:59:18.054Z job sonar-attto6wpv0 (fix) starts, attempt 1
+2026-12-23T21:59:31.424Z heartbeat: spent $0.020733 of $3.5, 114 minutes left
+2026-12-23T22:00:31.423Z heartbeat: spent $0.020733 of $3.5, 113 minutes left
+2026-12-23T22:01:31.425Z heartbeat: spent $0.020733 of $3.5, 112 minutes left
+2026-12-23T22:01:48.193Z job sonar-attto6wpv0 done in 150s, 42316 input and 463 output tokens, $0.000771, total $0.021504: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:01:48.406Z job sonar-ttto6wpv1s (fix) starts, attempt 1
+2026-12-23T22:02:31.426Z heartbeat: spent $0.021504 of $3.5, 111 minutes left
+2026-12-23T22:03:31.428Z heartbeat: spent $0.021504 of $3.5, 110 minutes left
+2026-12-23T22:04:14.626Z job sonar-ttto6wpv1s done in 146s, 49936 input and 755 output tokens, $0.001113, total $0.022617: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:04:14.765Z job sonar-ttto6wpv1u (fix) starts, attempt 1
+2026-12-23T22:04:31.428Z heartbeat: spent $0.022617 of $3.5, 109 minutes left
+2026-12-23T22:05:31.430Z heartbeat: spent $0.022617 of $3.5, 108 minutes left
+2026-12-23T22:06:31.431Z heartbeat: spent $0.022617 of $3.5, 107 minutes left
+2026-12-23T22:07:08.306Z job sonar-ttto6wpv1u done in 174s, 43079 input and 1156 output tokens, $0.001458, total $0.024075: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:07:08.445Z job sonar-ttto6wpv1v (fix) starts, attempt 1
+2026-12-23T22:07:31.433Z heartbeat: spent $0.024075 of $3.5, 106 minutes left
+2026-12-23T22:08:31.434Z heartbeat: spent $0.024075 of $3.5, 105 minutes left
+2026-12-23T22:09:22.054Z job sonar-ttto6wpv1v done in 134s, 61186 input and 788 output tokens, $0.001097, total $0.025171: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:09:22.234Z job sonar-ttto6wpv1w (fix) starts, attempt 1
+2026-12-23T22:09:31.435Z heartbeat: spent $0.025171 of $3.5, 104 minutes left
+2026-12-23T22:10:31.436Z heartbeat: spent $0.025171 of $3.5, 103 minutes left
+2026-12-23T22:11:31.437Z heartbeat: spent $0.025171 of $3.5, 102 minutes left
+2026-12-23T22:11:32.387Z job sonar-ttto6wpv1w done in 130s, 42764 input and 991 output tokens, $0.001438, total $0.026610: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:11:32.484Z job sonar-ttto6wpv1x (fix) starts, attempt 1
+2026-12-23T22:12:31.437Z heartbeat: spent $0.026610 of $3.5, 101 minutes left
+2026-12-23T22:13:31.438Z heartbeat: spent $0.026610 of $3.5, 100 minutes left
+2026-12-23T22:13:43.123Z job sonar-ttto6wpv1x done in 131s, 42491 input and 598 output tokens, $0.000814, total $0.027423: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:13:43.288Z job sonar-v72qde0lbw (fix) starts, attempt 1
+2026-12-23T22:14:31.439Z heartbeat: spent $0.027423 of $3.5, 99 minutes left
+2026-12-23T22:15:31.440Z heartbeat: spent $0.027423 of $3.5, 98 minutes left
+2026-12-23T22:16:31.441Z heartbeat: spent $0.027423 of $3.5, 97 minutes left
+2026-12-23T22:17:31.442Z heartbeat: spent $0.027423 of $3.5, 96 minutes left
+2026-12-23T22:17:48.444Z job sonar-v72qde0lbw done in 245s, 116014 input and 1521 output tokens, $0.002133, total $0.029557: fixed, proven by the Fire Marshal and merged after the quality gate (second attempt)
+2026-12-23T22:17:48.592Z job sonar-v72qde0lbx (fix) starts, attempt 1
+2026-12-23T22:18:31.444Z heartbeat: spent $0.029557 of $3.5, 95 minutes left
+2026-12-23T22:19:31.445Z heartbeat: spent $0.029557 of $3.5, 94 minutes left
+2026-12-23T22:19:47.845Z job sonar-v72qde0lbx done in 119s, 42628 input and 513 output tokens, $0.000853, total $0.030410: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:19:48.037Z job sonar-v72qde0lby (fix) starts, attempt 1
+2026-12-23T22:20:31.446Z heartbeat: spent $0.030410 of $3.5, 93 minutes left
+2026-12-23T22:21:31.447Z heartbeat: spent $0.030410 of $3.5, 92 minutes left
+2026-12-23T22:21:58.429Z job sonar-v72qde0lby done in 130s, 41209 input and 451 output tokens, $0.000674, total $0.031084: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:21:58.545Z job sonar-v72qde0lbz (fix) starts, attempt 1
+2026-12-23T22:22:31.449Z heartbeat: spent $0.031084 of $3.5, 91 minutes left
+2026-12-23T22:23:31.450Z heartbeat: spent $0.031084 of $3.5, 90 minutes left
+2026-12-23T22:24:08.411Z job sonar-v72qde0lbz done in 130s, 42263 input and 428 output tokens, $0.001172, total $0.032256: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:24:08.576Z job sonar-v72qde0lbc (fix) starts, attempt 1
+2026-12-23T22:24:31.451Z heartbeat: spent $0.032256 of $3.5, 89 minutes left
+2026-12-23T22:25:31.452Z heartbeat: spent $0.032256 of $3.5, 88 minutes left
+2026-12-23T22:26:07.026Z job sonar-v72qde0lbc done in 118s, 42674 input and 568 output tokens, $0.000870, total $0.033126: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:26:07.175Z job sonar-v72qde0lbk (fix) starts, attempt 1
+2026-12-23T22:26:31.452Z heartbeat: spent $0.033126 of $3.5, 87 minutes left
+2026-12-23T22:27:31.454Z heartbeat: spent $0.033126 of $3.5, 86 minutes left
+2026-12-23T22:28:31.456Z heartbeat: spent $0.033126 of $3.5, 85 minutes left
+2026-12-23T22:29:31.457Z heartbeat: spent $0.033126 of $3.5, 84 minutes left
+2026-12-23T22:29:44.758Z job sonar-v72qde0lbk done in 218s, 43019 input and 1191 output tokens, $0.001020, total $0.034146: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:29:44.859Z job sonar-v72qde0lbl (fix) starts, attempt 1
+2026-12-23T22:30:31.458Z heartbeat: spent $0.034146 of $3.5, 83 minutes left
+2026-12-23T22:31:31.459Z heartbeat: spent $0.034146 of $3.5, 82 minutes left
+2026-12-23T22:31:52.849Z job sonar-v72qde0lbl done in 128s, 42707 input and 632 output tokens, $0.000809, total $0.034955: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:31:53.070Z job sonar-v72qde0lbm (fix) starts, attempt 1
+2026-12-23T22:32:31.460Z heartbeat: spent $0.034955 of $3.5, 81 minutes left
+2026-12-23T22:33:31.461Z heartbeat: spent $0.034955 of $3.5, 80 minutes left
+2026-12-23T22:34:04.728Z job sonar-v72qde0lbm done in 132s, 58769 input and 952 output tokens, $0.001052, total $0.036007: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:34:04.880Z job sonar-v72qde0lbn (fix) starts, attempt 1
+2026-12-23T22:34:31.462Z heartbeat: spent $0.036007 of $3.5, 79 minutes left
+2026-12-23T22:35:31.463Z heartbeat: spent $0.036007 of $3.5, 78 minutes left
+2026-12-23T22:36:30.605Z job sonar-v72qde0lbn done in 146s, 106531 input and 1097 output tokens, $0.001448, total $0.037455: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:36:30.795Z job sonar-v72qde0lbo (fix) starts, attempt 1
+2026-12-23T22:36:31.464Z heartbeat: spent $0.037455 of $3.5, 77 minutes left
+2026-12-23T22:37:31.466Z heartbeat: spent $0.037455 of $3.5, 76 minutes left
+2026-12-23T22:38:31.466Z heartbeat: spent $0.037455 of $3.5, 75 minutes left
+2026-12-23T22:39:31.467Z heartbeat: spent $0.037455 of $3.5, 74 minutes left
+2026-12-23T22:39:35.970Z job sonar-v72qde0lbo done in 185s, 42385 input and 1510 output tokens, $0.001073, total $0.038528: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:39:36.069Z job sonar-v72qde0lbp (fix) starts, attempt 1
+2026-12-23T22:40:31.469Z heartbeat: spent $0.038528 of $3.5, 73 minutes left
+2026-12-23T22:41:31.470Z heartbeat: spent $0.038528 of $3.5, 72 minutes left
+2026-12-23T22:41:58.849Z job sonar-v72qde0lbp done in 143s, 42518 input and 1165 output tokens, $0.001061, total $0.039589: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:41:59.046Z job sonar-v72qde0lbq (fix) starts, attempt 1
+2026-12-23T22:42:31.470Z heartbeat: spent $0.039589 of $3.5, 71 minutes left
+2026-12-23T22:43:31.472Z heartbeat: spent $0.039589 of $3.5, 70 minutes left
+2026-12-23T22:44:15.583Z job sonar-v72qde0lbq done in 137s, 71135 input and 1349 output tokens, $0.001385, total $0.040974: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:44:15.724Z job sonar-ttto6wpv1g (fix) starts, attempt 1
+2026-12-23T22:44:31.472Z heartbeat: spent $0.040974 of $3.5, 69 minutes left
+2026-12-23T22:45:31.472Z heartbeat: spent $0.040974 of $3.5, 68 minutes left
+2026-12-23T22:46:31.473Z heartbeat: spent $0.040974 of $3.5, 67 minutes left
+2026-12-23T22:46:49.020Z job sonar-ttto6wpv1g done in 153s, 57136 input and 756 output tokens, $0.000984, total $0.041958: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:46:49.262Z job sonar-v72qde0lba (fix) starts, attempt 1
+2026-12-23T22:47:31.475Z heartbeat: spent $0.041958 of $3.5, 66 minutes left
+2026-12-23T22:48:31.475Z heartbeat: spent $0.041958 of $3.5, 65 minutes left
+2026-12-23T22:49:31.477Z heartbeat: spent $0.041958 of $3.5, 64 minutes left
+2026-12-23T22:49:42.908Z job sonar-v72qde0lba done in 174s, 149674 input and 3534 output tokens, $0.002968, total $0.044926: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:49:43.135Z job sonar-ttto6wpv1e (fix) starts, attempt 1
+2026-12-23T22:50:31.478Z heartbeat: spent $0.044926 of $3.5, 63 minutes left
+2026-12-23T22:51:13.944Z job sonar-ttto6wpv1e needs_human in 91s, 411986 input and 20700 output tokens, $0.012331, total $0.057257: fix: Tirion changed nothing
+2026-12-23T22:51:14.246Z job sonar-ttto6wpv1q (fix) starts, attempt 1
+2026-12-23T22:51:31.478Z heartbeat: spent $0.057257 of $3.5, 62 minutes left
+2026-12-23T22:52:31.480Z heartbeat: spent $0.057257 of $3.5, 61 minutes left
+2026-12-23T22:53:31.481Z heartbeat: spent $0.057257 of $3.5, 60 minutes left
+2026-12-23T22:53:32.824Z job sonar-ttto6wpv1q done in 139s, 42637 input and 686 output tokens, $0.000880, total $0.058137: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:53:33.023Z job sonar-v72qde0lbj (fix) starts, attempt 1
+2026-12-23T22:53:52.825Z job sonar-v72qde0lbj needs_human in 20s, 83063 input and 1295 output tokens, $0.001723, total $0.059860: fix: Tirion changed nothing
+2026-12-23T22:53:52.945Z job sonar-v72qde0laz (fix) starts, attempt 1
+2026-12-23T22:54:31.482Z heartbeat: spent $0.059860 of $3.5, 59 minutes left
+2026-12-23T22:55:31.483Z heartbeat: spent $0.059860 of $3.5, 58 minutes left
+2026-12-23T22:55:50.347Z job sonar-v72qde0laz done in 117s, 41948 input and 363 output tokens, $0.000780, total $0.060640: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:55:50.454Z job sonar-ttto6wpv1p (fix) starts, attempt 1
+2026-12-23T22:56:31.484Z heartbeat: spent $0.060640 of $3.5, 57 minutes left
+2026-12-23T22:57:31.486Z heartbeat: spent $0.060640 of $3.5, 56 minutes left
+2026-12-23T22:58:22.239Z job sonar-ttto6wpv1p done in 152s, 42354 input and 396 output tokens, $0.000801, total $0.061441: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T22:58:22.381Z job sonar-v72qde0la3 (fix) starts, attempt 1
+2026-12-23T22:58:31.487Z heartbeat: spent $0.061441 of $3.5, 55 minutes left
+2026-12-23T22:59:31.488Z heartbeat: spent $0.061441 of $3.5, 54 minutes left
+2026-12-23T23:00:31.489Z heartbeat: spent $0.061441 of $3.5, 53 minutes left
+2026-12-23T23:00:52.026Z job sonar-v72qde0la3 done in 150s, 42350 input and 470 output tokens, $0.000821, total $0.062262: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:00:52.172Z job sonar-ttto6wpv1d (fix) starts, attempt 1
+2026-12-23T23:01:31.490Z heartbeat: spent $0.062262 of $3.5, 52 minutes left
+2026-12-23T23:02:31.491Z heartbeat: spent $0.062262 of $3.5, 51 minutes left
+2026-12-23T23:03:11.776Z job sonar-ttto6wpv1d done in 140s, 42311 input and 428 output tokens, $0.000807, total $0.063069: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:03:11.987Z job sonar-v72qde0lbu (fix) starts, attempt 1
+2026-12-23T23:03:31.492Z heartbeat: spent $0.063069 of $3.5, 50 minutes left
+2026-12-23T23:04:31.493Z heartbeat: spent $0.063069 of $3.5, 49 minutes left
+2026-12-23T23:05:31.495Z heartbeat: spent $0.063069 of $3.5, 48 minutes left
+2026-12-23T23:06:25.736Z job sonar-v72qde0lbu done in 194s, 41294 input and 606 output tokens, $0.000822, total $0.063891: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:06:26.027Z job sonar-ttto6wpv1t (fix) starts, attempt 1
+2026-12-23T23:06:31.496Z heartbeat: spent $0.063891 of $3.5, 47 minutes left
+2026-12-23T23:07:31.499Z heartbeat: spent $0.063891 of $3.5, 46 minutes left
+2026-12-23T23:08:31.502Z heartbeat: spent $0.063891 of $3.5, 45 minutes left
+2026-12-23T23:08:37.742Z job sonar-ttto6wpv1t done in 132s, 58361 input and 612 output tokens, $0.000987, total $0.064878: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:08:37.841Z job sonar-v72qde0lbd (fix) starts, attempt 1
+2026-12-23T23:09:31.502Z heartbeat: spent $0.064878 of $3.5, 44 minutes left
+2026-12-23T23:10:31.503Z heartbeat: spent $0.064878 of $3.5, 43 minutes left
+2026-12-23T23:11:08.062Z job sonar-v72qde0lbd done in 150s, 42326 input and 400 output tokens, $0.000754, total $0.065633: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:11:08.249Z job sonar-ttto6wpv1h (fix) starts, attempt 1
+2026-12-23T23:11:31.505Z heartbeat: spent $0.065633 of $3.5, 42 minutes left
+2026-12-23T23:12:31.505Z heartbeat: spent $0.065633 of $3.5, 41 minutes left
+2026-12-23T23:13:29.143Z job sonar-ttto6wpv1h done in 141s, 42286 input and 376 output tokens, $0.000792, total $0.066425: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:13:29.288Z job sonar-qtzsyqg2tz (fix) starts, attempt 1
+2026-12-23T23:13:31.507Z heartbeat: spent $0.066425 of $3.5, 40 minutes left
+2026-12-23T23:14:31.507Z heartbeat: spent $0.066425 of $3.5, 39 minutes left
+2026-12-23T23:15:31.508Z heartbeat: spent $0.066425 of $3.5, 38 minutes left
+2026-12-23T23:15:54.261Z job sonar-qtzsyqg2tz done in 145s, 46144 input and 1260 output tokens, $0.001437, total $0.067862: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:15:54.461Z job sonar-v72qde0lam (fix) starts, attempt 1
+2026-12-23T23:16:31.510Z heartbeat: spent $0.067862 of $3.5, 37 minutes left
+2026-12-23T23:17:31.510Z heartbeat: spent $0.067862 of $3.5, 36 minutes left
+2026-12-23T23:17:56.412Z job sonar-v72qde0lam done in 122s, 55210 input and 525 output tokens, $0.000888, total $0.068750: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:17:56.671Z job sonar-ttto6wpv1z (fix) starts, attempt 1
+2026-12-23T23:18:31.511Z heartbeat: spent $0.068750 of $3.5, 35 minutes left
+2026-12-23T23:19:31.512Z heartbeat: spent $0.068750 of $3.5, 34 minutes left
+2026-12-23T23:19:56.732Z job sonar-ttto6wpv1z done in 120s, 42628 input and 531 output tokens, $0.000789, total $0.069539: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:19:56.829Z job sonar-owlrywbqxt (fix) starts, attempt 1
+2026-12-23T23:20:31.513Z heartbeat: spent $0.069539 of $3.5, 33 minutes left
+2026-12-23T23:21:31.514Z heartbeat: spent $0.069539 of $3.5, 32 minutes left
+2026-12-23T23:22:31.515Z heartbeat: spent $0.069539 of $3.5, 31 minutes left
+2026-12-23T23:23:31.521Z heartbeat: spent $0.069539 of $3.5, 30 minutes left
+2026-12-23T23:24:31.523Z heartbeat: spent $0.069539 of $3.5, 29 minutes left
+2026-12-23T23:25:31.524Z heartbeat: spent $0.069539 of $3.5, 28 minutes left
+2026-12-23T23:26:12.789Z job sonar-owlrywbqxt done in 376s, 100117 input and 1448 output tokens, $0.001947, total $0.071486: fixed, proven by the Fire Marshal and merged after the quality gate (second attempt)
+2026-12-23T23:26:13.047Z job sonar-owlrywbqxs (fix) starts, attempt 1
+2026-12-23T23:26:31.525Z heartbeat: spent $0.071486 of $3.5, 27 minutes left
+2026-12-23T23:27:31.526Z heartbeat: spent $0.071486 of $3.5, 26 minutes left
+2026-12-23T23:28:31.528Z heartbeat: spent $0.071486 of $3.5, 25 minutes left
+2026-12-23T23:29:31.528Z heartbeat: spent $0.071486 of $3.5, 24 minutes left
+2026-12-23T23:30:31.530Z heartbeat: spent $0.071486 of $3.5, 23 minutes left
+2026-12-23T23:31:31.530Z heartbeat: spent $0.071486 of $3.5, 22 minutes left
+2026-12-23T23:32:14.478Z job sonar-owlrywbqxs done in 361s, 84476 input and 821 output tokens, $0.001579, total $0.073065: fixed, proven by the Fire Marshal and merged after the quality gate (second attempt)
+2026-12-23T23:32:15.882Z no job can run now; looking for new work again in 10 minutes, until the deadline
+2026-12-23T23:32:31.531Z heartbeat: spent $0.073065 of $3.5, 21 minutes left
+2026-12-23T23:33:31.533Z heartbeat: spent $0.073065 of $3.5, 20 minutes left
+2026-12-23T23:34:31.534Z heartbeat: spent $0.073065 of $3.5, 19 minutes left
+2026-12-23T23:35:31.534Z heartbeat: spent $0.073065 of $3.5, 18 minutes left
+2026-12-23T23:36:31.535Z heartbeat: spent $0.073065 of $3.5, 17 minutes left
+2026-12-23T23:37:31.536Z heartbeat: spent $0.073065 of $3.5, 16 minutes left
+2026-12-23T23:38:31.537Z heartbeat: spent $0.073065 of $3.5, 15 minutes left
+2026-12-23T23:39:31.539Z heartbeat: spent $0.073065 of $3.5, 14 minutes left
+2026-12-23T23:40:31.541Z heartbeat: spent $0.073065 of $3.5, 13 minutes left
+2026-12-23T23:41:31.542Z heartbeat: spent $0.073065 of $3.5, 12 minutes left
+2026-12-23T23:41:50.534Z added 4 issues skipped by a job ID clash; restarting the crew
+2026-12-23T23:42:22.462Z resumed run 2026-12-23-trial3: 3 hours, deadline 2026-12-23T23:53:26.908Z, budget $3.5, spent so far $0.073065
+2026-12-23T23:42:23.168Z job sonar-v72qde0lbh-2 (fix) starts, attempt 1
+2026-12-23T23:43:22.467Z heartbeat: spent $0.073065 of $3.5, 10 minutes left
+2026-12-23T23:44:22.470Z heartbeat: spent $0.073065 of $3.5, 9 minutes left
+2026-12-23T23:44:34.427Z job sonar-v72qde0lbh-2 done in 131s, 56984 input and 782 output tokens, $0.001495, total $0.074560: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:44:34.593Z job sonar-ttto6wpv1u-2 (fix) starts, attempt 1
+2026-12-23T23:45:22.471Z heartbeat: spent $0.074560 of $3.5, 8 minutes left
+2026-12-23T23:46:22.473Z heartbeat: spent $0.074560 of $3.5, 7 minutes left
+2026-12-23T23:46:33.518Z job sonar-ttto6wpv1u-2 done in 119s, 42574 input and 506 output tokens, $0.000859, total $0.075419: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:46:33.728Z job sonar-ttto6wpv1b-2 (fix) starts, attempt 1
+2026-12-23T23:47:22.477Z heartbeat: spent $0.075419 of $3.5, 6 minutes left
+2026-12-23T23:48:22.480Z heartbeat: spent $0.075419 of $3.5, 5 minutes left
+2026-12-23T23:48:36.842Z job sonar-ttto6wpv1b-2 done in 123s, 58441 input and 534 output tokens, $0.000933, total $0.076353: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:48:37.148Z job sonar-ttto6wpv1o-2 (fix) starts, attempt 1
+2026-12-23T23:49:22.481Z heartbeat: spent $0.076353 of $3.5, 4 minutes left
+2026-12-23T23:50:22.484Z heartbeat: spent $0.076353 of $3.5, 3 minutes left
+2026-12-23T23:51:22.485Z heartbeat: spent $0.076353 of $3.5, 2 minutes left
+2026-12-23T23:51:23.207Z job sonar-ttto6wpv1o-2 done in 166s, 57037 input and 1413 output tokens, $0.001340, total $0.077693: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:51:24.983Z no job can run now; looking for new work again in 2 minutes, until the deadline
+2026-12-23T23:52:22.488Z heartbeat: spent $0.077693 of $3.5, 1 minutes left
+2026-12-23T23:52:28.176Z deadline extended by 10 minutes to 2026-12-24T00:03:26.908Z; restarting the crew
+2026-12-23T23:52:59.824Z resumed run 2026-12-23-trial3: 3 hours, deadline 2026-12-24T00:03:26.908Z, budget $3.5, spent so far $0.077693
+2026-12-23T23:53:01.475Z no job can run now; looking for new work again in 10 minutes, until the deadline
+2026-12-23T23:53:18.587Z added 1 issues still open after their merged fix; restarting the crew
+2026-12-23T23:53:49.903Z resumed run 2026-12-23-trial3: 3 hours, deadline 2026-12-24T00:03:26.908Z, budget $3.5, spent so far $0.077693
+2026-12-23T23:53:50.137Z job sonar-v72qde0lbc-3 (fix) starts, attempt 1
+2026-12-23T23:54:49.908Z heartbeat: spent $0.077693 of $3.5, 9 minutes left
+2026-12-23T23:55:49.910Z heartbeat: spent $0.077693 of $3.5, 8 minutes left
+2026-12-23T23:56:24.595Z job sonar-v72qde0lbc-3 done in 154s, 43227 input and 1262 output tokens, $0.001192, total $0.078885: fixed, proven by the Fire Marshal and merged after the quality gate
+2026-12-23T23:56:26.312Z no job can run now; looking for new work again in 7 minutes, until the deadline
+2026-12-23T23:56:49.925Z heartbeat: spent $0.078885 of $3.5, 7 minutes left
+2026-12-23T23:57:49.925Z heartbeat: spent $0.078885 of $3.5, 6 minutes left
+2026-12-23T23:58:49.927Z heartbeat: spent $0.078885 of $3.5, 5 minutes left
+2026-12-23T23:59:49.927Z heartbeat: spent $0.078885 of $3.5, 4 minutes left
+2026-12-24T00:00:49.928Z heartbeat: spent $0.078885 of $3.5, 3 minutes left
+2026-12-24T00:01:49.933Z heartbeat: spent $0.078885 of $3.5, 2 minutes left
+2026-12-24T00:02:49.932Z heartbeat: spent $0.078885 of $3.5, 1 minutes left
+2026-12-24T00:03:30.734Z shift ends: the deadline passed. 68 jobs finished, spent $0.079382

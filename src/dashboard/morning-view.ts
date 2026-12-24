@@ -85,8 +85,10 @@ function retries(run: string, results: SavedResult[]): string {
     const retry = r.fix?.retry;
     if (retry === undefined) return [];
     const merged = r.fix?.merged === true;
-    return [`<section class="block retry"><h2>${merged ? "SonarQube said no, then yes" : "SonarQube said no twice"}</h2><p class="lede">${clean(r.fix?.issue?.message ?? r.title)}</p>
-      <p>The first pull request failed the quality gate (${clean(retry.reason)}), so the crew closed it and tried again. ${merged ? "The second attempt passed and merged." : "The second attempt failed too, so it is waiting for you."}</p>
+    const behavior = retry.kind === "behavior";
+    const title = behavior ? "An independent check caught the first fix" : merged ? "SonarQube said no, then yes" : "SonarQube rejected the first fix";
+    return [`<section class="block retry"><h2>${title}</h2><p class="lede">${clean(r.fix?.issue?.message ?? r.title)}</p>
+      <p>The first pull request failed ${behavior ? "an independent behavior check" : "the quality gate"} (${clean(retry.reason)}), so the crew closed it and tried again. ${merged ? "The second attempt passed and merged." : "The second attempt did not merge, so it is waiting for you."}</p>
       <p class="where">${prLink(run, retry.firstPr, "Rejected ")}${prLink(run, r.fix?.pr, merged ? "Merged " : "Second ")}</p></section>`];
   }).join("");
 }

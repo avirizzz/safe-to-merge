@@ -29,6 +29,23 @@ export function assertPushable(branch: string): void {
   if (PROTECTED.has(branch) || !BRANCH.test(branch) || branch.includes("..")) throw new Error(`Refusing to push the branch "${branch}"`);
 }
 
+export async function readMergeProof(repo: string, prNumber: number, gh: GhRunner = runGh): Promise<{ mergeSha: string; headSha: string } | undefined> {
+  const pr = JSON.parse(await gh(["api", `repos/${repo}/pulls/${prNumber}`])) as { merged?: boolean; merge_commit_sha?: string; base?: { ref?: string } };
+  const mergeSha = pr.merge_commit_sha;
+  if (pr.merged !== true || pr.base?.ref !== "main" || typeof mergeSha !== "string" || !/^[a-f0-9]{40}$/.test(mergeSha)) return undefined;
+  const commit = JSON.parse(await gh(["api", `repos/${repo}/commits/${mergeSha}`])) as { sha?: string; parents?: Array<{ sha?: string }> };
+  // --merge creates a two-parent commit; its second parent is the merged PR head.
+  const headSha = commit.parents?.length === 2 ? commit.parents[1]?.sha : undefined;
+  return commit.sha === mergeSha && typeof headSha === "string" && /^[a-f0-9]{40}$/.test(headSha) ? { mergeSha, headSha } : undefined;
+}
+
+export async function compareContains(repo: string, ancestor: string, descendant: string, gh: GhRunner = runGh): Promise<boolean> {
+  if (![ancestor, descendant].every((sha) => /^[a-f0-9]{40}$/.test(sha))) return false;
+  const range = `${encodeURIComponent(ancestor)}...${encodeURIComponent(descendant)}`;
+  const result = JSON.parse(await gh(["api", `repos/${repo}/compare/${range}`, "--jq", "{status, merge_base_commit: {sha: .merge_base_commit.sha}}"])) as { status?: string; merge_base_commit?: { sha?: string } };
+  return (result.status === "ahead" || result.status === "identical") && result.merge_base_commit?.sha === ancestor;
+}
+
 export function createPublisher(config: GithubConfig, gh: GhRunner = runGh): Publisher {
   const remoteUrl = `https://github.com/${config.repo}.git`;
   const repo = ["--repo", config.repo];
@@ -66,6 +83,10 @@ export function createPublisher(config: GithubConfig, gh: GhRunner = runGh): Pub
     // Merge only the checked commit.
     async merge(prNumber, sha) {
       await gh(["pr", "merge", String(prNumber), ...repo, "--merge", "--delete-branch", "--match-head-commit", sha]);
+    },
+
+    async mergedHead(prNumber) {
+      return (await readMergeProof(config.repo, prNumber, gh))?.headSha;
     },
   };
 }

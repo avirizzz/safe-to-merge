@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1r",
+  "kind": "fix",
+  "title": "javascript:S5542: Use a secure mode and padding scheme.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57117,
+    "outputTokens": 822,
+    "costUsd": 0.00154016
+  },
+  "finishedAt": "2026-12-23T21:02:13.346Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundFormats.js",
+    "investigation": [
+      {
+        "title": "Use a secure mode and padding scheme.",
+        "explanation": "The cipher is created with 'aes-128-cbc' and an all-zero 16-byte IV (Buffer.alloc(16, 0)). That fixed IV and CBC mode make the encryption weak, which is the insecure mode/padding issue reported.",
+        "line": 9
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqNOATTtO6wPV1R",
+      "rule": "javascript:S5542",
+      "kind": "vulnerability",
+      "severity": "CRITICAL",
+      "file": "src/services/shared/refundFormats.js",
+      "line": 9,
+      "message": "Use a secure mode and padding scheme."
+    },
+    "pr": {
+      "number": 130,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/130"
+    },
+    "fixCommit": "4dc7d6b8c1bc21f1ef6ed4a8f8774b5c1b597b99",
+    "headSha": "4dc7d6b8c1bc21f1ef6ed4a8f8774b5c1b597b99",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=130"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

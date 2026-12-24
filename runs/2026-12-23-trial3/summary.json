@@ -1,0 +1,12 @@
+{
+  "text": "The shift ended when the deadline passed. It fixed and merged 56 issues: 43 bugs, 11 smells, and 2 vulnerabilities, with 3 of those merged on a second attempt. Two fixes need a human. Of 10 library updates checked, 1 is safe to merge and 9 only passed tests, with behaviour not checked. The run cost $0.08.",
+  "usage": {
+    "inputTokens": 2176,
+    "outputTokens": 681,
+    "costUsd": 0.00049665
+  },
+  "calls": 1,
+  "results": 68,
+  "fixResults": 58,
+  "at": "2026-12-24T00:03:30.726Z"
+}
