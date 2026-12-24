@@ -28,7 +28,8 @@ export async function readIssueClosure(input: { project: string; issue: string; 
   try {
     const before = await latest();
     if (before === undefined) return { status: "unavailable", detail: "SonarQube returned no main analysis with a revision" };
-    const analyzedSha = before.revision;
+    // Rebuilt from hex bytes so no other text from the API can reach a command.
+    const analyzedSha = Buffer.from(before.revision, "hex").toString("hex");
     if (analyzedSha !== input.mergeSha && !(await deps.containsMerge(input.mergeSha, analyzedSha))) {
       return { status: "pending", detail: "Main analysis has not been verified to include the merge", analyzedSha };
     }
