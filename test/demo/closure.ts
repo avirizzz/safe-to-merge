@@ -3,7 +3,7 @@ import { compareContains, readMergeProof } from "../../src/agents/github.ts";
 import { readIssueClosure } from "../../src/agents/sonar-closure.ts";
 import type { SavedResult } from "../../src/workflow/results.ts";
 
-const result = process.argv[2] ?? "runs/2026-12-23-shift1/results/sonar-qtzsyqg2t3.json";
+const result = "runs/2026-12-23-shift1/results/sonar-qtzsyqg2t3.json";
 const repo = "avirizzz/payzorray-target";
 const fix = (JSON.parse(readFileSync(result, "utf8")) as SavedResult).fix;
 if (fix?.gate?.status !== "OK" || fix.merged !== true || !fix.headSha || !fix.issue?.key || !fix.pr || !Number.isSafeInteger(fix.pr.number)) {

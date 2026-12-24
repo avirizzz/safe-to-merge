@@ -5,7 +5,7 @@ The bundle contains the Trial 3 and six-hour Morning Briefs, recordings, technic
 From the repository root, build into a fresh ignored directory:
 
 ```sh
-node src/dashboard/build-vercel.ts tmp/dashboard-vercel
+node src/dashboard/build-vercel.ts   # writes tmp/dashboard-vercel
 ```
 
 Sign in with `npx vercel login`. In `tmp/dashboard-vercel`, link a Vercel project with `npx vercel link`. In that project's **Production** environment variables, set:

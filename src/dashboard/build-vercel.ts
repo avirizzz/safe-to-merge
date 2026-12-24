@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { findBinary } from "../agents/binaries.ts";
 import { scrub } from "../workflow/event-log.ts";
 import { evidenceHref, readArtifact } from "./evidence.ts";
 import { readMorning } from "./morning-data.ts";
@@ -9,13 +10,14 @@ import { technicalReport } from "./technical-report.ts";
 import { dashboardHtml } from "./view.ts";
 
 const archives = [["2026-12-23-trial3", "Three-hour trial"], ["2026-12-23-shift1", "Six-hour shift"]] as const;
-const staging = resolve(process.argv[2] ?? "tmp/dashboard-vercel");
+const staging = resolve("tmp/dashboard-vercel");
+const gitBinary = findBinary("git");
 const output = join(staging, ".vercel/output");
 const staticDir = join(output, "static");
 const functionDir = join(output, "functions/ask.func");
 const data = join(functionDir, "runs");
 if (existsSync(output)) throw new Error("Use a fresh staging directory so stale files cannot be deployed");
-execFileSync("git", ["diff", "--quiet", "HEAD", "--", ...archives.map(([run]) => `runs/${run}`)]);
+execFileSync(gitBinary, ["diff", "--quiet", "HEAD", "--", ...archives.map(([run]) => `runs/${run}`)]);
 
 function save(path: string, body: string | Buffer) {
   mkdirSync(dirname(path), { recursive: true });
@@ -38,7 +40,7 @@ const readPublic = (path: string) => {
 
 for (const [run] of archives) {
   const root = `runs/${run}`;
-  const names = execFileSync("git", ["ls-tree", "-rz", "--name-only", "HEAD", "--", root], { encoding: "utf8" }).split("\0");
+  const names = execFileSync(gitBinary, ["ls-tree", "-rz", "--name-only", "HEAD", "--", root], { encoding: "utf8" }).split("\0");
   const pathPattern = /^(?:events\.jsonl|shift\.log|guard\.log|(?:brief-)?summary\.json|(?:results|drills)\/[\w-]+\.json)$/;
   for (const path of names) {
     const name = path.slice(root.length + 1);
