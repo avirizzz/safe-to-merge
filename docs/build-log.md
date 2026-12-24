@@ -275,3 +275,28 @@ quality gate passed (all conditions OK, 0 open issues) and the `check` job passe
   of 125. Code now counts the totals it is given.
 - **Checked:** dashboard and report tests, typecheck and lint, and the page in a browser at desktop and phone
   widths.
+
+## Session 9: behaviour checks, trial 3 and the hosted dashboard
+
+- **Session ID:** `sess_9f83f60e37e2827c` (continued).
+- **Date and time:** 2026-12-24, from about 00:20 to 08:22 (+0530).
+- **Models:** `claude-sonnet-5-5` and `gpt-6.2-sol` in Tirion.
+- **Asked:** compare MergeSafe with other entries and strengthen it for judging; run a 3-hour follow-up trial on
+  regressions the crew had not seen; publish its logs; host the dashboard with chat for both runs;
+  add an MIT license and a README section for judges.
+- **Built** (`47d60ec` to `8e0b423`):
+  - Behaviour checks that run outside the fix, with one retry when they fail; recovery after a crash before
+    the pull request or after a merge request; a read-only check that SonarQube closed a merged issue; Omega
+    evals and audit demos (`47d60ec`).
+  - The trial 3 archive and Tirion transcripts (`5487f2a`, `189bd07`).
+  - The Vercel dashboard bundle and a Groq chat limited to 20 requests per IP per hour on each server
+    instance (`189bd07`).
+  - The judging section, the MIT license and fixes for SonarQube security findings (`5111e3b` to `8e0b423`).
+- **Trial 3** (`2026-12-23-trial3`): a follow-up on regressions seeded in the target's shared helpers
+  ([target PR #128](https://github.com/avirizzz/payzorray-target/pull/128)). 68 jobs finished and 56 fixes
+  merged for $0.08. The behaviour check caught 3 first attempts, and the retries passed and merged.
+- **Checked:**
+  - `47d60ec`: `npm run check` passed 166 tests; the Omega evals and the plug test passed.
+  - Pull request #15: the SonarQube gate caught security findings, which `d5bbcb0`, `c35f20e` and `8e0b423`
+    fixed, and then passed. On the merged result, `npm run check` passed 160 tests with 0 failures.
+  - Hosted dashboard: the home page and both Morning briefs returned HTTP 200, and chat answered for both runs.

@@ -122,7 +122,7 @@ What you wake up to. Run it with `npm run dashboard`.
 
 * Tirion wrote the code under `src/` and `test/`, the lint and TypeScript config and the CI workflow.
 * Session `sess_9f83f60e37e2827c`, with Claude Sonnet 5.5 and GPT 6.2 Sol as models.
-* 67 commits carry a `Built-with: Tirion` trailer. Sessions 1 to 8 are written up in [docs/build-log.md](docs/build-log.md).
+* 70 commits carry a `Built-with: Tirion` trailer. Sessions 1 to 9 are written up in [docs/build-log.md](docs/build-log.md).
 
 **To write every night fix**
 
