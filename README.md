@@ -112,7 +112,7 @@ What you wake up to. Run it with `npm run dashboard`.
 * A typical fix took **2 minutes 26 seconds** (median), from job start to merge.
 * **14.1 million** input tokens and **0.26 million** output tokens in the fix jobs.
 * All 10 libraries passed their tests on the old and new release. Only `razorpay` was also checked with failure drills, and it behaved the same.
-* Every result is saved in [results/](runs/2026-12-23-shift1/results), with its issue, pull request and commit. The full report is [report.html](runs/2026-12-23-shift1/report.html).
+* Every result is saved in [results/](runs/2026-12-23-shift1/results), with its issue, pull request and commit. The full report is [report.html](runs/2026-12-23-shift1/report.html). Its opening summary was written from 80 of the 138 results; the full totals are 125 merged and $0.20, as shown in the Morning Brief.
 
 ## How we used each tool
 
