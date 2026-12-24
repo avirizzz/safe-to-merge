@@ -71,7 +71,7 @@ flowchart LR
 | **Omega · 25 points** | Omega runs the Investigator and Reporter, coordinates [the repair workflow](src/workflow/fix-job.ts), checkpoints completed steps to disk, and scores that same workflow with `evaluateWorkflow` (`npm run demo:omega`). The [six-hour shift log](runs/2026-12-23-shift1/shift.log) shows actual job handoffs and a restart that kept the original deadline. `npm run plug-test` checks locally that finished work is not repeated after a kill. |
 | **Tool integration · 20 points** | A SonarQube finding becomes an Omega job; the Investigator hands evidence to Tirion. The Fire Marshal uses test results and the [quality gate on the exact PR head](src/agents/sonar-gate.ts), not the model’s opinion, to decide whether to merge. Failed checks go back to Tirion for one retry; if the candidate still cannot pass, the job goes to a human. Compare #60 → #61 with the independent behavior rejection in #181 → #182 below. |
 | **Would a real team leave this running? · 20 points** | It takes the chore nobody wants: the SonarQube backlog. A deadline and a model budget bound the shift. It never waits for a person, never merges a failed check, and leaves a morning list of what needs one. |
-| **Demo video · 10 points** | [Watch the 3 minute demo](https://youtu.be/7r9BsG8QW1I): Tirion fixing, the gate rejecting a fix and passing the retry, the pulled plug, and the Morning Brief. |
+| **Demo video · 10 points** | [Watch the 3 minute demo](https://youtu.be/_RKsfKmRcqU): Tirion fixing, the gate rejecting a fix and passing the retry, the pulled plug, and the Morning Brief. |
 
 ### Two runs, two kinds of evidence
 
