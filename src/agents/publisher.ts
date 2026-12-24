@@ -18,4 +18,5 @@ export interface Publisher {
   comment(prNumber: number, body: string): Promise<void>;
   closePr(prNumber: number, comment: string): Promise<void>;
   merge(prNumber: number, sha: string): Promise<void>;
+  mergedHead(prNumber: number): Promise<string | undefined>;
 }

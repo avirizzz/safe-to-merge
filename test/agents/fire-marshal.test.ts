@@ -25,7 +25,7 @@ let counter = 0;
 async function fixedClone(gate?: Parameters<typeof fakePublisher>[0]) {
   counter += 1;
   const sourceDir = await makeTarget();
-  const log = openEventLog(eventsPath(scratch, `2026-11-0${counter}`));
+  const log = openEventLog(eventsPath(scratch, `2026-11-02-marshal-${counter}`));
   const publisher = fakePublisher(gate);
   const runner = fakeRunner([(wt) => write(wt, "src/__tests__/refund.test.js", BUG_TEST), (wt) => write(wt, "src/pay.js", FIXED)]);
   const medic = await runMedic(
@@ -92,7 +92,7 @@ test("a one-commit job passes with a single fix commit and no drills, and fails 
   const make = async (script: Array<(wt: string) => void>) => {
     counter += 1;
     const sourceDir = await makeTarget();
-    const log = openEventLog(eventsPath(scratch, `2026-10-0${counter}`));
+    const log = openEventLog(eventsPath(scratch, `2026-10-02-marshal-${counter}`));
     const publisher = fakePublisher();
     const medic = await runMedic(
       { job: "sonar-1", branch: "fix/sonar-1", sourceDir, worktree: join(scratch, `wt-${counter}`), sourceFile: "src/pay.js", requireTest: false, testPrompt: "", fixPrompt: () => "f", testCommitMessage: "", fixCommitMessage: "fix: repair it", prTitle: "x", prBody: () => "y" },
@@ -114,6 +114,27 @@ test("a one-commit job passes with a single fix commit and no drills, and fails 
   assert.equal(rejected.pass, false);
   assert.match(rejected.rejected.join("; "), /expected one fix commit, found 2 commits/);
   assert.match(rejected.rejected.join("; "), /may not touch tests/);
+});
+
+test("does not approve a green candidate when the independent behavior check cannot run", async () => {
+  const { job, log, publisher } = await fixedClone();
+  const verdict = await runFireMarshal(job, {
+    log, publisher, redrill: async () => clean,
+    verifyBehavior: async () => { throw new Error("checker unavailable"); },
+  });
+  assert.equal(verdict.gate?.status, "OK");
+  assert.equal(verdict.pass, false);
+  assert.deepEqual(verdict.rejected, ["Independent behavior check did not complete"]);
+  assert.deepEqual(publisher.calls.map((call) => call.split(" ")[0]), ["gate", "close"]);
+});
+
+test("cannot approve a required behavior contract without a verifier", async () => {
+  const { job, log, publisher } = await fixedClone();
+  const verdict = await runFireMarshal(job, { log, publisher, redrill: async () => clean, behaviorId: "required" });
+  assert.equal(verdict.pass, false);
+  assert.equal(verdict.gate?.status, "OK");
+  assert.equal(verdict.behavior?.status, "unavailable");
+  assert.deepEqual(publisher.calls.map((call) => call.split(" ")[0]), ["gate", "close"]);
 });
 
 test("rejects a clone with uncommitted changes", async () => {

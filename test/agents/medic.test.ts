@@ -140,6 +140,19 @@ test("a Tirion run that does not finish counts as a failed try", async () => {
   assert.match(outcome.reason ?? "", /Tirion did not finish \(timed out\)/);
 });
 
+test("does not rerun Tirion or publish when a saved candidate is no longer clean", async () => {
+  const { job, log, publisher } = await setup();
+  const runner = fakeRunner([applyFix]);
+  const staged = { ...job, requireTest: false, checkpoint: join(scratch, "medic.json") };
+  await assert.rejects(runMedic(staged, { runner, log, publisher: { ...publisher, push: async () => { throw new Error("interrupted"); } } }), /interrupted/);
+  write(job.worktree, job.sourceFile, `${FIXED}\n// Changed after the checkpoint.\n`);
+  const result = await runMedic(staged, { runner, log, publisher });
+  assert.equal(result.status, "needs_human");
+  assert.match(result.reason ?? "", /Saved Medic commit could not be verified/);
+  assert.deepEqual(publisher.calls, []);
+  assert.equal(runner.requests.length, 1);
+});
+
 test("target tests that fail before any change stop the job", async () => {
   const { job, log, publisher } = await setup();
   write(job.sourceDir, "src/__tests__/broken.test.js", `const test = require("node:test");\ntest("broken", () => { throw new Error("x"); });\n`);

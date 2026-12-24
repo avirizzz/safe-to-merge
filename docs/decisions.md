@@ -149,3 +149,22 @@ fixes and key moments, with the full log folded below. Counts come from the save
 corrected summary goes to `brief-summary.json`, beside the shift's own `summary.json`. Rejected: showing the
 whole log first, and overwriting the crew's saved summary. The crew grid takes each agent's numbers from the
 event log, and the MVP is whoever used the most model tokens, so it is read from the log, not picked.
+
+The short verification demo evaluates the crew's workflow against local fixtures and keeps the six-hour
+recording unchanged. Its independent behavior check is opt-in, and the separate Tirion review has no merge
+authority. Rejected: another full shift, or treating the model's review or a fixture gate as a real gate.
+
+## Independent behavior verdicts and merge recovery
+
+The archived order-completion regression now has a required contract for its rule and file. Tirion gets
+one retry on a failed assertion; unavailable evidence is held. Record merge intent before asking GitHub
+and reconcile an interrupted request against the merge commit's second parent, not the current PR ref.
+Rejected: rerunning a possibly accepted merge, using a model's verdict, and relabeling old shift results.
+
+The pre-publish Medic checkpoint preserves a tested commit and its usage outside the candidate checkout.
+An unchanged branch can resume publication; a dirty, missing or moved checkout is held. Issue closure is
+a separate read-only receipt: an exact-head PR gate is not proof the issue closed on analyzed main.
+
+Trial 3 used its own state and report. Its live findings came from SonarQube on target `main`, and
+independent checks ran outside the candidate checkout. The log records manually requeued jobs and the
+extension. Rejected: counting seeded changes or scripted demo outcomes as verified repair merges.

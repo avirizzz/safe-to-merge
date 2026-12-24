@@ -4,7 +4,7 @@ import type { JsonObject, ToolDefinition } from "@future-agi/omega-core";
 import { runArsonist } from "../agents/arsonist.ts";
 import type { FixJobSpec } from "../agents/fix-spec.ts";
 import { runFireMarshal } from "../agents/fire-marshal.ts";
-import type { Verdict } from "../agents/fire-marshal.ts";
+import type { MarshalDeps, Verdict } from "../agents/fire-marshal.ts";
 import { investigate } from "../agents/investigator.ts";
 import type { Investigation } from "../agents/investigator.ts";
 import { runMedic } from "../agents/medic.ts";
@@ -16,6 +16,8 @@ import type { TirionRunner, TirionUsage } from "../agents/tirion-runner.ts";
 import type { GroupedFinding } from "../drills/checks.ts";
 import { eventsPath, openEventLog, runDir } from "./event-log.ts";
 import type { EventLog } from "./event-log.ts";
+import { mergeWithIntent } from "./merge-intent.ts";
+import type { MergeDecision } from "./merge-intent.ts";
 
 export interface FixJobDeps {
   runId: string;
@@ -30,6 +32,7 @@ export interface FixJobDeps {
   // Fixed per job, so a restart resumes it.
   threadId?: string;
   log?: EventLog;
+  verifyBehavior?: MarshalDeps["verifyBehavior"];
 }
 
 export interface JobState {
@@ -38,8 +41,9 @@ export interface JobState {
   medic?: MedicOutcome | { status: "nothing_to_fix" };
   marshal?: Verdict | { pass: false; skipped: true };
   // Set after a failed gate; medic and marshal then hold the retry.
-  retry?: { branch: string; reason: string; firstPr: PullRequest; firstSha: string; firstUsage: TirionUsage };
+  retry?: { branch: string; reason: string; kind: "sonar" | "behavior"; firstPr: PullRequest; firstSha: string; firstUsage: TirionUsage; firstVerdict: Verdict };
   merged?: boolean;
+  mergeDecision?: MergeDecision;
 }
 
 const asJson = (value: unknown): JsonObject => JSON.parse(JSON.stringify(value)) as JsonObject;
@@ -79,6 +83,7 @@ function buildTools(spec: FixJobSpec, deps: FixJobDeps, log: EventLog) {
       {
         job: spec.job, branch: attempt.branch, sourceFile: spec.sourceFile, requireTest: spec.requireTest,
         sourceDir: deps.targetDir, worktree: deps.worktree,
+        checkpoint: join(runDir(deps.stateDir, deps.runId), `${spec.job}.${attempt.feedback === undefined ? "first" : "retry"}.medic.json`),
         testPrompt: spec.testPrompt === "" ? "" : `${spec.testPrompt}${notes}`,
         fixPrompt: (testFiles) => `${spec.fixPrompt(testFiles)}${notes}${feedback}`,
         testCommitMessage: spec.testCommitMessage, fixCommitMessage: spec.fixCommitMessage, prTitle: spec.prTitle,
@@ -98,6 +103,8 @@ function buildTools(spec: FixJobSpec, deps: FixJobDeps, log: EventLog) {
       {
         log,
         publisher: deps.publisher,
+        verifyBehavior: spec.behavior?.verify ?? deps.verifyBehavior,
+        ...(spec.behavior === undefined ? {} : { behaviorId: spec.behavior.id }),
         redrill: async (conditions, worktree) => (await runArsonist({ date: deps.runId, runsDir: deps.runsDir, targetDir: worktree, conditions, phase: "after", log })).findings,
       },
     );
@@ -113,18 +120,22 @@ function buildTools(spec: FixJobSpec, deps: FixJobDeps, log: EventLog) {
     return { ...state, marshal: m === undefined ? { pass: false, skipped: true } : await checkFix(state, m) };
   });
 
-  // One more attempt, with the failed conditions.
-  const gateRetry = define(`${spec.job}_gate_retry`, "After a failed SonarQube gate, give Tirion the failed conditions for one more attempt", async (state) => {
+  const gateRetry = define(`${spec.job}_gate_retry`, "Give Tirion one retry after a failed SonarQube gate or required behavior check", async (state) => {
     const first = state.marshal;
     const m = fixedOutcome(state.medic);
-    // Retry a failed gate, not a timeout.
-    if (m === undefined || first === undefined || !("headSha" in first) || first.gate?.status !== "ERROR") return state;
-    const issues = first.gate.issues === undefined ? "" : `\nOpen SonarQube issues on that pull request:\n${first.gate.issues.map((i) => `- ${i}`).join("\n")}`;
-    const feedback = `The first attempt at this job was closed because the SonarQube quality gate failed on commit ${first.headSha.slice(0, 7)}.\nFailed conditions: ${first.gate.detail}.${issues}\nMake the change again from the current code so the gate passes, and keep every other rule above.`;
+    if (m === undefined || first === undefined || !("headSha" in first)) return state;
+    const sonar = first.gate?.status === "ERROR" ? first.gate : undefined;
+    const behavior = spec.behavior !== undefined && first.behavior?.status === "fail" ? first.behavior : undefined;
+    const reason = sonar?.detail ?? behavior?.detail;
+    if (reason === undefined) return state;
+    const kind = sonar === undefined ? "behavior" : "sonar";
+    const check = kind === "sonar" ? "SonarQube quality gate" : "independent behavior check";
+    const issues = sonar?.issues === undefined ? "" : `\nOpen SonarQube issues on that pull request:\n${sonar.issues.map((i) => `- ${i}`).join("\n")}`;
+    const feedback = `The first attempt was closed because the ${check} failed on commit ${first.headSha.slice(0, 7)}.\nFailed conditions: ${reason}.${issues}\nMake the change again from the current code, satisfy both the behavior checks and the SonarQube gate, and keep every other rule above.`;
     const branch = `${spec.branch}-retry`;
-    log.append({ agent: "fire-marshal", job: spec.job, state: "working", message: `The SonarQube gate failed (${first.gate.detail}) and the pull request is closed. Making one more attempt on branch ${branch}`, file: spec.sourceFile, evidence: [{ kind: "sonar", label: "failed quality gate", ref: first.gate.url ?? "" }, { kind: "commit", label: "rejected commit", ref: first.headSha }] });
+    log.append({ agent: "fire-marshal", job: spec.job, state: "working", message: `The ${check} failed (${reason}) and the pull request is closed. Making one more attempt on branch ${branch}`, file: spec.sourceFile, evidence: [{ kind: "commit", label: "rejected commit", ref: first.headSha }] });
     const outcome = await attemptFix(state, foundBy(state), { branch, feedback });
-    const next: JobState = { ...state, medic: outcome, retry: { branch, reason: first.gate.detail, firstPr: m.pr, firstSha: first.headSha, firstUsage: m.usage } };
+    const next: JobState = { ...state, medic: outcome, retry: { branch, kind, reason, firstPr: m.pr, firstSha: first.headSha, firstUsage: m.usage, firstVerdict: first } };
     const again = fixedOutcome(outcome);
     next.marshal = again === undefined ? { pass: false, skipped: true } : await checkFix(next, again);
     if (!next.marshal.pass) {
@@ -138,15 +149,20 @@ function buildTools(spec: FixJobSpec, deps: FixJobDeps, log: EventLog) {
     const m = fixedOutcome(state.medic);
     const verdict = state.marshal;
     if (verdict?.pass !== true || !("headSha" in verdict) || m === undefined) return { ...state, merged: false };
-    await deps.publisher.merge(m.pr.number, verdict.headSha);
-    log.append({ agent: "fire-marshal", job: spec.job, state: "done", message: "Merged after the quality gate passed", evidence: [{ kind: "pr", label: "merged pull request", ref: m.pr.url }, { kind: "commit", label: "merged commit", ref: verdict.headSha }] });
-    return { ...state, merged: true };
+    const path = join(runDir(deps.stateDir, deps.runId), `${spec.job}.merge-intent.json`);
+    const behaviorOK = spec.behavior === undefined || (verdict.behavior?.id === spec.behavior.id && verdict.behavior.status === "pass");
+    const mergeDecision: MergeDecision = verdict.gate?.status === "OK" && behaviorOK
+      ? await mergeWithIntent(path, deps.publisher, m.pr.number, verdict.headSha)
+      : { status: "held", detail: "The checkpoint lacks a passing verdict for every required check; no merge requested" };
+    const merged = mergeDecision.status !== "held";
+    log.append({ agent: "fire-marshal", job: spec.job, state: merged ? "done" : "parked", message: mergeDecision.status === "confirmed" ? "Merged after the quality gate passed" : mergeDecision.detail, evidence: [{ kind: "pr", label: "pull request", ref: m.pr.url }, { kind: "commit", label: "checked commit", ref: verdict.headSha }] });
+    return { ...state, merged, mergeDecision };
   });
 
   return { arsonist, investigator, medic, marshal, gateRetry, merge };
 }
 
-export async function runFixJob(spec: FixJobSpec, deps: FixJobDeps): Promise<JobState> {
+export function prepareFixWorkflow(spec: FixJobSpec, deps: FixJobDeps) {
   ensureOmegaHome(deps.stateDir);
   const log = deps.log ?? openEventLog(eventsPath(deps.runsDir, deps.runId));
   const tools = buildTools(spec, deps, log);
@@ -158,10 +174,14 @@ export async function runFixJob(spec: FixJobSpec, deps: FixJobDeps): Promise<Job
     outputStep(),
   ];
   const workflow = defineWorkflow({ name: `${spec.job} job`, steps });
-  const app = createOmega({ tools: Object.values(tools) });
+  return { workflow, app: createOmega({ tools: Object.values(tools) }), input: { job: spec.job, runId: deps.runId } };
+}
+
+export async function runFixJob(spec: FixJobSpec, deps: FixJobDeps): Promise<JobState> {
+  const { app, workflow, input } = prepareFixWorkflow(spec, deps);
   // Needed to skip finished steps on restart.
   const checkpointer = createWorkflowCheckpointer({ store: new FileWorkflowRunStore(join(runDir(deps.stateDir, deps.runId), `${spec.job}.progress.json`)) });
-  const run = await app.runWorkflow(workflow, { job: spec.job, runId: deps.runId }, { threadId: deps.threadId ?? `${deps.runId}-${spec.job}`, checkpointer });
+  const run = await app.runWorkflow(workflow, input, { threadId: deps.threadId ?? `${deps.runId}-${spec.job}`, checkpointer });
   const failed = run.steps.find((s) => s.status === "failed");
   if (run.status !== "succeeded") throw new Error(`The job ${run.status}${failed === undefined ? "" : ` at step ${failed.nodeId}: ${JSON.stringify(failed.output ?? run.output).slice(0, 300)}`}`);
   return stateOf(run.output as JsonObject);

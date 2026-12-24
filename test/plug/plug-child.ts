@@ -1,5 +1,5 @@
 // One night run with fakes, for plug-test.ts.
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Publisher } from "../../src/agents/publisher.ts";
 import type { TirionRunner } from "../../src/agents/tirion-runner.ts";
@@ -14,6 +14,8 @@ const dir = process.env["PLUG_DIR"] as string;
 const target = process.env["PLUG_TARGET"] as string;
 const killAtGate = process.env["PLUG_KILL_AT_GATE"] === undefined ? undefined : Number(process.env["PLUG_KILL_AT_GATE"]);
 const RUN = "2026-12-23-plug";
+const killAtMerge = process.env["PLUG_KILL_AT_MERGE"];
+const server = (number: number) => join(dir, `server-pr-${number}.json`);
 const steps = join(dir, "steps.log");
 const note = (line: string) => appendFileSync(steps, `${line}\n`);
 const count = (prefix: string) => (readFileSync(steps, "utf8").match(new RegExp(`^${prefix}`, "gm")) ?? []).length;
@@ -24,10 +26,16 @@ const runner: TirionRunner = async (request) => {
   return { ok: true, usable: true, exitCode: 0, finalText: "", usage: { inputTokens: 10, outputTokens: 1, costUsd: 0.001 } };
 };
 
-let prs = 0;
 const publisher: Publisher = {
-  push: async (_worktree, branch) => void note(`push ${branch}`),
-  openPr: async ({ branch }) => (note(`open ${branch}`), { number: (prs += 1), url: `https://github.com/example/target/pull/${prs}` }),
+  push: async (_worktree, branch) => {
+    if (process.env["PLUG_KILL_AFTER_MEDIC"] === "1" && branch.includes("aaplug0002")) process.kill(process.pid, "SIGKILL");
+    note(`push ${branch}`);
+  },
+  openPr: async ({ branch }) => {
+    note(`open ${branch}`);
+    const number = count("open ");
+    return { number, url: `https://github.com/example/target/pull/${number}` };
+  },
   // Runs again after the kill.
   waitForGate: async () => {
     note("gate-start");
@@ -36,7 +44,16 @@ const publisher: Publisher = {
   },
   comment: async () => undefined,
   closePr: async () => undefined,
-  merge: async (number) => void note(`merge ${number}`),
+  merge: async (number, sha) => {
+    note(`merge ${number}`);
+    const cut = number === 2 && killAtMerge !== undefined;
+    if (!cut || killAtMerge !== "missing") writeFileSync(server(number), JSON.stringify({ head: cut && killAtMerge === "wrong" ? "0".repeat(40) : sha }));
+    if (cut) process.kill(process.pid, "SIGKILL");
+  },
+  mergedHead: async (number) => {
+    note(`reconcile ${number}`);
+    return existsSync(server(number)) ? (JSON.parse(readFileSync(server(number), "utf8")) as { head: string }).head : undefined;
+  },
 };
 
 const probe: UpdateProbe & { cleanup(lib: string): void } = {

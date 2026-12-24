@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertPushable, createPublisher } from "../../src/agents/github.ts";
+import { assertPushable, compareContains, createPublisher } from "../../src/agents/github.ts";
 import { createGateWaiter, pickGate } from "../../src/agents/sonar-gate.ts";
 
 const SHA = "a".repeat(40);
@@ -72,4 +72,30 @@ test("merges pinned to the checked commit and refuses to open a pull request fro
   assert.deepEqual(calls[0], ["pr", "merge", "3", "--repo", "o/r", "--merge", "--delete-branch", "--match-head-commit", SHA]);
   await assert.rejects(publisher.openPr({ branch: "main", title: "t", body: "b" }), /Refusing to push/);
   await assert.rejects(publisher.push("/nowhere", "main"), /Refusing to push/);
+});
+
+test("recovers the immutable head of a GitHub merge, not the current PR ref", async () => {
+  const merge = "b".repeat(40);
+  const current = "c".repeat(40);
+  const replies = [
+    { merged: true, base: { ref: "main" }, merge_commit_sha: merge, head: { sha: current } },
+    { sha: merge, parents: [{ sha: "d".repeat(40) }, { sha: SHA }] },
+    { merged: false, base: { ref: "main" }, merge_commit_sha: merge },
+    { merged: true, base: { ref: "main" }, merge_commit_sha: merge },
+    { sha: merge, parents: [{ sha: SHA }] },
+  ];
+  const calls: string[][] = [];
+  const publisher = createPublisher({ repo: "o/r", sonar: { projectKey: "p" } }, async (args) => (calls.push(args), JSON.stringify(replies.shift())));
+  assert.equal(await publisher.mergedHead(3), SHA);
+  assert.equal(await publisher.mergedHead(3), undefined);
+  assert.equal(await publisher.mergedHead(3), undefined);
+  assert.deepEqual(calls.slice(0, 2), [["api", "repos/o/r/pulls/3"], ["api", `repos/o/r/commits/${merge}`]]);
+});
+
+test("verifies that the analysis revision descends from the actual merge", async () => {
+  const analyzed = "b".repeat(40);
+  const reply = (status: string, sha: string) => async () => JSON.stringify({ status, merge_base_commit: { sha } });
+  assert.equal(await compareContains("o/r", SHA, analyzed, reply("ahead", SHA)), true);
+  assert.equal(await compareContains("o/r", SHA, analyzed, reply("diverged", SHA)), false);
+  assert.equal(await compareContains("o/r", SHA, analyzed, reply("ahead", analyzed)), false);
 });

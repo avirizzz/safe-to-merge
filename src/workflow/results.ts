@@ -8,6 +8,8 @@ import type { UpdateResult } from "../agents/updates.ts";
 import type { Condition } from "../drills/fake-razorpay.ts";
 import { runDir } from "./event-log.ts";
 import type { JobState } from "./fix-job.ts";
+import type { MergeDecision } from "./merge-intent.ts";
+import type { Verdict } from "../agents/fire-marshal.ts";
 
 export type ItemStatus = "done" | "needs_human" | "rejected" | "nothing_to_fix";
 
@@ -42,7 +44,9 @@ export interface SavedResult {
     gate?: { status: string; url?: string };
     rejected?: string[];
     merged?: boolean;
-    retry?: { branch: string; reason: string; firstPr: { number: number; url: string } };
+    behavior?: Verdict["behavior"];
+    mergeDecision?: MergeDecision;
+    retry?: { branch: string; reason: string; kind?: "sonar" | "behavior"; firstPr: { number: number; url: string }; firstSha?: string; firstGate?: Verdict["gate"]; firstBehavior?: Verdict["behavior"] };
     investigation?: Array<{ title: string; line?: number; explanation: string }>;
   };
   update?: UpdateResult;
@@ -57,7 +61,7 @@ export function fixOutcome(spec: Pick<FixJobSpec, "job" | "sourceFile">, title: 
   const marshal = state.marshal;
   const retry = state.retry;
   const fix: NonNullable<SavedResult["fix"]> = { sourceFile: spec.sourceFile };
-  if (retry !== undefined) fix.retry = { branch: retry.branch, reason: retry.reason, firstPr: retry.firstPr };
+  if (retry !== undefined) fix.retry = { branch: retry.branch, reason: retry.reason, kind: retry.kind, firstPr: retry.firstPr, firstSha: retry.firstSha, firstGate: retry.firstVerdict?.gate, firstBehavior: retry.firstVerdict?.behavior };
   if (state.investigator !== undefined && state.investigator.findings.length > 0) fix.investigation = state.investigator.findings;
   if (issue !== undefined) fix.issue = issue;
   if (state.arsonist !== undefined) fix.findings = state.arsonist.findings.map((f) => ({ check: f.check, title: f.title, conditions: f.conditions }));
@@ -74,19 +78,22 @@ export function fixOutcome(spec: Pick<FixJobSpec, "job" | "sourceFile">, title: 
     modelFailed = medic.modelFailed === true;
     if (medic.status === "needs_human") {
       status = "needs_human";
-      message = retry === undefined ? (medic.reason ?? "the Medic gave up") : `the SonarQube gate failed, and the second attempt gave up: ${medic.reason ?? "no reason given"}`;
+      message = retry === undefined ? (medic.reason ?? "the Medic gave up") : `the first attempt failed (${retry.reason}), and the second attempt gave up: ${medic.reason ?? "no reason given"}`;
     } else if (marshal !== undefined && "headSha" in marshal) {
       fix.headSha = marshal.headSha;
       fix.tests = marshal.tests;
       if (marshal.gate !== undefined) fix.gate = marshal.gate.url === undefined ? { status: marshal.gate.status } : { status: marshal.gate.status, url: marshal.gate.url };
       fix.rejected = marshal.rejected;
+      fix.behavior = marshal.behavior;
+      fix.mergeDecision = state.mergeDecision;
       fix.merged = state.merged === true;
       const merged = marshal.pass && state.merged === true;
-      // A failed retry goes to a person.
-      status = merged ? "done" : retry === undefined ? "rejected" : "needs_human";
-      message = merged
-        ? `fixed, proven by the Fire Marshal and merged after the quality gate${retry === undefined ? "" : " (second attempt, after the first failed the gate)"}`
-        : retry === undefined ? `the Fire Marshal rejected the fix: ${marshal.rejected.join("; ")}` : `the SonarQube gate failed (${retry.reason}) and the second attempt failed too: ${marshal.rejected.join("; ")}`;
+      const holding = state.mergeDecision?.status === "held" || marshal.behavior?.status === "unavailable";
+      status = merged ? "done" : retry !== undefined || holding ? "needs_human" : "rejected";
+      if (merged) message = `fixed, proven by the Fire Marshal and merged after the quality gate${retry === undefined ? "" : " (second attempt)"}`;
+      else if (state.mergeDecision?.status === "held") message = state.mergeDecision.detail;
+      else if (retry === undefined) message = `the Fire Marshal rejected the fix: ${marshal.rejected.join("; ")}`;
+      else message = `the first attempt failed (${retry.reason}) and the second attempt failed too: ${marshal.rejected.join("; ")}`;
     } else {
       status = "needs_human";
       message = "the fix was not checked by the Fire Marshal";
