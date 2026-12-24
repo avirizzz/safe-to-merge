@@ -1,0 +1,24 @@
+{
+  "id": "update-express",
+  "kind": "update",
+  "title": "Update express",
+  "status": "done",
+  "message": "express 5.2.1 -> 5.3.0: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T21:16:16.692Z",
+  "update": {
+    "lib": "express",
+    "installed": "5.2.1",
+    "latest": "5.3.0",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "5.3.0"
+    ]
+  }
+}

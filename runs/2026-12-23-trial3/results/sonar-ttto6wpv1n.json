@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1n",
+  "kind": "fix",
+  "title": "javascript:S2201: The return value of \"trim\" must be used.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 56971,
+    "outputTokens": 793,
+    "costUsd": 0.0010097020000000001
+  },
+  "finishedAt": "2026-12-23T21:16:11.248Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponRules.js",
+    "investigation": [
+      {
+        "title": "The return value of \"trim\" must be used.",
+        "explanation": "Line 21 calls text.trim() but throws away the trimmed string, so line 22 returns the original, untrimmed text. Callers get the code with its whitespace still attached.",
+        "line": 21
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqJOATTtO6wPV1N",
+      "rule": "javascript:S2201",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponRules.js",
+      "line": 22,
+      "message": "The return value of \"trim\" must be used."
+    },
+    "pr": {
+      "number": 135,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/135"
+    },
+    "fixCommit": "d860c58f415917da06446354364ec0ec6dda14a3",
+    "headSha": "d860c58f415917da06446354364ec0ec6dda14a3",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=135"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

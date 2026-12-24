@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbb",
+  "kind": "fix",
+  "title": "javascript:S1764: Correct one of the identical sub-expressions on both sides of operator \"===\"",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 72115,
+    "outputTokens": 990,
+    "costUsd": 0.00121028
+  },
+  "finishedAt": "2026-12-23T21:18:09.646Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceRules.js",
+    "investigation": [
+      {
+        "title": "Correct one of the identical sub-expressions on both sides of operator \"===\"",
+        "explanation": "Line 1 compares entry.total with itself, which is always true. So the total check does nothing, and isInvoiceUnchanged only really tests whether entry.id is not null.",
+        "line": 1
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xX-v72q-de0lBb",
+      "rule": "javascript:S1764",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/invoiceRules.js",
+      "line": 1,
+      "message": "Correct one of the identical sub-expressions on both sides of operator \"===\""
+    },
+    "pr": {
+      "number": 136,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/136"
+    },
+    "fixCommit": "0c122ad494dd19da0f742ca947f4f8f0afe30196",
+    "headSha": "0c122ad494dd19da0f742ca947f4f8f0afe30196",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=136"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

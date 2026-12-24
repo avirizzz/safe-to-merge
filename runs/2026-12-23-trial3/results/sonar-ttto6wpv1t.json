@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1t",
+  "kind": "fix",
+  "title": "javascript:S7773: Prefer `Number.parseInt` over `parseInt`.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 58361,
+    "outputTokens": 612,
+    "costUsd": 0.0009873479999999999
+  },
+  "finishedAt": "2026-12-23T23:08:37.741Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundFormats.js",
+    "investigation": [
+      {
+        "title": "Prefer `Number.parseInt` over `parseInt`.",
+        "explanation": "The finding cites line 35, which is blank. The bare `parseInt` call is actually on line 37 inside `readRefundCount`, so the suggested `Number.parseInt` replacement belongs there.",
+        "line": 37
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqNOATTtO6wPV1T",
+      "rule": "javascript:S7773",
+      "kind": "smell",
+      "severity": "MINOR",
+      "file": "src/services/shared/refundFormats.js",
+      "line": 35,
+      "message": "Prefer `Number.parseInt` over `parseInt`."
+    },
+    "pr": {
+      "number": 173,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/173"
+    },
+    "fixCommit": "7fd7133784e526ac69da4c5c2b797d3ecdc5e14c",
+    "headSha": "7fd7133784e526ac69da4c5c2b797d3ecdc5e14c",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=173"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

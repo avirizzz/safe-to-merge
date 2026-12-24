@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbq",
+  "kind": "fix",
+  "title": "javascript:S4143: Verify this is the index that was intended; \"active\" was already set on line 44.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 71135,
+    "outputTokens": 1349,
+    "costUsd": 0.0013852349999999999
+  },
+  "finishedAt": "2026-12-23T22:44:15.582Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingRules.js",
+    "investigation": [
+      {
+        "title": "Verify this is the index that was intended; \"active\" was already set on line 44.",
+        "explanation": "The rule flags line 45 for assigning a key that line 44 already set. In the supplied source, line 44 is shippingTier and line 45 is shippingFee, so the reported duplicate does not match what is shown.",
+        "line": 45
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xF-v72q-de0lBQ",
+      "rule": "javascript:S4143",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingRules.js",
+      "line": 45,
+      "message": "Verify this is the index that was intended; \"active\" was already set on line 44."
+    },
+    "pr": {
+      "number": 164,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/164"
+    },
+    "fixCommit": "dc5b74683040a4988f92dbb1cbfe398022e3ed47",
+    "headSha": "dc5b74683040a4988f92dbb1cbfe398022e3ed47",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=164"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

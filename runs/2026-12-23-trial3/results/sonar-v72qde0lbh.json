@@ -1,0 +1,51 @@
+{
+  "id": "sonar-v72qde0lbh",
+  "kind": "fix",
+  "title": "javascript:S4143: Verify this is the index that was intended; \"active\" was already set on line 41.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 58282,
+    "outputTokens": 2508,
+    "costUsd": 0.001799115
+  },
+  "finishedAt": "2026-12-23T21:28:00.800Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceRules.js",
+    "investigation": [
+      {
+        "title": "Verify this is the index that was intended; \"active\" was already set on line 41.",
+        "explanation": "The finding flags line 42, but line 42 is blank in the supplied source. The only visible active assignment is line 39; no duplicate assignment is shown, so the reported bug cannot be confirmed."
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xX-v72q-de0lBh",
+      "rule": "javascript:S4143",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/invoiceRules.js",
+      "line": 42,
+      "message": "Verify this is the index that was intended; \"active\" was already set on line 41."
+    },
+    "pr": {
+      "number": 140,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/140"
+    },
+    "fixCommit": "baf315245ccaad2a49ac9b6d2b76ae2b186f8488",
+    "headSha": "baf315245ccaad2a49ac9b6d2b76ae2b186f8488",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=140"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "sonar-ttto6wpv1z",
+  "kind": "fix",
+  "title": "javascript:S2757: Was \"+=\" meant instead?",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42628,
+    "outputTokens": 531,
+    "costUsd": 0.00078894
+  },
+  "finishedAt": "2026-12-23T23:19:56.731Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponChecks.js",
+    "investigation": [
+      {
+        "title": "Was \"+=\" meant instead?",
+        "explanation": "Line 5 writes \"=+\", which sets total to the positive value of row.amount instead of adding to it. Each loop pass overwrites the previous value, so the function returns the last row's amount, not a sum.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqWOATTtO6wPV1Z",
+      "rule": "javascript:S2757",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponChecks.js",
+      "line": 5,
+      "message": "Was \"+=\" meant instead?"
+    },
+    "pr": {
+      "number": 178,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/178"
+    },
+    "fixCommit": "531fbda74e0d90bc1d1b3850086c964c3207b9ad",
+    "headSha": "531fbda74e0d90bc1d1b3850086c964c3207b9ad",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=178"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "coupon-total",
+      "status": "pass",
+      "detail": "sumCouponRows sums all amounts, including zero and negative values"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

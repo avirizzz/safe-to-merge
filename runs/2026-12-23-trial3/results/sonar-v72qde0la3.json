@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0la3",
+  "kind": "fix",
+  "title": "javascript:S7773: Prefer `Number.parseInt` over `parseInt`.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42350,
+    "outputTokens": 470,
+    "costUsd": 0.0008213200000000001
+  },
+  "finishedAt": "2026-12-23T23:00:52.025Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceFormats.js",
+    "investigation": [
+      {
+        "title": "Prefer `Number.parseInt` over `parseInt`.",
+        "explanation": "Line 37 calls the global parseInt instead of Number.parseInt, which is the preferred form flagged as a maintainability issue.",
+        "line": 37
+      }
+    ],
+    "issue": {
+      "key": "AaKi53wv-v72q-de0lA3",
+      "rule": "javascript:S7773",
+      "kind": "smell",
+      "severity": "MINOR",
+      "file": "src/services/shared/invoiceFormats.js",
+      "line": 37,
+      "message": "Prefer `Number.parseInt` over `parseInt`."
+    },
+    "pr": {
+      "number": 170,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/170"
+    },
+    "fixCommit": "a34e5f28b37d144d9074da8d2a7d998094df1599",
+    "headSha": "a34e5f28b37d144d9074da8d2a7d998094df1599",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=170"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

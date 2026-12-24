@@ -1,0 +1,52 @@
+{
+  "id": "sonar-qtzsyqg2tz",
+  "kind": "fix",
+  "title": "javascript:S6848: Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 46144,
+    "outputTokens": 1260,
+    "costUsd": 0.00143666
+  },
+  "finishedAt": "2026-12-23T23:15:54.261Z",
+  "fix": {
+    "sourceFile": "frontend-ai-buyer/src/components/chat/CheckoutModal.jsx",
+    "investigation": [
+      {
+        "title": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs ",
+        "explanation": "Line 109 uses a plain div with an onClick handler. A div is not natively interactive, so it has no built-in keyboard focus or key-event support, unlike a button.",
+        "line": 109
+      }
+    ],
+    "issue": {
+      "key": "AaKhxcdsuq-TZsyQg2Tz",
+      "rule": "javascript:S6848",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "frontend-ai-buyer/src/components/chat/CheckoutModal.jsx",
+      "line": 109,
+      "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element."
+    },
+    "pr": {
+      "number": 176,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/176"
+    },
+    "fixCommit": "8c256f4889fbbcdf654ed17ae35bbd62cae02ce5",
+    "headSha": "8c256f4889fbbcdf654ed17ae35bbd62cae02ce5",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=176"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

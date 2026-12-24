@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1x",
+  "kind": "fix",
+  "title": "javascript:S4143: Verify this is the index that was intended; \"active\" was already set on line 41.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42491,
+    "outputTokens": 598,
+    "costUsd": 0.000813587
+  },
+  "finishedAt": "2026-12-23T22:13:43.123Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundRules.js",
+    "investigation": [
+      {
+        "title": "Verify this is the index that was intended; \"active\" was already set on line 41.",
+        "explanation": "The finding says line 42 repeats a key already set on line 41. The shown source has line 41 opening module.exports and line 42 listing isRefundUnchanged; no \"active\" key appears, so this cannot be confirmed here.",
+        "line": 42
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqiOATTtO6wPV1x",
+      "rule": "javascript:S4143",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundRules.js",
+      "line": 42,
+      "message": "Verify this is the index that was intended; \"active\" was already set on line 41."
+    },
+    "pr": {
+      "number": 151,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/151"
+    },
+    "fixCommit": "3c3a4fc6c817d41f7f778baef8c8e372e9c16083",
+    "headSha": "3c3a4fc6c817d41f7f778baef8c8e372e9c16083",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=151"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

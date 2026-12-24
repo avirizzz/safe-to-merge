@@ -1,0 +1,31 @@
+{
+  "id": "sonar-v72qde0lbj",
+  "kind": "fix",
+  "title": "javascript:S6679: Use 'Number.isNaN()' to check for 'NaN' value",
+  "status": "needs_human",
+  "message": "fix: Tirion changed nothing",
+  "usage": {
+    "inputTokens": 83063,
+    "outputTokens": 1295,
+    "costUsd": 0.00172278
+  },
+  "finishedAt": "2026-12-23T22:53:52.825Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingRules.js",
+    "investigation": [
+      {
+        "title": "Use 'Number.isNaN()' to check for 'NaN' value",
+        "explanation": "The finding cites line 1, but line 1 only checks entry.id !== null. No NaN check appears in the supplied source, so no responsible line can be named."
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xF-v72q-de0lBJ",
+      "rule": "javascript:S6679",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingRules.js",
+      "line": 1,
+      "message": "Use 'Number.isNaN()' to check for 'NaN' value"
+    }
+  }
+}

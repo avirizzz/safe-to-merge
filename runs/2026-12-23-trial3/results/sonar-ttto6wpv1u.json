@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1u",
+  "kind": "fix",
+  "title": "javascript:S1656: 'total' is assigned to itself.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 43079,
+    "outputTokens": 1156,
+    "costUsd": 0.00145777
+  },
+  "finishedAt": "2026-12-23T22:07:08.306Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundRules.js",
+    "investigation": [
+      {
+        "title": "'total' is assigned to itself.",
+        "explanation": "Line 14 sets `total` to itself, so the value from `entry.total` never changes. The reassignment does nothing and is a reliability bug.",
+        "line": 14
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqiOATTtO6wPV1u",
+      "rule": "javascript:S1656",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundRules.js",
+      "line": 15,
+      "message": "'total' is assigned to itself."
+    },
+    "pr": {
+      "number": 148,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/148"
+    },
+    "fixCommit": "bd7f84473c2d32343017113ea4b3b16cb389d961",
+    "headSha": "bd7f84473c2d32343017113ea4b3b16cb389d961",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=148"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbz",
+  "kind": "fix",
+  "title": "javascript:S1534: Duplicate name 'currency'.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42263,
+    "outputTokens": 428,
+    "costUsd": 0.0011720200000000002
+  },
+  "finishedAt": "2026-12-23T22:24:08.410Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingChecks.js",
+    "investigation": [
+      {
+        "title": "Duplicate name 'currency'.",
+        "explanation": "The returned object lists 'currency' twice. The later value, 'USD', overwrites 'INR', so the default is 'USD' and the first entry is dead code.",
+        "line": 37
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xS-v72q-de0lBZ",
+      "rule": "javascript:S1534",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingChecks.js",
+      "line": 37,
+      "message": "Duplicate name 'currency'."
+    },
+    "pr": {
+      "number": 156,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/156"
+    },
+    "fixCommit": "222bc729915ad2f4907a34c6d5de9e136ad5a755",
+    "headSha": "222bc729915ad2f4907a34c6d5de9e136ad5a755",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=156"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

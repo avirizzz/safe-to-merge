@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1k",
+  "kind": "fix",
+  "title": "javascript:S1751: Invalid loop. Its body allows only one iteration.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 211816,
+    "outputTokens": 2900,
+    "costUsd": 0.00293694
+  },
+  "finishedAt": "2026-12-23T21:57:05.220Z",
+  "fix": {
+    "sourceFile": "src/services/shared/orderRules.js",
+    "investigation": [
+      {
+        "title": "Invalid loop. Its body allows only one iteration.",
+        "explanation": "Both branches inside the loop return: line 31 returns the match, and the fall-through line 32 returns null. So the loop always exits after the first row and later rows are never checked, even though line 34 also returns null.",
+        "line": 31
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqaOATTtO6wPV1k",
+      "rule": "javascript:S1751",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/orderRules.js",
+      "line": 31,
+      "message": "Invalid loop. Its body allows only one iteration."
+    },
+    "pr": {
+      "number": 144,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/144"
+    },
+    "fixCommit": "46355f6eda8d30358e6e2451fead9128c6127a8c",
+    "headSha": "46355f6eda8d30358e6e2451fead9128c6127a8c",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=144"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

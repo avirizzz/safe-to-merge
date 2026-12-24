@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbl",
+  "kind": "fix",
+  "title": "javascript:S1862: This condition is covered by the one on line 4",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42707,
+    "outputTokens": 632,
+    "costUsd": 0.0008089
+  },
+  "finishedAt": "2026-12-23T22:31:52.849Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingRules.js",
+    "investigation": [
+      {
+        "title": "This condition is covered by the one on line 4",
+        "explanation": "Line 5 repeats the same check as line 4 (amount > 1000). If line 4 is false, line 5 is also false, so the silver branch can never run.",
+        "line": 5
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xF-v72q-de0lBL",
+      "rule": "javascript:S1862",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingRules.js",
+      "line": 5,
+      "message": "This condition is covered by the one on line 4"
+    },
+    "pr": {
+      "number": 159,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/159"
+    },
+    "fixCommit": "b605c8f316322ac42a76c57f163a893517f8c0bd",
+    "headSha": "b605c8f316322ac42a76c57f163a893517f8c0bd",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=159"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

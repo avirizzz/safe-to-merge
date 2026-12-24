@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1q",
+  "kind": "fix",
+  "title": "javascript:S6679: Use 'Number.isNaN()' to check for 'NaN' value",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42637,
+    "outputTokens": 686,
+    "costUsd": 0.000879686
+  },
+  "finishedAt": "2026-12-23T22:53:32.823Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundRules.js",
+    "investigation": [
+      {
+        "title": "Use 'Number.isNaN()' to check for 'NaN' value",
+        "explanation": "Line 1 checks for NaN by comparing entry.total with itself. The finding says to use Number.isNaN() for this check instead.",
+        "line": 1
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqiOATTtO6wPV1q",
+      "rule": "javascript:S6679",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundRules.js",
+      "line": 1,
+      "message": "Use 'Number.isNaN()' to check for 'NaN' value"
+    },
+    "pr": {
+      "number": 167,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/167"
+    },
+    "fixCommit": "6731ebb0346e2191dd1a85e3adf997f7c13bf164",
+    "headSha": "6731ebb0346e2191dd1a85e3adf997f7c13bf164",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=167"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbp",
+  "kind": "fix",
+  "title": "javascript:S1751: Invalid loop. Its body allows only one iteration.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42518,
+    "outputTokens": 1165,
+    "costUsd": 0.00106108
+  },
+  "finishedAt": "2026-12-23T22:41:58.849Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingRules.js",
+    "investigation": [
+      {
+        "title": "Invalid loop. Its body allows only one iteration.",
+        "explanation": "The finding points to line 35, but the supplied lines show only a closing brace there; no loop body appears in the given snippet, so the one-iteration behavior cannot be confirmed from this evidence.",
+        "line": 35
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xF-v72q-de0lBP",
+      "rule": "javascript:S1751",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingRules.js",
+      "line": 35,
+      "message": "Invalid loop. Its body allows only one iteration."
+    },
+    "pr": {
+      "number": 163,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/163"
+    },
+    "fixCommit": "a309d689f27e1b4b749218212e259b77a363052f",
+    "headSha": "a309d689f27e1b4b749218212e259b77a363052f",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=163"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

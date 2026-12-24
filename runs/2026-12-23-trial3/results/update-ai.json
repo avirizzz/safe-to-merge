@@ -1,0 +1,24 @@
+{
+  "id": "update-ai",
+  "kind": "update",
+  "title": "Update ai",
+  "status": "done",
+  "message": "ai 7.0.77 -> 7.1.19: tests pass, behaviour not checked",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+  },
+  "finishedAt": "2026-12-23T21:07:03.514Z",
+  "update": {
+    "lib": "ai",
+    "installed": "7.0.77",
+    "latest": "7.1.19",
+    "verdict": "unchecked",
+    "summary": "tests pass, behaviour not checked",
+    "differences": [],
+    "releasesChecked": [
+      "7.1.19"
+    ]
+  }
+}

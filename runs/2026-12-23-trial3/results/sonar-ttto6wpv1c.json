@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1c",
+  "kind": "fix",
+  "title": "javascript:S5850: Group parts of the regex together to make the intended operator precedence explicit.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42779,
+    "outputTokens": 784,
+    "costUsd": 0.00087548
+  },
+  "finishedAt": "2026-12-23T21:30:10.808Z",
+  "fix": {
+    "sourceFile": "src/services/shared/orderFormats.js",
+    "investigation": [
+      {
+        "title": "Group parts of the regex together to make the intended operator precedence explicit.",
+        "explanation": "Alternation binds looser than the anchors, so /^new|paid|done$/ matches anything starting with \"new\", containing \"paid\", or ending with \"done\". Grouping is needed to match whole values.",
+        "line": 20
+      }
+    ],
+    "issue": {
+      "key": "AaKirKp_OATTtO6wPV1C",
+      "rule": "javascript:S5850",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/orderFormats.js",
+      "line": 18,
+      "message": "Group parts of the regex together to make the intended operator precedence explicit."
+    },
+    "pr": {
+      "number": 141,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/141"
+    },
+    "fixCommit": "014c5c676ed43621465356ac157bb39571ebb4c6",
+    "headSha": "014c5c676ed43621465356ac157bb39571ebb4c6",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=141"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

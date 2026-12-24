@@ -1,0 +1,52 @@
+{
+  "id": "sonar-ttto6wpv1w",
+  "kind": "fix",
+  "title": "javascript:S1751: Invalid loop. Its body allows only one iteration.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42764,
+    "outputTokens": 991,
+    "costUsd": 0.0014383
+  },
+  "finishedAt": "2026-12-23T22:11:32.386Z",
+  "fix": {
+    "sourceFile": "src/services/shared/refundRules.js",
+    "investigation": [
+      {
+        "title": "Invalid loop. Its body allows only one iteration.",
+        "explanation": "The loop body ends with an unconditional `return null;` on line 31. So after checking only the first row, the function either returns it or returns null, and never reaches later rows.",
+        "line": 31
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqiOATTtO6wPV1w",
+      "rule": "javascript:S1751",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/refundRules.js",
+      "line": 32,
+      "message": "Invalid loop. Its body allows only one iteration."
+    },
+    "pr": {
+      "number": 150,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/150"
+    },
+    "fixCommit": "483a894bcd81e10ac6bc5bea684567c160b1257a",
+    "headSha": "483a894bcd81e10ac6bc5bea684567c160b1257a",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=150"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

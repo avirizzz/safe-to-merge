@@ -1,0 +1,77 @@
+{
+  "id": "sonar-owlrywbqxs",
+  "kind": "fix",
+  "title": "javascript:S905: Expected an assignment or function call and instead saw an expression.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate (second attempt)",
+  "usage": {
+    "inputTokens": 84476,
+    "outputTokens": 821,
+    "costUsd": 0.0015791499999999999
+  },
+  "finishedAt": "2026-12-23T23:32:14.478Z",
+  "fix": {
+    "sourceFile": "src/services/shared/walletChecks.js",
+    "retry": {
+      "branch": "fix/sonar-owlrywbqxs-12-23-trial3-retry",
+      "reason": "markWalletDone must set entry.status to done and return the same entry",
+      "kind": "behavior",
+      "firstPr": {
+        "number": 181,
+        "url": "https://github.com/avirizzz/payzorray-target/pull/181"
+      },
+      "firstSha": "38bb2f2b1535ff0d133f61718a7f32a729ca2be2",
+      "firstGate": {
+        "status": "OK",
+        "detail": "The SonarQube quality gate passed on this commit.",
+        "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=181"
+      },
+      "firstBehavior": {
+        "id": "wallet-completion",
+        "status": "fail",
+        "detail": "markWalletDone must set entry.status to done and return the same entry"
+      }
+    },
+    "investigation": [
+      {
+        "title": "Expected an assignment or function call and instead saw an expression.",
+        "explanation": "Line 10 compares entry.status to 'done' but does not assign or call anything, so the result is discarded and the status is never changed.",
+        "line": 10
+      }
+    ],
+    "issue": {
+      "key": "AaKkri6tpo-WLrYWbQxs",
+      "rule": "javascript:S905",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/walletChecks.js",
+      "line": 10,
+      "message": "Expected an assignment or function call and instead saw an expression."
+    },
+    "pr": {
+      "number": 182,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/182"
+    },
+    "fixCommit": "aa8644b33e7605de0209a1848436dfa5462c47de",
+    "headSha": "aa8644b33e7605de0209a1848436dfa5462c47de",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=182"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "wallet-completion",
+      "status": "pass",
+      "detail": "markWalletDone updates the caller's entry in place and returns it"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "sonar-ttto6wpv1a",
+  "kind": "fix",
+  "title": "javascript:S905: Expected an assignment or function call and instead saw an expression.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 57467,
+    "outputTokens": 1052,
+    "costUsd": 0.001133248
+  },
+  "finishedAt": "2026-12-23T21:06:54.293Z",
+  "fix": {
+    "sourceFile": "src/services/shared/couponChecks.js",
+    "investigation": [
+      {
+        "title": "Expected an assignment or function call and instead saw an expression.",
+        "explanation": "Line 10 compares entry.status with 'done' using == instead of assigning it. The comparison result is discarded, so entry.status is not changed before entry is returned.",
+        "line": 10
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqWOATTtO6wPV1a",
+      "rule": "javascript:S905",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/couponChecks.js",
+      "line": 10,
+      "message": "Expected an assignment or function call and instead saw an expression."
+    },
+    "pr": {
+      "number": 132,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/132"
+    },
+    "fixCommit": "35e1276188a7cda4af6ae831bdf4fa44b01b1d6c",
+    "headSha": "35e1276188a7cda4af6ae831bdf4fa44b01b1d6c",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=132"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "coupon-completion",
+      "status": "pass",
+      "detail": "markCouponDone updates the caller's entry in place and returns it"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

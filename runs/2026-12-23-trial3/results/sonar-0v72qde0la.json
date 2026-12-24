@@ -1,0 +1,52 @@
+{
+  "id": "sonar-0v72qde0la",
+  "kind": "fix",
+  "title": "javascript:S4143: Verify this is the index that was intended; \"active\" was already set on line 36.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 42442,
+    "outputTokens": 518,
+    "costUsd": 0.0012033200000000001
+  },
+  "finishedAt": "2026-12-23T21:04:47.528Z",
+  "fix": {
+    "sourceFile": "src/services/shared/cartRules.js",
+    "investigation": [
+      {
+        "title": "Verify this is the index that was intended; \"active\" was already set on line 36.",
+        "explanation": "Line 37 sets flags['active'] to true right after line 36 set it to false. The false value is overwritten, so only true remains.",
+        "line": 37
+      }
+    ],
+    "issue": {
+      "key": "AaKi53w0-v72q-de0lA_",
+      "rule": "javascript:S4143",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/cartRules.js",
+      "line": 37,
+      "message": "Verify this is the index that was intended; \"active\" was already set on line 36."
+    },
+    "pr": {
+      "number": 131,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/131"
+    },
+    "fixCommit": "b3dfd6b1ec8b9ea3cf1c0f4b7531d78d670fd59f",
+    "headSha": "b3dfd6b1ec8b9ea3cf1c0f4b7531d78d670fd59f",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=131"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

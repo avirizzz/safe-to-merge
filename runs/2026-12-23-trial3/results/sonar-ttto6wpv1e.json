@@ -1,0 +1,32 @@
+{
+  "id": "sonar-ttto6wpv1e",
+  "kind": "fix",
+  "title": "javascript:S6679: Use 'Number.isNaN()' to check for 'NaN' value",
+  "status": "needs_human",
+  "message": "fix: Tirion changed nothing",
+  "usage": {
+    "inputTokens": 411986,
+    "outputTokens": 20700,
+    "costUsd": 0.012330917500000002
+  },
+  "finishedAt": "2026-12-23T22:51:13.944Z",
+  "fix": {
+    "sourceFile": "src/services/shared/orderRules.js",
+    "investigation": [
+      {
+        "title": "Use 'Number.isNaN()' to check for 'NaN' value",
+        "explanation": "The rule flags the NaN check in isOrderUnchanged. Line 1 contains the check on entry.total, so any repair should confirm it uses Number.isNaN rather than a looser comparison.",
+        "line": 1
+      }
+    ],
+    "issue": {
+      "key": "AaKirKqaOATTtO6wPV1e",
+      "rule": "javascript:S6679",
+      "kind": "smell",
+      "severity": "MAJOR",
+      "file": "src/services/shared/orderRules.js",
+      "line": 1,
+      "message": "Use 'Number.isNaN()' to check for 'NaN' value"
+    }
+  }
+}

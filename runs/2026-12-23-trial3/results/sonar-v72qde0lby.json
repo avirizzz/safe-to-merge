@@ -1,0 +1,57 @@
+{
+  "id": "sonar-v72qde0lby",
+  "kind": "fix",
+  "title": "javascript:S2123: Remove this increment or correct the code not to waste it.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 41209,
+    "outputTokens": 451,
+    "costUsd": 0.00067418
+  },
+  "finishedAt": "2026-12-23T22:21:58.428Z",
+  "fix": {
+    "sourceFile": "src/services/shared/shippingChecks.js",
+    "investigation": [
+      {
+        "title": "Remove this increment or correct the code not to waste it.",
+        "explanation": "On line 21, count = count++ saves the old count back into count. The increment is discarded, so count never increases and stays zero.",
+        "line": 21
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xS-v72q-de0lBY",
+      "rule": "javascript:S2123",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/shippingChecks.js",
+      "line": 21,
+      "message": "Remove this increment or correct the code not to waste it."
+    },
+    "pr": {
+      "number": 155,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/155"
+    },
+    "fixCommit": "23b2c41d9093674f35acc170253c09c9160bdec6",
+    "headSha": "23b2c41d9093674f35acc170253c09c9160bdec6",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=155"
+    },
+    "rejected": [],
+    "behavior": {
+      "id": "shipping-count",
+      "status": "pass",
+      "detail": "countShippingRows counts every present row and ignores gaps"
+    },
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}

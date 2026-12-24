@@ -1,0 +1,52 @@
+{
+  "id": "sonar-v72qde0lbg",
+  "kind": "fix",
+  "title": "javascript:S1751: Invalid loop. Its body allows only one iteration.",
+  "status": "done",
+  "message": "fixed, proven by the Fire Marshal and merged after the quality gate",
+  "usage": {
+    "inputTokens": 56392,
+    "outputTokens": 555,
+    "costUsd": 0.0009364880000000001
+  },
+  "finishedAt": "2026-12-23T21:25:35.763Z",
+  "fix": {
+    "sourceFile": "src/services/shared/invoiceRules.js",
+    "investigation": [
+      {
+        "title": "Invalid loop. Its body allows only one iteration.",
+        "explanation": "The `return null;` sits inside the for loop, so after checking only the first row the function exits immediately. It can never reach later rows, and the final return null on line 34 is unreachable unless rows is empty.",
+        "line": 32
+      }
+    ],
+    "issue": {
+      "key": "AaKi53xX-v72q-de0lBg",
+      "rule": "javascript:S1751",
+      "kind": "bug",
+      "severity": "MAJOR",
+      "file": "src/services/shared/invoiceRules.js",
+      "line": 32,
+      "message": "Invalid loop. Its body allows only one iteration."
+    },
+    "pr": {
+      "number": 139,
+      "url": "https://github.com/avirizzz/payzorray-target/pull/139"
+    },
+    "fixCommit": "50fb7d7a5fb3ffc5c446ebc3f3350dada880f0a7",
+    "headSha": "50fb7d7a5fb3ffc5c446ebc3f3350dada880f0a7",
+    "tests": {
+      "tests": 68,
+      "fail": 0
+    },
+    "gate": {
+      "status": "OK",
+      "url": "https://sonarcloud.io/dashboard?id=avirizzz_payzorray-target&pullRequest=139"
+    },
+    "rejected": [],
+    "mergeDecision": {
+      "status": "confirmed",
+      "detail": "Merge succeeded for the checked head"
+    },
+    "merged": true
+  }
+}
