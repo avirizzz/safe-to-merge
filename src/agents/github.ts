@@ -41,7 +41,8 @@ export async function readMergeProof(repo: string, prNumber: number, gh: GhRunne
 
 export async function compareContains(repo: string, ancestor: string, descendant: string, gh: GhRunner = runGh): Promise<boolean> {
   if (![ancestor, descendant].every((sha) => /^[a-f0-9]{40}$/.test(sha))) return false;
-  const result = JSON.parse(await gh(["api", `repos/${repo}/compare/${ancestor}...${descendant}`, "--jq", "{status, merge_base_commit: {sha: .merge_base_commit.sha}}"])) as { status?: string; merge_base_commit?: { sha?: string } };
+  const range = `${encodeURIComponent(ancestor)}...${encodeURIComponent(descendant)}`;
+  const result = JSON.parse(await gh(["api", `repos/${repo}/compare/${range}`, "--jq", "{status, merge_base_commit: {sha: .merge_base_commit.sha}}"])) as { status?: string; merge_base_commit?: { sha?: string } };
   return (result.status === "ahead" || result.status === "identical") && result.merge_base_commit?.sha === ancestor;
 }
 
