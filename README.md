@@ -14,7 +14,7 @@ An overnight crew that takes SonarQube findings, has Tirion write the fixes, and
 ![Runs on Omega](https://img.shields.io/badge/runs%20on-Omega%201.9.0-6f42c1)
 ![Node](https://img.shields.io/badge/node-22.18%2B-3c873a)
 
-**[Demo video](https://youtu.be/7r9BsG8QW1I?si=MRvKNtx5Coq1EryJ)** &nbsp;•&nbsp; **[Hosted dashboard](https://mergesafe-dashboard.vercel.app)** &nbsp;•&nbsp; **[Payzorray test repo](https://github.com/avirizzz/payzorray-target)** &nbsp;•&nbsp; **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)**
+**[Demo video](https://youtu.be/_RKsfKmRcqU?si=z1FCKrqfyfSZJ99j)** &nbsp;•&nbsp; **[Hosted dashboard](https://mergesafe-dashboard.vercel.app)** &nbsp;•&nbsp; **[Payzorray test repo](https://github.com/avirizzz/payzorray-target)** &nbsp;•&nbsp; **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)**
 
 </div>
 
