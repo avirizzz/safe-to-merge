@@ -2,7 +2,7 @@
 
 # Safe to Merge
 
-### An overnight crew that fixes code, proves each fix, and merges only what passes.
+### An overnight maintenance crew that finds issues, writes fixes, and merges only after the required checks pass.
 
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=avirizzz_safe-to-merge&metric=alert_status)](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)
 [![check](https://github.com/avirizzz/safe-to-merge/actions/workflows/check.yml/badge.svg)](https://github.com/avirizzz/safe-to-merge/actions/workflows/check.yml)
@@ -10,13 +10,34 @@
 ![Runs on Omega](https://img.shields.io/badge/runs%20on-Omega%201.9.0-6f42c1)
 ![Node](https://img.shields.io/badge/node-22.18%2B-3c873a)
 
-**[Demo video](https://youtu.be/7r9BsG8QW1I?si=MRvKNtx5Coq1EryJ)** &nbsp;•&nbsp; **[Run log](runs/2026-12-23-shift1/shift.log)** &nbsp;•&nbsp; **[Merged fixes](https://github.com/avirizzz/payzorray-target/pulls?q=is%3Apr+is%3Amerged)** &nbsp;•&nbsp; **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)**
+**[Demo video](https://youtu.be/7r9BsG8QW1I?si=MRvKNtx5Coq1EryJ)** &nbsp;•&nbsp; **[Hosted dashboard](https://mergesafe-dashboard.vercel.app)** &nbsp;•&nbsp; **[Payzorray test repo](https://github.com/avirizzz/payzorray-target)** &nbsp;•&nbsp; **[SonarQube Cloud](https://sonarcloud.io/summary/overall?id=avirizzz_safe-to-merge)**
 
 </div>
 
 ---
 
-## The night in numbers
+## The test project: Payzorray
+
+**[Payzorray](https://github.com/avirizzz/payzorray-target) is another project of mine, a payment application I use as MergeSafe’s test target.** The application and [actual repair PRs](https://github.com/avirizzz/payzorray-target/pulls?q=is%3Apr+is%3Amerged) live there. This repo contains the crew, its workflow, and the run evidence. I seeded some regressions to test the crew on an existing application. The crew received the SonarQube findings, not an answer key. No live payment credentials are used in the test setup.
+
+## For judges: evidence against the 100-point rubric
+
+| Criterion | What to verify |
+|---|---|
+| **Tirion + SonarQube · 25 points** | Tirion helped build the crew ([build log](docs/build-log.md)) and writes repair candidates headlessly ([runner](src/agents/tirion-runner.ts)). On Payzorray, [PR #60](https://github.com/avirizzz/payzorray-target/pull/60) failed the real SonarQube security gate and was closed. Tirion’s retry, [PR #61](https://github.com/avirizzz/payzorray-target/pull/61), passed the gate and all 68 existing tests before merging. |
+| **Omega · 25 points** | Omega runs the Investigator and Reporter, coordinates [the repair workflow](src/workflow/fix-job.ts), and checkpoints completed steps to disk. The [six-hour shift log](runs/2026-12-23-shift1/shift.log) shows actual job handoffs and a restart that kept the original deadline. `npm run plug-test` checks locally that finished work is not repeated after a kill. |
+| **Tool integration · 20 points** | A SonarQube finding becomes an Omega job; the Investigator hands evidence to Tirion. The Fire Marshal uses test results and the [quality gate on the exact PR head](src/agents/sonar-gate.ts), not the model’s opinion, to decide whether to merge. Failed checks go back to Tirion for one retry; if the candidate still cannot pass, the job goes to a human. Compare #60 → #61 with the independent behavior rejection in #181 → #182 below. |
+| **Would a real team leave this running? · 20 points** | Finding triage and dependency review are recurring maintenance chores. A deadline and model budget bound the shift. Saved outcomes show what merged and what needs a human. The follow-up wallet repair demonstrates why passing tests and a green gate are not enough when an independent behavior check fails. |
+| **Demo video · 10 points** | The [submitted video](https://youtu.be/7r9BsG8QW1I?si=MRvKNtx5Coq1EryJ) is the starting point. For a three-minute review, follow the gate rejection and retry, the reproducible pull-the-plug test, and the Morning Brief. The local plug test needs no API keys. |
+
+### Two runs, two kinds of evidence
+
+- **[Six-hour shift Morning Brief](https://mergesafe-dashboard.vercel.app/2026-12-23-shift1/brief.html)** · [recording](https://mergesafe-dashboard.vercel.app/2026-12-23-shift1/recording.html) · [saved log](runs/2026-12-23-shift1/shift.log). This is the long-run evidence. There was one restart; the crew resumed with the original deadline.
+- **[Three-hour follow-up trial Morning Brief](https://mergesafe-dashboard.vercel.app/2026-12-23-trial3/brief.html)** · [recording](https://mergesafe-dashboard.vercel.app/2026-12-23-trial3/recording.html) · [seed PR](https://github.com/avirizzz/payzorray-target/pull/128). [PR #181](https://github.com/avirizzz/payzorray-target/pull/181) had a green gate but failed an independent wallet behavior check. [PR #182](https://github.com/avirizzz/payzorray-target/pull/182) passed that check, the existing tests, and SonarQube before merging. This trial included manual queue repairs, restarts, and a ten-minute extension; it is not a second unattended-run claim.
+
+Open **Ask** on either hosted brief to query the saved run logs without signing in.
+
+## The six-hour shift in numbers
 
 | Fixes merged | Left for a human | Libraries checked | Model cost | Run length |
 |:---:|:---:|:---:|:---:|:---:|
@@ -53,8 +74,6 @@ What you wake up to. Run it with `npm run dashboard`.
 ## What it does
 
 A green test run does not mean a change is safe. Safe to Merge works through a queue of SonarQube issues and library updates while you sleep. Every fix is written by Tirion, checked by code, and merged only if the SonarQube quality gate passes on that exact commit.
-
-The crew works on [payzorray-target](https://github.com/avirizzz/payzorray-target), a copy of a payment app. It never uses real payment keys.
 
 ## How one fix works
 
@@ -185,7 +204,7 @@ The target contains bugs planted on purpose to test the crew: 22 at import and 1
 
 ## Honest limits
 
-* **A green gate is not proof.** SonarQube fixes do not require a new test. We checked the planted files with a separate script, written outside Tirion: of 54 merged behaviour fixes, 10 passed the gate but were still wrong. For example, `markOrderDone` lost the warning by deleting the line, so it no longer marks anything done.
+* **A green gate is not proof.** The six-hour baseline did not require a new test for each SonarQube fix. We checked the planted files with a separate script, written outside Tirion: of 54 merged behaviour fixes, 10 passed the gate but were still wrong. For example, `markOrderDone` lost the warning by deleting the line, so it no longer marks anything done.
 * The test-first path (failing test, then fix) is used for the refund bug ([PR #1](https://github.com/avirizzz/payzorray-target/pull/1), trial run), not for night SonarQube fixes.
 * Some SonarQube issues shared a job ID, so they were skipped.
 * Only the payment library has a failure drill. Other libraries are reported as "tests pass, behaviour not checked".
