@@ -41,7 +41,7 @@ function show(role, text, ids = []) {
       if (!Number.isSafeInteger(id)) continue;
       const link = document.createElement("a");
       // No log on this page: open the entry on the brief.
-      link.href = document.getElementById(`event-${id}`) ? `#event-${id}` : `/brief#event-${id}`;
+      link.href = document.getElementById(`event-${id}`) ? `#event-${id}` : `${document.body.dataset.brief ?? "/brief"}#event-${id}`;
       link.textContent = `Log #${id}`;
       link.addEventListener("click", () => {
         setOpen(false);
@@ -64,7 +64,8 @@ async function ask(question) {
   status.textContent = "Checking the run evidence…";
   show("You", question);
   try {
-    const response = await fetch(`/ask?run=${encodeURIComponent(document.body.dataset.run)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history: history.slice(-4) }) });
+    const headers = { "Content-Type": "application/json" };
+    const response = await fetch(`/ask?run=${encodeURIComponent(document.body.dataset.run)}`, { method: "POST", headers, body: JSON.stringify({ question, history: history.slice(-4) }) });
     const result = await response.json();
     if (!response.ok) {
       status.textContent = result.error;

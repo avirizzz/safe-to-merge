@@ -67,6 +67,14 @@ test("the shift console leads with timers, crew, activity and logged diffs", () 
   assert.doesNotMatch(done, /data-(?:until|since)=/);
 });
 
+test("a behavior retry does not claim SonarQube rejected the first candidate", () => {
+  const view = snapshot(run, readEvents(`runs/${run}/events.jsonl`), "", "", undefined, true);
+  const results = [{ id: "retry", kind: "fix" as const, title: "Check wallet state", status: "done" as const, message: "merged", usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 }, finishedAt: "t", fix: { sourceFile: "src/wallet.js", merged: true, retry: { kind: "behavior" as const, branch: "retry", reason: "status unchanged", firstPr: { number: 181, url: "https://github.com/avirizzz/payzorray-target/pull/181" } } } }];
+  const html = dashboardHtml(view, "off", { ...brief, morning: { results } });
+  assert.match(html, /failed an independent behavior check/);
+  assert.doesNotMatch(html, /SonarQube said no|failed the quality gate/);
+});
+
 test("the morning brief leads with what matters and folds the full log away", () => {
   const view = snapshot(run, readEvents(`runs/${run}/events.jsonl`), "", "", undefined, true);
   const results = [{ id: "a", kind: "fix" as const, title: "t", status: "needs_human" as const, message: "fix: Tirion changed nothing", usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 }, finishedAt: "t", fix: { sourceFile: "src/a.js" } }];
